@@ -8,6 +8,7 @@
     "licenses": "node scripts/collect-licenses.mjs",
     "prebuild": "npm run licenses",
     "build": "tsc -b && vite build",
+    "build:cloudflare": "npm run build -- --outDir output/cloudflare && node scripts/preparar-cloudflare.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "preview:rede:atualizar": "node scripts/preview-rede.mjs",
     "test": "vitest run",
