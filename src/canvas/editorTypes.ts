@@ -11,6 +11,7 @@ import type {
 } from '../commands/comandos';
 import type { EstruturaDocumento } from '../document/camadas';
 import type { MetadadosIA } from '../document/metadadosIA';
+import type { SelecaoGeometrica } from '../document/selecao';
 import type { DadosFormaPropria } from '../shapes/presets';
 import type { IdFiltro, ParametrosFiltro } from '../filtros/registro';
 import type { ArteAscii } from '../estilos/ascii';
@@ -20,6 +21,15 @@ export interface FonteAscii {
   area: Rect;
   revisao: number;
 }
+
+export interface FonteIALocal {
+  tela: HTMLCanvasElement;
+  contexto: string;
+  revisao: number;
+  selecao: SelecaoGeometrica | null;
+}
+
+export type OperacaoImagemIALocal = 'fundo' | 'objeto' | 'ampliar';
 
 export interface DocumentInfo {
   name: string;
@@ -75,6 +85,13 @@ export interface EditorApi {
   contextoIA(): string;
   prepararFonteIA(maxLado?: number): HTMLCanvasElement | null;
   adicionarImagemIA(imagem: PixelBuffer, origem: MetadadosIA, contexto: string): boolean;
+  obterFonteIALocal(): FonteIALocal | null;
+  aplicarSelecaoIALocal(fonte: FonteIALocal, mascara: Uint8Array): boolean;
+  aplicarImagemIALocal(
+    fonte: FonteIALocal,
+    pixels: PixelBuffer,
+    operacao: OperacaoImagemIALocal,
+  ): boolean;
   ativarCamada(id: string, mascara?: boolean): void;
   miniatura(id: string, destino: HTMLCanvasElement, mascara?: boolean): void;
   preverFiltro(

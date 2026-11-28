@@ -308,7 +308,7 @@ async function exportarRabisco(doc: RabiscoDocument, guias: GuiasDocumento): Pro
         {
           formato: 'rabisco',
           versao: VERSAO_RABISCO,
-          criadoCom: 'Rabisco 0.6',
+          criadoCom: 'Rabisco 0.7',
           nome: doc.name,
           largura: doc.width,
           altura: doc.height,

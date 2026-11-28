@@ -87,13 +87,15 @@
 
 | Ferramenta                                  | Para quê                                |               Licença               | Situação          |
 | ------------------------------------------- | --------------------------------------- | :---------------------------------: | ----------------- |
-| Transformers.js + ONNX Runtime Web (WebGPU) | Rodar modelos no navegador              |              ✅ Apache              | 🔵 0.7            |
-| SAM / SlimSAM / MobileSAM                   | Seleção inteligente por clique          |              ✅ Apache              | 🔵 0.7            |
-| MODNet ou BiRefNet (ONNX)                   | Remover fundo                           | ✅ (conferir o peso de cada modelo) | 🔵 0.7            |
+| ONNX Runtime Web 1.30.0 (WASM)              | Rodar modelos no worker do navegador   |              ✅ MIT                 | ✅ 0.7            |
+| SlimSAM-77 uniform quantizado              | Seleção inteligente por clique          |              ✅ Apache              | ✅ 0.7            |
+| U²-Net lite (U2NETP, ONNX)                  | Remover fundo                           |              ✅ Apache              | ✅ 0.7            |
 | RMBG-1.4                                    | Remover fundo                           |          ⛔ não comercial           | ⚪ fora do padrão |
 | @imgly/background-removal                   | Remover fundo                           |               ⚠️ AGPL               | ⚪ fora do padrão |
-| LaMa (ONNX)                                 | Apagar objeto e preencher               |              ✅ Apache              | 🔵 0.7            |
-| UpscalerJS / Real-ESRGAN                    | Ampliar                                 |            ✅ MIT / BSD             | 🔵 0.7            |
+| LaMa INT4/INT8 (ONNX)                       | Apagar objeto e preencher               |              ✅ Apache              | ✅ 0.7            |
+| ESPCN (ONNX Model Zoo, opset 10)            | Ampliar 3×                             |              ✅ Apache              | ✅ 0.7            |
+
+A [distribuição dos modelos](modelos-ia.md) registra origem, tamanho e SHA-256 de cada arquivo.
 | Depth Anything (small)                      | Mapa de profundidade, desfoque de fundo |      ✅ Apache (versão small)       | ⚪                |
 | WebLLM (MLC)                                | Tutor Rabi offline                      |              ✅ Apache              | 🔵 0.9            |
 

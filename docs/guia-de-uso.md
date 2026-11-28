@@ -41,6 +41,16 @@ Tudo o que dá para fazer hoje, ferramenta por ferramenta. Visão geral e instal
 - **Matiz, saturação e luminosidade** controla as cores e o brilho. **Preto e branco** permite misturar os canais. **Sépia**, **Limiar** e **Posterizar** convertem as cores com a intensidade, o limite ou a quantidade de níveis escolhidos.
 - Em **Desfoque**, ajuste o raio do gaussiano ou o raio e o ângulo do desfoque de movimento. Em **Detalhes**, use **Nitidez**, **Adicionar ruído**, **Reduzir ruído (mediana)**, **Detectar bordas (Sobel)** ou **Relevo**. Os pixels vizinhos ajudam no cálculo das bordas sem ampliar a seleção.
 
+## IA local (0.7)
+
+- **Remover fundo** mostra as áreas transparentes na prévia. Clique em **Processar no aparelho** e depois em **Aplicar em nova camada**. As camadas originais ficam ocultas e podem ser recuperadas com `Ctrl+Z` ou mostradas pelo olho no painel **Camadas**.
+- **Seleção inteligente** usa um clique sobre o objeto na prévia. Pelo teclado, foque a prévia, mova o ponto com as setas e confirme com `Enter`. Clique em **Aplicar seleção** para usar o contorno com as ferramentas normais do editor.
+- **Apagar objeto** pede uma seleção no papel. Escolha **Processar no aparelho** para preencher a região com base no entorno. O resultado conserva os pixels fora da seleção.
+- **Ampliar 3×** triplica largura e altura, até 8.192 px por lado e 40 milhões de pixels. Aplicar expande o papel e insere a nova camada na mesma edição. Desfazer volta ao tamanho e à composição anteriores.
+- Cada ferramenta carrega os modelos quando começa a trabalhar. **Cancelar processamento** interrompe o worker. As imagens ficam no aparelho. [Tamanho dos modelos e licenças](modelos-ia.md)
+
+Quando você confirma um resultado de pixels, as camadas originais ficam no documento e têm a visibilidade restaurada por **Desfazer**. [Medições](desempenho.md)
+
 ## IA (0.6)
 
 1. Abra **IA › Gerar ou transformar imagem**. Escolha **Gerar do texto** e escreva uma descrição, como “um jardim de cactos desenhado em aquarela”. Escolha o tamanho. A semente é opcional.

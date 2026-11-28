@@ -1,0 +1,39 @@
+.dialog-ia-local.app-dialog {
+  width: min(670px, calc(100vw - 24px));
+}
+
+.corpo-ia-local {
+  display: grid;
+  gap: 10px;
+  max-height: calc(100dvh - 80px);
+  overflow: auto;
+}
+
+.corpo-ia-local p {
+  margin: 0;
+}
+
+.quadro-ia-local {
+  display: grid;
+  justify-items: center;
+  padding: 6px;
+  border: 1px solid #aebfd0;
+  background: #e5ecf2;
+}
+
+.quadro-ia-local canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background-color: white;
+  background-image: conic-gradient(#d9e3ec 25%, transparent 0 50%, #d9e3ec 0 75%, transparent 0);
+  background-size: 16px 16px;
+}
+
+.escolher-ponto-ia {
+  cursor: crosshair;
+}
+
+.status-ia-local {
+  min-height: 1em;
+}

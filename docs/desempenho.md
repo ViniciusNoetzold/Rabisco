@@ -23,6 +23,24 @@ O terminal imprime uma tabela por tamanho de papel. O relatório JSON fica em `o
 
 Máquina: Intel Core i7-8700 (12 núcleos lógicos), 16 GB de RAM, Windows 11, Edge 158. Tempos em ms (p95), zoom 100%. Relatório completo em `output/perf/passo-2.json`.
 
+### 0.7.0 — 28/11/2026 (IA local)
+
+Os cinco testes focados no Edge usam uma imagem sintética de 192 × 120, os pesos reais do projeto e um thread WebAssembly no worker. Estes valores incluem o fluxo inteiro de cada teste, da importação até as verificações de aplicação ou desfazer.
+
+| Fluxo | Duração |
+| --- | ---: |
+| Cancelar processamento | 4,8 s |
+| Remover fundo | 6,3 s |
+| Seleção inteligente | 15,0 s |
+| Apagar objeto com LaMa | 38,9 s |
+| Ampliar 3× | 3,5 s |
+
+Reproduza com `npm run test:e2e -- tests/e2e/ia-local.spec.ts --workers=1`. O primeiro uso de cada modelo inclui a leitura dos pesos do endereço do Rabisco. [Tamanhos e origem dos arquivos](modelos-ia.md)
+
+Na compilação de produção servida pela rede, os cinco cenários passaram no Edge com um worker de testes. O teste de LaMa levou 39,4 s. Na suíte com dois workers, o cenário do LaMa atingiu o prazo de 75 s para a prévia enquanto os outros 119 cenários passaram. O prazo do teste de LaMa passou para 150 s.
+
+Uma execução adicional da compilação de rede usou um papel sintético de 4.000 × 4.000. **Remover fundo** levou 3.411 ms do comando **Processar no aparelho** à indicação **Prévia pronta**. O observador do navegador registrou zero tarefas principais de 50 ms ou mais entre abrir a ferramenta e a indicação de prévia. O teste confirmou alfa zero no canto após aplicar, alfa 255 depois de desfazer e zero requisições externas ao endereço da rede.
+
 ### 0.5.0 — 28/11/2026 (balde e filtros em papéis grandes)
 
 `npm run perf -- --rotulo=passo-8` mediu três tamanhos de papel, os filtros no worker e a pilha de 20 camadas. A comparação do balde usa o ensaio do Passo 7 nesta mesma máquina. Relatórios em `output/perf/passo-7.json` e `output/perf/passo-8.json`.

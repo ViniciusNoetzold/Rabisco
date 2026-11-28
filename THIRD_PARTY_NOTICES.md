@@ -1,6 +1,6 @@
 # Créditos e avisos de terceiros
 
-Os componentes abaixo são distribuídos ou usados no desenvolvimento do Rabisco. As versões exatas resolvidas das bibliotecas ficam registradas em `package-lock.json`; os textos integrais de licença de cada pacote permanecem na respectiva distribuição em `node_modules`.
+Os componentes abaixo são distribuídos ou usados no desenvolvimento do Rabisco. As versões exatas das bibliotecas ficam em `package-lock.json`. A build reúne os textos integrais publicados pelos pacotes e os avisos complementares em `public/licencas/`.
 
 ## Recursos visuais distribuídos
 
@@ -26,13 +26,23 @@ Selawik é usada por sua licença livre. O aplicativo não distribui fontes prop
 
 ## Bibliotecas do aplicativo
 
-| Componente        | Licença    | Fonte                             |
-| ----------------- | ---------- | --------------------------------- |
-| React e React DOM | MIT        | https://github.com/facebook/react |
-| 7.css             | MIT        | https://github.com/khang-nd/7.css |
-| Zustand           | MIT        | https://github.com/pmndrs/zustand |
-| Immer             | MIT        | https://github.com/immerjs/immer  |
-| Dexie.js          | Apache-2.0 | https://github.com/dexie/Dexie.js |
+| Componente                       | Licença    | Fonte                                                         |
+| -------------------------------- | ---------- | ------------------------------------------------------------- |
+| React e React DOM                | MIT        | https://github.com/facebook/react                             |
+| 7.css                            | MIT        | https://github.com/khang-nd/7.css                             |
+| Zustand                          | MIT        | https://github.com/pmndrs/zustand                             |
+| Immer                            | MIT        | https://github.com/immerjs/immer                              |
+| Dexie.js                         | Apache-2.0 | https://github.com/dexie/Dexie.js                             |
+| ONNX Runtime Web e Common 1.30.0 | MIT        | https://github.com/microsoft/onnxruntime/releases/tag/v1.30.0 |
+| guid-typescript 1.0.9            | ISC        | https://www.npmjs.com/package/guid-typescript/v/1.0.9         |
+
+O `LICENSE` e o `ThirdPartyNotices.txt` do ONNX Runtime foram copiados da referência `v1.30.0` do repositório da Microsoft pela distribuição do jsDelivr. As cópias ficam em `public/licencas/`. [Licença MIT](https://cdn.jsdelivr.net/gh/microsoft/onnxruntime@v1.30.0/LICENSE) · [Avisos do runtime](https://cdn.jsdelivr.net/gh/microsoft/onnxruntime@v1.30.0/ThirdPartyNotices.txt)
+
+A versão 1.0.9 de `guid-typescript` declara a licença ISC e o autor `nicolas`. O aviso usa o texto padronizado pelo SPDX. [Pacote 1.0.9](https://registry.npmjs.org/guid-typescript/1.0.9) · [Texto ISC](https://spdx.org/licenses/ISC.html)
+
+## Modelos de imagem distribuídos
+
+U²-Net lite, SlimSAM-77 Uniform, LaMa quantizado e ESPCN 3× são distribuídos sob Apache-2.0. A lista de autores, pesos ONNX, revisões e hashes SHA-256 fica no inventário dos modelos, que também é incluído no aviso gerado na build. [Inventário dos modelos](docs/modelos-ia.md) · [Texto Apache 2.0](public/modelos/LICENSE-APACHE-2.0.txt)
 
 ## Ferramentas de desenvolvimento e testes
 

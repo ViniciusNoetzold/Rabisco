@@ -3,6 +3,7 @@ import type { DocumentInfo, EditorApi } from '../../canvas/CanvasSurface';
 import type { ToolId } from '../../layers/types';
 import { toolRegistry } from '../../tools/toolRegistry';
 import type { IdFiltro } from '../../filtros/registro';
+import { OPERACOES_IA_LOCAL, type OperacaoIALocal } from '../../ia-local/worker';
 import { PALETTE, useEditor } from '../store';
 import { BrushGallery } from './BrushGallery';
 import { FiltrosMenu } from './FiltrosMenu';
@@ -36,6 +37,7 @@ interface RibbonProps {
   onRepetirFiltro(): void;
   onConverterAscii(): void;
   onAbrirIA(): void;
+  onAbrirIALocal(operacao: OperacaoIALocal): void;
   iaOcupada: boolean;
   onColar(): void;
   onColarDe(): void;
@@ -56,6 +58,7 @@ export function Ribbon({
   onRepetirFiltro,
   onConverterAscii,
   onAbrirIA,
+  onAbrirIALocal,
   iaOcupada,
   onColar,
   onColarDe,
@@ -93,18 +96,33 @@ export function Ribbon({
         data-opcoes-texto={tab === 'Texto' ? '' : undefined}
       >
         {tab === 'IA' ? (
-          <RibbonGroup title="Imagem com IA">
-            <button
-              type="button"
-              className="ribbon-large"
-              onClick={onAbrirIA}
-              disabled={carregando}
-            >
-              <Icon name="picture" className="large-icon" />
-              <span>Gerar ou transformar imagem</span>
-            </button>
-            {iaOcupada && <span role="status">Pedido em andamento…</span>}
-          </RibbonGroup>
+          <>
+            <RibbonGroup title="Imagem com IA">
+              <button
+                type="button"
+                className="ribbon-large"
+                onClick={onAbrirIA}
+                disabled={carregando}
+              >
+                <Icon name="picture" className="large-icon" />
+                <span>Gerar ou transformar imagem</span>
+              </button>
+              {iaOcupada && <span role="status">Pedido em andamento…</span>}
+            </RibbonGroup>
+            <RibbonGroup title="IA local" chave="ia-local" prioridade={1} icone="picture">
+              {(Object.keys(OPERACOES_IA_LOCAL) as OperacaoIALocal[]).map((operacao) => (
+                <button
+                  type="button"
+                  key={operacao}
+                  className="ribbon-large"
+                  onClick={() => onAbrirIALocal(operacao)}
+                  disabled={carregando}
+                >
+                  {OPERACOES_IA_LOCAL[operacao]}
+                </button>
+              ))}
+            </RibbonGroup>
+          </>
         ) : tab !== 'Exibir' ? (
           <>
             {tab === 'Texto' ? (

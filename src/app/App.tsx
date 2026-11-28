@@ -24,9 +24,10 @@ import { useTelaInteira } from './useTelaInteira';
 import { nivelSeguinte } from '../canvas/zoom';
 import { novoId } from '../document/camadas';
 import type { IdFiltro } from '../filtros/registro';
-import type { FonteAscii } from '../canvas/editorTypes';
+import type { FonteAscii, FonteIALocal } from '../canvas/editorTypes';
 import type { ArteAscii } from '../estilos/ascii';
 import { FiltroDialog } from './components/FiltroDialog';
+import type { OperacaoIALocal } from '../ia-local/worker';
 
 const CustomShapeEditor = lazy(() =>
   import('./components/CustomShapeEditor').then(({ CustomShapeEditor: defaultExport }) => ({
@@ -53,6 +54,9 @@ const AsciiTextoDialog = lazy(() =>
 );
 const DialogIA = lazy(() =>
   import('./components/DialogIA').then(({ DialogIA }) => ({ default: DialogIA })),
+);
+const DialogIALocal = lazy(() =>
+  import('./components/DialogIALocal').then(({ DialogIALocal }) => ({ default: DialogIALocal })),
 );
 
 function editandoTexto(alvo: EventTarget | null) {
@@ -85,6 +89,10 @@ export default function App() {
   const [dialog, setDialog] = useState<EditorDialogKind>(null);
   const [painelIA, definirPainelIA] = useState<'fechado' | 'aberto' | 'oculto'>('fechado');
   const [iaOcupada, definirIaOcupada] = useState(false);
+  const [painelIALocal, definirPainelIALocal] = useState<{
+    operacao: OperacaoIALocal;
+    fonte: FonteIALocal;
+  } | null>(null);
   const [filtroDialog, setFiltroDialog] = useState<IdFiltro | 'repetir' | null>(null);
   const [asciiDialog, setAsciiDialog] = useState<
     | { tipo: 'converter'; fonte: FonteAscii }
@@ -102,7 +110,7 @@ export default function App() {
   const [formas, setFormas] = useState<FormaPropria[]>([]);
   const [painelFormas, setPainelFormas] = useState<PainelDeFormas | null>(null);
   const modalAberto = Boolean(
-    dialog || filtroDialog || painelFormas || asciiDialog || painelIA === 'aberto',
+    dialog || filtroDialog || painelFormas || asciiDialog || painelIALocal || painelIA === 'aberto',
   );
   const corDeFundo = useEditor((estado) => estado.color2);
   const corAtiva = useEditor((estado) =>
@@ -486,6 +494,13 @@ export default function App() {
         onFiltro={setFiltroDialog}
         onRepetirFiltro={repetirFiltro}
         onAbrirIA={() => definirPainelIA('aberto')}
+        onAbrirIALocal={(operacao) =>
+          run(() => {
+            const fonte = editor.current?.obterFonteIALocal();
+            if (fonte) definirPainelIALocal({ fonte, operacao });
+            else notify('Termine a edição atual antes de abrir a IA local.');
+          })
+        }
         iaOcupada={iaOcupada}
         onConverterAscii={() =>
           run(() => {
@@ -596,6 +611,14 @@ export default function App() {
         </Suspense>
       )}
       <Suspense fallback={<CarregandoDiscreto />}>
+        {painelIALocal && (
+          <DialogIALocal
+            editor={editor}
+            fonte={painelIALocal.fonte}
+            operacao={painelIALocal.operacao}
+            fechar={() => definirPainelIALocal(null)}
+          />
+        )}
         {asciiDialog?.tipo === 'converter' && (
           <AsciiDialog
             origem={asciiDialog.fonte.pixels}

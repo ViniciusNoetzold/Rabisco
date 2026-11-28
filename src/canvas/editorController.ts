@@ -26,7 +26,7 @@ import { dimensoesValidas } from '../document/dimensoes';
 import { metadadosIASeguros, type MetadadosIA } from '../document/metadadosIA';
 import type { DocumentoComCamadas, FormatoCamadas } from '../io/camadas';
 import { comoImageData, RabiscoDocument } from '../document/model';
-import { caminhoDaSelecao } from '../document/selecao';
+import { caminhoDaSelecao, selecaoDaMascara } from '../document/selecao';
 import { luminancia } from '../filtros/cores';
 import { coberturaDaSelecao } from '../filtros/cobertura';
 import type { ArteAscii } from '../estilos/ascii';
@@ -34,7 +34,7 @@ import type { IdFiltro, ParametrosFiltro } from '../filtros/registro';
 import { calcularFiltro } from '../filtros/worker';
 import type { OpcoesExportacao } from '../io/imagens';
 import type { OpcoesImpressao } from '../io/imprimir';
-import type { PixelBuffer, Point, ToolId } from '../layers/types';
+import type { PixelBuffer, Point, Rect, ToolId } from '../layers/types';
 import { referenciaDaForma } from '../shapes/referencia';
 import type { ConfiguracaoForma } from '../shapes/tipos';
 import type { EventoFerramenta } from '../tools/tool';
@@ -47,11 +47,23 @@ import type { NucleoEditor } from './controle/nucleo';
 import { Persistencia } from './controle/persistencia';
 import { ControleSelecao } from './controle/selecao';
 import { SuperficieTela } from './controle/superficie';
-import type { DocumentInfo, EditorApi, FonteAscii } from './editorTypes';
+import type {
+  DocumentInfo,
+  EditorApi,
+  FonteAscii,
+  FonteIALocal,
+  OperacaoImagemIALocal,
+} from './editorTypes';
 import { medicaoAtiva, medirOperacao, registrarDuracao } from './medicao';
 import { ZOOM_MIN } from './zoom';
 
 const FORMATOS_COM_CAMADAS = new Set<string>(['rabisco', 'ora', 'psd', 'camadas-png']);
+
+const ROTULOS_IA_LOCAL = {
+  fundo: 'Remover fundo',
+  objeto: 'Apagar objeto',
+  ampliar: 'Ampliar com IA',
+} as const;
 
 const MENSAGENS_RECUSA = {
   bloqueada: 'Esta camada está bloqueada. Desbloqueie no painel Camadas para pintar nela.',
@@ -869,6 +881,30 @@ export class EditorController implements EditorApi, NucleoEditor {
     return `${this.doc.id}:${this.geracaoDoPapel}`;
   }
 
+  /** Copia o composto confirmado quando um movimento pendente oculta uma camada. */
+  private compostoConfirmado(area?: Rect): HTMLCanvasElement {
+    const { doc } = this;
+    if (!doc.layers.some((camada) => camada.foraDaTela)) return this.superficie.telaParaSaida();
+    const fonte = document.createElement('canvas');
+    fonte.width = doc.width;
+    fonte.height = doc.height;
+    comporDocumento(
+      {
+        width: doc.width,
+        height: doc.height,
+        layers: doc.layers.map((camada) =>
+          camada.foraDaTela ? { ...camada, foraDaTela: false } : camada,
+        ),
+        grupos: doc.grupos,
+        activeLayerId: doc.activeLayerId,
+        activeLayer: doc.activeLayer,
+      },
+      fonte,
+      area,
+    );
+    return fonte;
+  }
+
   /** Captura o composto confirmado sem tocar nas ferramentas ou nas camadas originais. */
   prepararFonteIA(maxLado = 1024): HTMLCanvasElement | null {
     if (!this.disponivel() || !Number.isFinite(maxLado) || maxLado < 1) return null;
@@ -876,28 +912,7 @@ export class EditorController implements EditorApi, NucleoEditor {
     const papel = { x: 0, y: 0, width: doc.width, height: doc.height };
     const area = this.selecao.area ? limitarArea(this.selecao.area, doc) : papel;
     if (!area) return null;
-
-    let fonte: HTMLCanvasElement;
-    if (doc.layers.some((camada) => camada.foraDaTela)) {
-      // Um movimento pendente pode ocultar uma camada no composto para exibir sua cópia solta.
-      fonte = document.createElement('canvas');
-      fonte.width = doc.width;
-      fonte.height = doc.height;
-      comporDocumento(
-        {
-          width: doc.width,
-          height: doc.height,
-          layers: doc.layers.map((camada) =>
-            camada.foraDaTela ? { ...camada, foraDaTela: false } : camada,
-          ),
-          grupos: doc.grupos,
-          activeLayerId: doc.activeLayerId,
-          activeLayer: doc.activeLayer,
-        },
-        fonte,
-        area,
-      );
-    } else fonte = this.superficie.telaParaSaida();
+    const fonte = this.compostoConfirmado(area);
 
     const escala = Math.min(1, Math.floor(maxLado) / Math.max(area.width, area.height));
     const largura = Math.max(1, Math.round(area.width * escala));
@@ -931,6 +946,104 @@ export class EditorController implements EditorApi, NucleoEditor {
     reduzido.getContext('2d')!.drawImage(recorte, 0, 0, largura, altura);
     recorte.width = recorte.height = 1;
     return reduzido;
+  }
+
+  obterFonteIALocal(): FonteIALocal | null {
+    if (!this.disponivel()) return null;
+    const fonte = this.compostoConfirmado();
+    let tela = fonte;
+    if (fonte === this.tela) {
+      tela = document.createElement('canvas');
+      tela.width = fonte.width;
+      tela.height = fonte.height;
+      const grafico = tela.getContext('2d', { willReadFrequently: true });
+      if (!grafico) return null;
+      grafico.drawImage(fonte, 0, 0);
+    }
+    const { area, mascara } = this.selecao;
+    return {
+      tela,
+      contexto: this.contextoIA(),
+      revisao: this.revisao,
+      selecao: area ? structuredClone({ area, mascara }) : null,
+    };
+  }
+
+  private fonteIALocalValida(fonte: FonteIALocal): boolean {
+    return (
+      this.disponivel() &&
+      fonte.contexto === this.contextoIA() &&
+      fonte.revisao === this.revisao &&
+      fonte.tela.width === this.doc.width &&
+      fonte.tela.height === this.doc.height &&
+      !this.colagem.ativa &&
+      !this.ferramentas.ativa.temPendente?.()
+    );
+  }
+
+  aplicarSelecaoIALocal(fonte: FonteIALocal, mascara: Uint8Array): boolean {
+    const { width, height } = this.doc;
+    if (!this.fonteIALocalValida(fonte) || mascara.length !== width * height) return false;
+    const selecao = selecaoDaMascara(mascara, { x: 0, y: 0, width, height });
+    if (selecao === 'limite') {
+      this.avisar('Essa seleção tem detalhes demais para virar um contorno.');
+      return false;
+    }
+    if (!selecao) return false;
+    useEditor.getState().setTool('select');
+    this.selecao.selecionar(selecao.area, selecao.mascara);
+    return true;
+  }
+
+  aplicarImagemIALocal(
+    fonte: FonteIALocal,
+    pixels: PixelBuffer,
+    operacao: OperacaoImagemIALocal,
+  ): boolean {
+    const { width, height, data } = pixels;
+    if (
+      !this.fonteIALocalValida(fonte) ||
+      !dimensoesValidas(width, height) ||
+      data.length !== width * height * 4
+    )
+      return false;
+
+    const { doc } = this;
+    const fator = width / doc.width;
+    if (height !== doc.height * fator || (operacao === 'ampliar' ? fator !== 3 : fator !== 1))
+      return false;
+
+    const rotulo = ROTULOS_IA_LOCAL[operacao];
+    const comandos: Comando[] = [];
+    if (operacao === 'ampliar') {
+      comandos.push({
+        tipo: 'RedimensionarPapel',
+        largura: width,
+        altura: height,
+        fundo: '#ffffff',
+      });
+    }
+    const gruposOcultos = new Set(doc.grupos.filter((grupo) => !grupo.visible).map(({ id }) => id));
+    for (const camada of doc.layers) {
+      if (!camada.visible || (camada.grupo && gruposOcultos.has(camada.grupo))) continue;
+      comandos.push({ tipo: 'AlterarCamada', id: camada.id, propriedades: { visible: false } });
+    }
+    comandos.push({
+      tipo: 'NovaCamada',
+      id: novoId('camada'),
+      acimaDe: doc.layers.at(-1)?.id,
+      nome: rotulo,
+      propriedades: { grupo: '' },
+      imagem: serializarImagem(pixels),
+    });
+    // Produto composto substitui a vista. As camadas de origem ficam ocultas e todo o resultado
+    // (inclusive o tamanho anterior) volta com um único Desfazer.
+    const mudou = this.executar({ tipo: 'Lote', rotulo, comandos });
+    if (mudou) {
+      this.selecao.selecionar(null);
+      if (operacao === 'ampliar') this.fit();
+    }
+    return mudou;
   }
 
   adicionarImagemIA(imagem: PixelBuffer, origem: MetadadosIA, contexto: string): boolean {

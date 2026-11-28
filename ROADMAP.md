@@ -11,12 +11,12 @@ Cada etapa deve ser utilizável, documentada e validada antes de iniciar a segui
 | 0.4    | Estabilizador, pressão, simetria, formas inteligentes, régua e guias, rotação da vista, gradiente e varinha (prompt em prompts/PROMPT_0.4.md)                 | Concluída e validada em 26/11/2026 |
 | 0.5    | Filtros, ASCII, pixel art, dithering, meio-tom, camadas de ajuste e melhorias de desenho (prompt em prompts/PROMPT_0.5.md)                                      | Concluída (0.5.0)                  |
 | 0.6    | AI Horde anônimo ou com chave própria, fila cancelável e geração e transformação em nova camada                                                             | Implementada (0.6.0)               |
-| 0.7    | Modelos locais sob demanda, seleção inteligente, remoção de fundo, apagar objeto e ampliar                                                                    | Planejada                          |
+| 0.7    | Modelos locais sob demanda, seleção inteligente, remoção de fundo, apagar objeto e ampliação 3×                                                               | Implementada (0.7.0)               |
 | 0.8    | Agente “Desenhe pra mim” usando comandos tipados, com execução visível e desfazer                                                                             | Planejada                          |
 | 0.9    | Tutor Rabi, lições e modo de traçar por cima                                                                                                                  | Planejada                          |
 | 1.0    | PWA, Tauri, i18n, acessibilidade ampliada, testes visuais, performance e documentação final                                                                   | Planejada                          |
 
-O [plano da 0.6](prompts/PROMPT_0.6.md) registra as decisões da integração. O [ponto de retomada](prompts/CONTINUAR_0.6.md) indica a próxima etapa.
+O [plano da 0.7](prompts/PROMPT_0.7.md) registra as decisões de IA local. O [ponto de retomada](prompts/CONTINUAR_0.7.md) indica a próxima etapa.
 
 ## Próximos critérios de validação
 

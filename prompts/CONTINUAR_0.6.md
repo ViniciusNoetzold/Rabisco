@@ -1,5 +1,7 @@
 # Continuar depois da 0.6
 
+O trabalho da 0.7 está no [plano da 0.7](PROMPT_0.7.md) e no [ponto de continuação atual](CONTINUAR_0.7.md).
+
 A aba **IA** envia gerações e transformações ao AI Horde por ação explícita. O resultado aguarda **Inserir em nova camada**. A integração, a origem da camada no `.rabisco` v4 e a configuração da chave estão no [guia de uso](../docs/guia-de-uso.md#ia-06) e no [plano da 0.6](PROMPT_0.6.md).
 
 ## Planejar a 0.7

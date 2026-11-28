@@ -9,7 +9,7 @@
 Um editor de desenho no navegador com a simplicidade e a cara do paint da era Windows 7,
 mais camadas, colagens, filtros e geração de imagens com IA em uma nova camada.
 
-![Versão](https://img.shields.io/badge/versão-0.6.0-3083c5)
+![Versão](https://img.shields.io/badge/versão-0.7.0-3083c5)
 ![Testes](https://img.shields.io/badge/testes-Vitest_e_Playwright-70a54a)
 ![Local-first](https://img.shields.io/badge/arquivos-guardados_no_dispositivo-f6c94d)
 ![Idioma](https://img.shields.io/badge/interface-português_do_Brasil-e24b4b)
@@ -108,6 +108,11 @@ mais camadas, colagens, filtros e geração de imagens com IA em uma nova camada
 - Abra **IA › Gerar ou transformar imagem** para descrever uma imagem ou transformar a seleção ou o papel visível. O AI Horde tem acesso anônimo por padrão e aceita a chave da sua conta.
 - Veja o andamento do pedido e cancele pela janela. Continue desenhando enquanto espera e use **Inserir em nova camada** quando o resultado chegar. Salve em `.rabisco` para guardar a descrição e a semente disponível junto à camada. [Guia da ferramenta](docs/guia-de-uso.md#ia-06) · [AI Horde](https://aihorde.net/docs/image/)
 
+### Editar imagens com IA local (0.7)
+
+- Em **IA › IA local**, use **Remover fundo**, **Seleção inteligente**, **Apagar objeto** ou **Ampliar 3×**. Os modelos chegam pelo próprio endereço do Rabisco e os pixels são processados no navegador.
+- Confira a prévia antes de aplicar. A edição de pixels entra em uma nova camada em um único passo de desfazer. [Como usar](docs/guia-de-uso.md#ia-local-07) · [Modelos e licenças](docs/modelos-ia.md)
+
 ## 🚀 Começar
 
 Requer **Node.js 20.19+ ou 22.12+**.
@@ -170,14 +175,14 @@ Use `Ctrl+F` para repetir o último filtro. A lista completa está em **Uma ajud
 | 0.4    | Estabilizador, pressão, simetria e mandala, formas inteligentes, régua e guias, vista girada, gradiente, varinha e dedo |    ✅    |
 | 0.5    | Filtros, **ASCII**, pixel art, dithering, meio-tom, camadas de ajuste e melhorias de desenho                             |    ✅    |
 | 0.6    | **AI Horde** sem cadastro ou com chave própria, fila cancelável e geração e transformação em nova camada            |    ✅    |
-| 0.7    | IA local no navegador: remover fundo, seleção inteligente, apagar objeto, ampliar                                       |    🔜    |
+| 0.7    | IA local no navegador: remover fundo, seleção por clique, apagar objeto e ampliar 3×                                    |    ✅    |
 | 0.8    | **"Desenhe pra mim"**: a IA usa as próprias ferramentas do Rabisco, passo a passo, na sua frente                        |    🔜    |
 | 0.9    | **Rabi**, o tutor que olha seu desenho, dá dicas e propõe lições                                                        |    🔜    |
 | 1.0    | Instalável (PWA e desktop com Tauri), outros idiomas, acessibilidade                                                    |    🔜    |
 
 **Para não nos perdermos:** a ideia original e os pilares estão em [docs/IDEIA.md](docs/IDEIA.md), as ferramentas e bibliotecas pesquisadas (com licença e versão em que entram) em [docs/FERRAMENTAS.md](docs/FERRAMENTAS.md), e tudo o que falta para o sistema ficar completo em [docs/MELHORIAS.md](docs/MELHORIAS.md).
 
-Veja o [roteiro do projeto](ROADMAP.md), o [changelog](CHANGELOG.md) e o [ponto de retomada depois da 0.6](prompts/CONTINUAR_0.6.md).
+Veja o [roteiro do projeto](ROADMAP.md), o [changelog](CHANGELOG.md) e o [ponto de retomada depois da 0.7](prompts/CONTINUAR_0.7.md).
 
 ## 🧪 Testes e desempenho
 

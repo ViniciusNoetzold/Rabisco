@@ -7,6 +7,12 @@ const lock = JSON.parse(await readFile(path.join(root, 'package-lock.json'), 'ut
 const sections = [await readFile(path.join(root, 'THIRD_PARTY_NOTICES.md'), 'utf8')];
 // Só licenças permissivas entram no app (ver docs/FERRAMENTAS.md). Zlib: a do pako (ag-psd).
 const PERMITIDAS = ['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', '0BSD', 'Zlib'];
+// Estes arquivos complementam apenas as versões publicadas com o texto integral ausente.
+const LICENCAS_AVULSAS = new Map([
+  ['guid-typescript@1.0.9', { spdx: 'ISC', arquivo: 'guid-typescript-1.0.9-ISC.txt' }],
+  ['onnxruntime-common@1.30.0', { spdx: 'MIT', arquivo: 'onnxruntime-MIT.txt' }],
+  ['onnxruntime-web@1.30.0', { spdx: 'MIT', arquivo: 'onnxruntime-MIT.txt' }],
+]);
 
 /** Expressões SPDX simples: "A AND B" exige todas permitidas; "A OR B" basta uma. */
 function licencaPermitida(expressao = '') {
@@ -23,11 +29,30 @@ for (const [location, item] of Object.entries(lock.packages)) {
   const directory = path.join(root, location);
   const files = await readdir(directory);
   const license = files.find((file) => /^licen[cs]e(\.(txt|md))?$/i.test(file));
-  if (!license) throw new Error(`Aviso de licença não encontrado em ${location}.`);
+  const pacote = location.split('node_modules/').at(-1);
+  const avulsa = LICENCAS_AVULSAS.get(`${pacote}@${item.version}`);
+  const arquivo = license
+    ? path.join(directory, license)
+    : avulsa?.spdx === item.license
+      ? path.join(root, 'public/licencas', avulsa.arquivo)
+      : null;
+  if (!arquivo) throw new Error(`Aviso de licença não encontrado em ${location}.`);
   sections.push(
-    `\n\n${'='.repeat(72)}\n${location} ${item.version} — ${item.license}\n${'='.repeat(72)}\n${await readFile(path.join(directory, license), 'utf8')}`,
+    `\n\n${'='.repeat(72)}\n${location} ${item.version} — ${item.license}\n${'='.repeat(72)}\n${await readFile(arquivo, 'utf8')}`,
   );
 }
+if (lock.packages['node_modules/onnxruntime-web']?.version === '1.30.0') {
+  sections.push(
+    '\n\nONNX Runtime — avisos de terceiros\n',
+    await readFile(path.join(root, 'public/licencas/onnxruntime-ThirdPartyNotices.txt'), 'utf8'),
+  );
+}
+sections.push(
+  '\n\nModelos de imagem e procedência\n',
+  await readFile(path.join(root, 'docs/modelos-ia.md'), 'utf8'),
+  '\n\nModelos de imagem — Apache License 2.0\n',
+  await readFile(path.join(root, 'public/modelos/LICENSE-APACHE-2.0.txt'), 'utf8'),
+);
 sections.push(
   '\n\nSelawik — OFL 1.1\n',
   await readFile(path.join(root, 'public/fonts/OFL.txt'), 'utf8'),

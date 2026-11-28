@@ -13,9 +13,9 @@ export default defineConfig({
       },
     },
   },
-  // O Dexie é importado sob demanda. Sem isto o servidor de desenvolvimento o descobriria
-  // tarde, reotimizaria as dependências e recarregaria a página no meio do uso.
-  optimizeDeps: { include: ['dexie'] },
+  // O Dexie e o runtime de IA carregam sob demanda. Otimizar no início evita uma recarga
+  // da página quando o servidor de desenvolvimento encontra seus primeiros imports.
+  optimizeDeps: { include: ['dexie', 'onnxruntime-web/wasm'] },
   // Traces contêm HTML: ignorá-los evita recarregar o app durante os testes E2E.
   server: { watch: { ignored: ['**/output/**', '**/test-results/**', '**/playwright-report/**'] } },
   test: { include: ['tests/unit/**/*.test.ts'] },

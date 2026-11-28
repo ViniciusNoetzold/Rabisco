@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 0.7.0 — 2026-11-28 — IA local
+
+- **Remover fundo** usa U²-Net lite para aplicar transparência na resolução original. **Seleção inteligente** usa SlimSAM e um clique na prévia do papel para criar um contorno editável pelas ferramentas de seleção.
+- **Apagar objeto** preenche uma seleção com LaMa e preserva os pixels fora dela. **Ampliar 3×** usa ESPCN em blocos e mantém o alfa ao ampliar.
+- Os modelos são carregados sob demanda e a imagem é processada no worker WebAssembly. A janela permite cancelar ou confirmar a prévia. O resultado de pixels entra em uma nova camada e um único desfazer recupera a composição anterior.
+- Os cinco arquivos ONNX acompanham o projeto com suas origens, hashes e licenças. [Modelos utilizados](docs/modelos-ia.md) · [Guia de uso](docs/guia-de-uso.md#ia-local-07)
+- Passaram 295 testes unitários e a compilação de produção. A suíte paralela passou em 119 de 120 cenários. O LaMa atingiu o prazo anterior de espera e passou na verificação isolada da compilação de rede com os outros quatro cenários de IA local. [Medições](docs/desempenho.md)
+
 ## 0.6.0 — 2026-11-28 — Imagens com IA
 
 - A aba **IA** gera a partir de uma descrição ou transforma a seleção ou o papel visível. O AI Horde funciona em modo anônimo por padrão e aceita uma chave própria com teste e consulta de kudos. [Guia](docs/guia-de-uso.md#ia-06)
