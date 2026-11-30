@@ -1,6 +1,12 @@
 import { validarPapelPlanoDesenho, validarPlanoDesenho } from './plano';
 
-export const MODELO_DESENHO = 'google/gemini-3.1-flash-lite';
+export const MODELO_DESENHO = 'openrouter/free';
+export const MODELO_GEMINI = 'google/gemini-3.1-flash-lite';
+export const MODELOS_DESENHO = {
+  [MODELO_DESENHO]: 'Gratuito (OpenRouter)',
+  [MODELO_GEMINI]: 'Gemini 3.1 Flash-Lite (créditos)',
+} as const;
+export type ModeloDesenho = keyof typeof MODELOS_DESENHO;
 export const LIMITE_DESCRICAO_DESENHO = 2000;
 const LIMITE_BYTES_PEDIDO = 128 * 1024;
 const LIMITE_BYTES_RESPOSTA = 128 * 1024;
@@ -71,6 +77,7 @@ interface PedidoDesenho {
   largura: number;
   altura: number;
   chave: string;
+  modelo?: ModeloDesenho;
   anterior?: readonly unknown[];
 }
 
@@ -121,8 +128,9 @@ function falhaHttp(status: number): Error {
     case 402:
       return new Error('Confira o saldo e o limite da chave no OpenRouter.');
     case 404:
+    case 503:
       return new Error(
-        'O modelo de desenho está indisponível no OpenRouter. Tente novamente mais tarde.',
+        'A opção de modelo escolhida está indisponível no OpenRouter. Tente novamente mais tarde.',
       );
     case 429:
       return new Error('O OpenRouter recebeu muitos pedidos. Aguarde um pouco e tente novamente.');
@@ -140,7 +148,10 @@ export async function gerarPlanoDesenho(
   if (!descricao || descricao.length > LIMITE_DESCRICAO_DESENHO) {
     throw new Error(`Descreva o desenho em até ${LIMITE_DESCRICAO_DESENHO} caracteres.`);
   }
-  const { largura, altura, anterior } = pedido;
+  const { largura, altura, anterior, modelo = MODELO_DESENHO } = pedido;
+  if (typeof modelo !== 'string' || !Object.hasOwn(MODELOS_DESENHO, modelo)) {
+    throw new Error('Escolha uma das opções de modelo do Rabisco.');
+  }
   const papel = { width: largura, height: altura };
   validarPapelPlanoDesenho(papel);
   const chave = pedido.chave.trim();
@@ -155,7 +166,7 @@ export async function gerarPlanoDesenho(
   }
   const conteudoPedido = JSON.stringify({ descricao, largura, altura, planosAnteriores: anterior });
   const body = JSON.stringify({
-    model: MODELO_DESENHO,
+    model: modelo,
     messages: [
       { role: 'system', content: INSTRUCOES },
       { role: 'user', content: conteudoPedido },
@@ -164,7 +175,7 @@ export async function gerarPlanoDesenho(
     provider: {
       require_parameters: true,
       data_collection: 'deny',
-      only: ['google-ai-studio', 'google-vertex'],
+      ...(modelo === MODELO_GEMINI ? { only: ['google-ai-studio', 'google-vertex'] } : {}),
     },
     stream: false,
     max_tokens: LIMITE_TOKENS_RESPOSTA,

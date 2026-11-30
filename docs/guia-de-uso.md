@@ -43,9 +43,9 @@ Tudo o que dá para fazer hoje, ferramenta por ferramenta. Visão geral e instal
 
 ## Desenhe pra mim (0.8)
 
-Abra **IA › Desenhe pra mim** e descreva o que quer desenhar. Conecte sua conta do OpenRouter ou informe uma chave própria. A chave fica em memória durante a sessão. O OpenRouter usa créditos e a autorização permite configurar limites para a chave. [Conta e créditos](https://openrouter.ai/settings/credits)
+Abra **IA › Desenhe pra mim** e descreva o que quer desenhar. Conecte sua conta do OpenRouter ou informe uma chave própria. A chave fica em memória durante a sessão. O modelo inicial é **Gratuito (OpenRouter)**, sujeito à disponibilidade e à cota do serviço. Você também pode escolher **Gemini 3.1 Flash-Lite (créditos)**. A autorização permite configurar limites para a chave. [Modelos gratuitos](https://openrouter.ai/collections/free-models) · [Conta e créditos](https://openrouter.ai/settings/credits)
 
-Clique em **Enviar e gerar sequência**. O pedido envia sua descrição e o tamanho do papel ao OpenRouter e ao provedor Google. O painel mostra as etapas propostas para revisar. Clique em **Aplicar sequência** para desenhar numa camada própria. Cada etapa usa formas e traços editáveis com as ferramentas do Rabisco. Use **Pausar**, **Continuar**, **Cancelar** e `Ctrl+Z` para controlar a execução e desfazer etapas.
+Clique em **Enviar e gerar sequência**. O pedido envia sua descrição e o tamanho do papel ao OpenRouter e ao provedor indicado no painel. O painel mostra as etapas propostas para revisar. Clique em **Aplicar sequência** para desenhar numa camada própria. Cada etapa usa formas e traços editáveis com as ferramentas do Rabisco. Use **Pausar**, **Continuar**, **Cancelar** e `Ctrl+Z` para controlar a execução e desfazer etapas.
 
 Depois de concluir, você pode pedir uma sequência para complementar o plano anterior. Nesse modo, o plano anterior também é enviado como contexto. Ao trocar de documento ou editar durante um pedido, gere uma nova sequência sobre o estado atual. **Casinha com sol** continua disponível como demonstração local. [Plano da 0.8](../prompts/PROMPT_0.8.md)
 

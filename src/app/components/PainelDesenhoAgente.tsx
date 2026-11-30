@@ -4,6 +4,8 @@ import {
   gerarPlanoDesenho,
   LIMITE_DESCRICAO_DESENHO,
   MODELO_DESENHO,
+  MODELOS_DESENHO,
+  type ModeloDesenho,
 } from '../../agente/openrouter';
 import { PLANO_EXEMPLO, validarPlanoDesenho } from '../../agente/plano';
 import type { DocumentInfo, EditorApi, SessaoDesenhoAgente } from '../../canvas/editorTypes';
@@ -97,6 +99,7 @@ export function PainelDesenhoAgente({
   const proximaSecao = useRef<HTMLHeadingElement>(null);
   const pedido = useRef<Pedido | null>(null);
   const [descricao, definirDescricao] = useState('');
+  const [modelo, definirModelo] = useState<ModeloDesenho>(MODELO_DESENHO);
   const [complementar, definirComplementar] = useState(false);
   const [autenticando, definirAutenticando] = useState(false);
   const [estadoGeracao, definirEstadoGeracao] = useState<'ociosa' | 'gerando' | 'cancelada'>(
@@ -111,6 +114,7 @@ export function PainelDesenhoAgente({
   const pausada = execucao?.estado === 'pausada';
   const proxima = rodando || pausada ? feitas : -1;
   const gerando = estadoGeracao === 'gerando';
+  const gratuito = modelo === 'openrouter/free';
   const fase = execucao ? 'execucao' : previa ? 'previa' : 'descricao';
   const anterior = ultimoPlano.current;
   const podeComplementar =
@@ -269,6 +273,7 @@ export function PainelDesenhoAgente({
           largura: origem.width,
           altura: origem.height,
           anterior: anteriores,
+          modelo,
         },
         AbortSignal.any([
           emAndamento.cancelamento.signal,
@@ -341,15 +346,44 @@ export function PainelDesenhoAgente({
         {fase === 'descricao' ? (
           <form id={idFormulario} className="painel-desenho-formulario" onSubmit={gerar}>
             <p className="painel-desenho-envio" id={idEnvio}>
-              O OpenRouter e o Google Gemini recebem a descrição, as dimensões do papel e as
-              instruções de desenho.{' '}
+              {gratuito
+                ? 'O OpenRouter e o provedor escolhido por ele recebem'
+                : 'O OpenRouter e o Google Gemini recebem'}{' '}
+              a descrição, as dimensões do papel e as instruções de desenho.{' '}
               {complementar &&
                 podeComplementar &&
                 'O envio inclui as sequências anteriores do desenho. '}
-              O envio pode usar seus créditos do OpenRouter.
-              <small>Modelo {MODELO_DESENHO}</small>
+              {gratuito ? (
+                <>
+                  A geração é gratuita e está sujeita aos limites do OpenRouter.
+                  <small>
+                    <a
+                      href="https://openrouter.ai/docs/guides/routing/model-variants/free"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Como funciona a opção gratuita
+                    </a>
+                  </small>
+                </>
+              ) : (
+                'A geração pode usar seus créditos do OpenRouter.'
+              )}
             </p>
             <fieldset disabled={gerando || autenticando}>
+              <label>
+                Modelo
+                <select
+                  value={modelo}
+                  onChange={(evento) => definirModelo(evento.target.value as ModeloDesenho)}
+                >
+                  {Object.entries(MODELOS_DESENHO).map(([id, nome]) => (
+                    <option key={id} value={id}>
+                      {nome}
+                    </option>
+                  ))}
+                </select>
+              </label>
               {podeComplementar && (
                 <label>
                   Sequência

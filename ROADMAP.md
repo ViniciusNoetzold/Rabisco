@@ -12,7 +12,7 @@ Cada etapa deve ser utilizável, documentada e validada antes de iniciar a segui
 | 0.5    | Filtros, ASCII, pixel art, dithering, meio-tom, camadas de ajuste e melhorias de desenho (prompt em prompts/PROMPT_0.5.md)                                      | Concluída (0.5.0)                  |
 | 0.6    | AI Horde anônimo ou com chave própria, fila cancelável e geração e transformação em nova camada                                                             | Implementada (0.6.0)               |
 | 0.7    | Modelos locais sob demanda, seleção inteligente, remoção de fundo, apagar objeto e ampliação 3×                                                               | Implementada (0.7.0)               |
-| 0.8    | Agente “Desenhe pra mim” com planos por descrição, revisão, execução visível, continuidade por texto e desfazer                                               | Implementada (0.8.0)               |
+| 0.8    | Agente “Desenhe pra mim” com planos por descrição, revisão, execução visível, continuidade por texto e desfazer                                               | Implementada (0.8.1)               |
 | 0.9    | Tutor Rabi, lições e modo de traçar por cima                                                                                                                  | Planejada                          |
 | 1.0    | PWA, Tauri, i18n, acessibilidade ampliada, testes visuais, performance e documentação final                                                                   | Planejada                          |
 

@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 0.8.1 — 2026-11-30 — Modelo gratuito para desenhar
+
+- **Desenhe pra mim** usa **Gratuito (OpenRouter)** como opção inicial. O roteador escolhe entre modelos gratuitos com suporte ao formato solicitado. O seletor permite escolher Gemini 3.1 Flash-Lite com créditos. A escolha é mantida no painel para os próximos pedidos. [Roteador gratuito](https://openrouter.ai/docs/guides/routing/routers/free-router)
+- Passaram 345 testes unitários e a compilação de produção do Cloudflare.
+
 ## 0.8.0 — 2026-11-30 — Desenhe pra mim
 
 - **Desenhe pra mim** recebe uma descrição, gera uma sequência pelo OpenRouter e mostra as etapas para revisar antes de aplicar. A execução usa formas e traços do Rabisco, numa camada própria, com pausa, cancelamento e desfazer. É possível pedir uma nova sequência para complementar o plano anterior.

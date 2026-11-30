@@ -7,7 +7,8 @@ import {
 import {
   gerarPlanoDesenho,
   LIMITE_DESCRICAO_DESENHO,
-  MODELO_DESENHO,
+  MODELO_GEMINI,
+  type ModeloDesenho,
 } from '../../src/agente/openrouter';
 import { PLANO_EXEMPLO } from '../../src/agente/plano';
 
@@ -33,7 +34,7 @@ function resultadoGeracao(plano: unknown, finish_reason = 'stop') {
 }
 
 describe('Geração de planos pelo OpenRouter', () => {
-  it('envia dados mínimos e o esquema tipado ao endpoint fixo e retorna o plano validado', async () => {
+  it('usa o roteador gratuito por padrão e retorna o plano validado', async () => {
     requisicao.mockResolvedValueOnce(resultadoGeracao(PLANO_EXEMPLO));
     const { signal } = new AbortController();
 
@@ -50,13 +51,8 @@ describe('Geração de planos pelo OpenRouter', () => {
     });
     const corpo = JSON.parse(String(opcoes?.body));
     expect(corpo).toMatchObject({
-      model: MODELO_DESENHO,
+      model: 'openrouter/free',
       stream: false,
-      provider: {
-        require_parameters: true,
-        data_collection: 'deny',
-        only: ['google-ai-studio', 'google-vertex'],
-      },
       response_format: {
         type: 'json_schema',
         json_schema: {
@@ -68,12 +64,49 @@ describe('Geração de planos pelo OpenRouter', () => {
         },
       },
     });
+    expect(corpo.provider).toEqual({ require_parameters: true, data_collection: 'deny' });
     expect(JSON.parse(corpo.messages[1].content)).toEqual({
       descricao: pedido.descricao.trim(),
       largura: pedido.largura,
       altura: pedido.altura,
     });
     expect(opcoes?.body).not.toContain(pedido.chave);
+  });
+
+  it('usa Gemini e restringe os provedores ao Google quando a pessoa seleciona essa opção', async () => {
+    requisicao.mockResolvedValueOnce(resultadoGeracao(PLANO_EXEMPLO));
+    await gerarPlanoDesenho({ ...pedido, modelo: MODELO_GEMINI }, new AbortController().signal);
+
+    const corpo = JSON.parse(String(requisicao.mock.calls[0][1]?.body));
+    expect(corpo).toMatchObject({
+      model: 'google/gemini-3.1-flash-lite',
+      provider: {
+        require_parameters: true,
+        data_collection: 'deny',
+        only: ['google-ai-studio', 'google-vertex'],
+      },
+    });
+  });
+
+  it.each(['openrouter/auto', 'toString'])('recusa modelo fora da lista %s', async (modelo) => {
+    await expect(
+      gerarPlanoDesenho(
+        { ...pedido, modelo: modelo as ModeloDesenho },
+        new AbortController().signal,
+      ),
+    ).rejects.toThrow('Escolha uma das opções de modelo');
+    expect(requisicao).not.toHaveBeenCalled();
+  });
+
+  it.each([404, 503])('informa indisponibilidade HTTP %s do roteador gratuito', async (status) => {
+    requisicao.mockResolvedValueOnce(Response.json({ error: 'sem rota' }, { status }));
+    await expect(gerarPlanoDesenho(pedido, new AbortController().signal)).rejects.toThrow(
+      'está indisponível no OpenRouter',
+    );
+    expect(requisicao).toHaveBeenCalledOnce();
+    const corpo = JSON.parse(String(requisicao.mock.calls[0][1]?.body));
+    expect(corpo.model).toBe('openrouter/free');
+    expect(corpo).not.toHaveProperty('models');
   });
 
   it('mantém o desenho base e a primeira continuação no segundo complemento', async () => {
