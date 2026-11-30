@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.9.1 — 2026-11-30 — NVIDIA e Groq
+
+- **Gerar ou transformar imagem** oferece NVIDIA com FLUX.1 Schnell, prévia JPEG de 1.024 × 1.024 e inserção reversível em nova camada.
+- **Desenhe pra mim** oferece NVIDIA Nemotron 3.5 Bolt E4B e Groq GPT-OSS 20B. Os provedores usam o mesmo contrato e a validação local das sequências. As chaves ficam separadas em memória e a chave NVIDIA atende aos dois fluxos.
+- O Cloudflare e o servidor Vite encaminham as duas operações NVIDIA para endpoints fixos. O encaminhamento limita parâmetros, tamanho, tempo e consultas de pedidos pendentes. [Provedores e configuração](docs/provedores-ia.md)
+- Passaram 414 testes unitários, 22 regressões no Edge e o build do Cloudflare. Os novos fluxos foram conferidos no navegador com respostas simuladas, incluindo chaves separadas, prévia, inserção, desfazer e cancelamento. O runtime local do Cloudflare validou as rotas e entregou o LaMa com o mesmo SHA-256 do original.
+
 ## 0.9.0 — 2026-11-30 — Tutor Rabi
 
 - **IA › Tutor Rabi** oferece lições locais de formas, perspectiva e luz e sombra e explicações de ferramentas. **Traçar por cima** adiciona um guia leve e bloqueado, com uma camada de prática acima. Um desfazer remove as duas camadas.

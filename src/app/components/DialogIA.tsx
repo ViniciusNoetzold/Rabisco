@@ -4,6 +4,7 @@ import { LIMITE_PROMPT_IA, type MetadadosIA } from '../../document/metadadosIA';
 import { ESTILOS_IA, montarPromptIA, type EstiloIA } from '../../ia/estilos';
 import { processarPedidoIA, type AndamentoIA } from '../../ia/fila';
 import { CHAVE_ANONIMA_HORDE, criarClienteHorde, type PedidoHorde } from '../../ia/horde';
+import { gerarImagemNvidia } from '../../ia/nvidia';
 import type { PixelBuffer } from '../../layers/types';
 import './ia-dialog.css';
 
@@ -19,6 +20,14 @@ const ROTULOS = {
   processando: 'Gerando a imagem…',
   recebendo: 'Recebendo a imagem…',
 };
+const ROTULOS_PEDIDO = {
+  preparando: 'Preparando o pedido…',
+  cancelando: 'Cancelando o pedido…',
+  nvidia: 'Gerando a imagem na NVIDIA…',
+};
+const CANCELAMENTO_NVIDIA =
+  'Acompanhamento encerrado. A NVIDIA pode continuar processando o pedido.';
+type ProvedorImagem = 'horde' | 'nvidia';
 
 function lerChave(): string {
   try {
@@ -42,16 +51,25 @@ async function codificarFonte(canvas: HTMLCanvasElement): Promise<string> {
   });
 }
 
-function mensagemDeErro(erro: unknown): string {
-  if (erro instanceof TypeError) return 'Não foi possível conectar ao AI Horde. Confira a conexão.';
-  if (erro instanceof DOMException && erro.name === 'TimeoutError')
-    return 'O AI Horde demorou para responder. Tente de novo quando a conexão estiver estável.';
+function mensagemDeErro(erro: unknown, provedor: ProvedorImagem = 'horde'): string {
+  if (erro instanceof TypeError) {
+    return provedor === 'nvidia'
+      ? 'Não foi possível conectar à NVIDIA. Confira a conexão.'
+      : 'Não foi possível conectar ao AI Horde. Confira a conexão.';
+  }
+  if (erro instanceof DOMException && erro.name === 'TimeoutError') {
+    return provedor === 'nvidia'
+      ? 'A NVIDIA demorou para responder. Tente novamente.'
+      : 'O AI Horde demorou para responder. Tente de novo quando a conexão estiver estável.';
+  }
   return erro instanceof Error ? erro.message : 'Não foi possível concluir o pedido.';
 }
 
 interface Props {
   aberto: boolean;
   editor: RefObject<EditorApi | null>;
+  chaveNvidia: string;
+  definirChaveNvidia(chave: string): void;
   fechar(): void;
   avisar(mensagem: string): void;
   definirOcupada(ocupada: boolean): void;
@@ -65,7 +83,15 @@ interface ImagemPronta {
   origem: MetadadosIA;
 }
 
-export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Props) {
+export function DialogIA({
+  aberto,
+  editor,
+  chaveNvidia,
+  definirChaveNvidia,
+  fechar,
+  avisar,
+  definirOcupada,
+}: Props) {
   const titulo = useId();
   const ajudaEstilo = useId();
   const janela = useRef<HTMLDialogElement>(null);
@@ -73,7 +99,8 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
   const pedidoAtual = useRef<AbortController | null>(null);
   const testeAtual = useRef<AbortController | null>(null);
   const [descricao, definirDescricao] = useState('');
-  const [operacao, definirOperacao] = useState<MetadadosIA['operacao']>('gerar');
+  const [provedor, definirProvedor] = useState<ProvedorImagem>('horde');
+  const [operacaoHorde, definirOperacaoHorde] = useState<MetadadosIA['operacao']>('gerar');
   const [estilos, definirEstilos] = useState<Record<MetadadosIA['operacao'], EstiloIA>>({
     gerar: 'ilustracao',
     editar: 'livre',
@@ -85,12 +112,14 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
   const [guardar, definirGuardar] = useState(() => Boolean(chave));
   const [testando, definirTestando] = useState(false);
   const [mensagemChave, definirMensagemChave] = useState('');
-  const [andamento, definirAndamento] = useState<AndamentoIA | 'cancelando' | 'preparando' | null>(
+  const [andamento, definirAndamento] = useState<AndamentoIA | keyof typeof ROTULOS_PEDIDO | null>(
     null,
   );
   const [mensagem, definirMensagem] = useState('');
   const [imagemPronta, definirImagemPronta] = useState<ImagemPronta | null>(null);
   const ocupado = andamento !== null;
+  const nvidia = provedor === 'nvidia';
+  const operacao = nvidia ? 'gerar' : operacaoHorde;
   const anonimo = !chave.trim() || chave.trim() === CHAVE_ANONIMA_HORDE;
 
   useLayoutEffect(() => {
@@ -154,7 +183,14 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
 
   async function enviar() {
     const destino = editor.current;
-    if (!destino || !descricao.trim() || pedidoAtual.current || imagemPronta) return;
+    if (
+      !destino ||
+      !descricao.trim() ||
+      pedidoAtual.current ||
+      imagemPronta ||
+      (nvidia && !chaveNvidia.trim())
+    )
+      return;
     const controle = new AbortController();
     pedidoAtual.current = controle;
     definirOcupada(true);
@@ -163,40 +199,57 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
     try {
       const prompt = montarPromptIA(descricao, estilos[operacao]);
       const contexto = destino.contextoIA();
-      const [width, height] = TAMANHOS[tamanho];
-      const pedido: PedidoHorde = {
-        prompt,
-        width,
-        height,
-        seed: semente ? String(Number(semente)) : undefined,
-      };
-      if (operacao === 'editar') {
-        const fonte = destino.prepararFonteIA(512);
-        if (!fonte) throw new Error('Não foi possível preparar o papel ou a seleção.');
-        pedido.source = { base64: await codificarFonte(fonte), denoising: forca / 100 };
-      }
-      const conclusao = await processarPedidoIA(
-        criarClienteHorde(chave),
-        pedido,
-        controle.signal,
-        definirAndamento,
-      );
-      if (conclusao.tipo === 'cancelado') {
-        definirMensagem(
-          conclusao.confirmado
-            ? 'Pedido cancelado.'
-            : 'Acompanhamento encerrado. O AI Horde pode continuar processando o pedido.',
+      let resultado: { imagem: Blob; modelo?: string; semente?: number };
+      if (nvidia) {
+        definirAndamento('nvidia');
+        resultado = await gerarImagemNvidia(
+          { prompt, chave: chaveNvidia, aspecto: '1:1' },
+          AbortSignal.any([controle.signal, AbortSignal.timeout(90_000)]),
         );
-        return;
+      } else {
+        const [width, height] = TAMANHOS[tamanho];
+        const pedido: PedidoHorde = {
+          prompt,
+          width,
+          height,
+          seed: semente ? String(Number(semente)) : undefined,
+        };
+        if (operacao === 'editar') {
+          const fonte = destino.prepararFonteIA(512);
+          if (!fonte) throw new Error('Não foi possível preparar o papel ou a seleção.');
+          pedido.source = { base64: await codificarFonte(fonte), denoising: forca / 100 };
+        }
+        const conclusao = await processarPedidoIA(
+          criarClienteHorde(chave),
+          pedido,
+          controle.signal,
+          definirAndamento,
+        );
+        if (conclusao.tipo === 'cancelado') {
+          definirMensagem(
+            conclusao.confirmado
+              ? 'Pedido cancelado.'
+              : 'Acompanhamento encerrado. O AI Horde pode continuar processando o pedido.',
+          );
+          return;
+        }
+        const { imagem, modelo, seed } = conclusao.resultado;
+        const sementeGerada = seed ? Number(seed) : NaN;
+        resultado = {
+          imagem,
+          modelo,
+          semente: Number.isSafeInteger(sementeGerada) ? sementeGerada : undefined,
+        };
       }
-      const { resultado } = conclusao;
       const { abrirImagem } = await import('../../io/imagens');
       const {
         width: largura,
         height: altura,
         pixels,
       } = await abrirImagem(
-        new File([resultado.imagem], 'imagem-ia.webp', { type: resultado.imagem.type }),
+        new File([resultado.imagem], nvidia ? 'imagem-ia.jpg' : 'imagem-ia.webp', {
+          type: resultado.imagem.type,
+        }),
       );
       controle.signal.throwIfAborted();
       if (editor.current !== destino || destino.contextoIA() !== contexto) {
@@ -205,16 +258,15 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
         avisar(aviso);
         return;
       }
-      const sementeGerada = resultado.seed ? Number(resultado.seed) : NaN;
       definirImagemPronta({
         editor: destino,
         contexto,
         pixels: { width: largura, height: altura, data: pixels },
         imagem: resultado.imagem,
         origem: {
-          provedor: 'AI Horde',
+          provedor: nvidia ? 'NVIDIA' : 'AI Horde',
           prompt,
-          semente: Number.isSafeInteger(sementeGerada) ? sementeGerada : undefined,
+          semente: resultado.semente,
           modelo: resultado.modelo,
           operacao,
         },
@@ -222,11 +274,17 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
       definirMensagem('Imagem pronta para inserir.');
       if (!janela.current?.open) avisar('A imagem está pronta. Abra a aba IA para inserir.');
     } catch (erro) {
-      definirMensagem(controle.signal.aborted ? 'Pedido cancelado.' : mensagemDeErro(erro));
+      if (pedidoAtual.current === controle) {
+        definirMensagem(
+          controle.signal.aborted ? 'Pedido cancelado.' : mensagemDeErro(erro, provedor),
+        );
+      }
     } finally {
-      pedidoAtual.current = null;
-      definirAndamento(null);
-      definirOcupada(false);
+      if (pedidoAtual.current === controle) {
+        pedidoAtual.current = null;
+        definirAndamento(null);
+        definirOcupada(false);
+      }
     }
   }
 
@@ -246,13 +304,22 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
       definirImagemPronta(null);
       definirMensagem('Imagem adicionada em uma nova camada.');
     } catch (erro) {
-      definirMensagem(mensagemDeErro(erro));
+      definirMensagem(mensagemDeErro(erro, provedor));
     }
   }
 
   function cancelar() {
-    pedidoAtual.current?.abort();
-    definirAndamento('cancelando');
+    const controle = pedidoAtual.current;
+    if (!controle) return;
+    controle.abort();
+    if (nvidia) {
+      pedidoAtual.current = null;
+      definirAndamento(null);
+      definirOcupada(false);
+      definirMensagem(CANCELAMENTO_NVIDIA);
+    } else {
+      definirAndamento('cancelando');
+    }
   }
 
   if (!aberto) return null;
@@ -285,25 +352,46 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
       >
         <fieldset className="campos-ia" disabled={ocupado || Boolean(imagemPronta)}>
           <label>
-            Modo
+            Provedor
             <select
-              value={operacao}
-              onChange={(evento) => definirOperacao(evento.target.value as MetadadosIA['operacao'])}
+              value={provedor}
+              disabled={testando}
+              onChange={(evento) => {
+                definirProvedor(evento.target.value as ProvedorImagem);
+                definirMensagem('');
+              }}
             >
-              <option value="gerar">Gerar do texto</option>
-              <option value="editar">Transformar desenho</option>
+              <option value="horde">AI Horde</option>
+              <option value="nvidia">NVIDIA</option>
             </select>
           </label>
           <label>
-            Tamanho da imagem
+            Modo
             <select
-              value={tamanho}
-              onChange={(evento) => definirTamanho(evento.target.value as keyof typeof TAMANHOS)}
+              value={operacao}
+              disabled={nvidia}
+              onChange={(evento) =>
+                definirOperacaoHorde(evento.target.value as MetadadosIA['operacao'])
+              }
             >
-              <option value="quadrado">Quadrado · 512 × 512</option>
-              <option value="paisagem">Paisagem · 512 × 384</option>
-              <option value="retrato">Retrato · 384 × 512</option>
+              <option value="gerar">Gerar do texto</option>
+              {!nvidia && <option value="editar">Transformar desenho</option>}
             </select>
+          </label>
+          <label className="largura-ia">
+            Tamanho da imagem
+            {nvidia ? (
+              <input readOnly value="Quadrado · 1.024 × 1.024 px (1:1)" />
+            ) : (
+              <select
+                value={tamanho}
+                onChange={(evento) => definirTamanho(evento.target.value as keyof typeof TAMANHOS)}
+              >
+                <option value="quadrado">Quadrado · 512 × 512</option>
+                <option value="paisagem">Paisagem · 512 × 384</option>
+                <option value="retrato">Retrato · 384 × 512</option>
+              </select>
+            )}
           </label>
           <label className="largura-ia">
             Descrição
@@ -345,75 +433,113 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
               />
             </label>
           )}
-          <label>
-            Semente (opcional)
-            <input
-              type="number"
-              min={0}
-              max={4294967295}
-              step={1}
-              value={semente}
-              onChange={(evento) => definirSemente(evento.target.value)}
-            />
-          </label>
+          {!nvidia && (
+            <label>
+              Semente (opcional)
+              <input
+                type="number"
+                min={0}
+                max={4294967295}
+                step={1}
+                value={semente}
+                onChange={(evento) => definirSemente(evento.target.value)}
+              />
+            </label>
+          )}
           <p className="largura-ia" id={ajudaEstilo}>
             O estilo acrescenta instruções à descrição enviada. Em Livre, vale só o que você
             escreveu.
           </p>
         </fieldset>
-        <details className="config-ia">
-          <summary>Configurar AI Horde</summary>
-          <fieldset disabled={testando || ocupado || Boolean(imagemPronta)}>
-            <label>
-              Chave de API (opcional)
-              <input
-                type="password"
-                autoComplete="off"
-                value={chave}
-                onChange={(evento) => atualizarChave(evento.target.value, guardar)}
-              />
-            </label>
-            <label className="guardar-chave-ia">
-              <input
-                type="checkbox"
-                checked={guardar}
-                onChange={(evento) => atualizarChave(chave, evento.target.checked)}
-              />
-              Guardar a chave neste navegador
-            </label>
-            <button type="button" onClick={() => void testarChave()} disabled={!chave.trim()}>
-              Testar chave
-            </button>
-          </fieldset>
-          <p>
-            <a href="https://aihorde.net/register" target="_blank" rel="noreferrer">
-              Obter uma chave no AI Horde
-            </a>
-          </p>
-          {mensagemChave && <p role="status">{mensagemChave}</p>}
-        </details>
+        {nvidia ? (
+          <div className="config-ia">
+            <fieldset disabled={ocupado || Boolean(imagemPronta)}>
+              <label>
+                Chave NVIDIA
+                <input
+                  type="password"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={chaveNvidia}
+                  onChange={(evento) => definirChaveNvidia(evento.target.value)}
+                />
+              </label>
+              {chaveNvidia && (
+                <button type="button" onClick={() => definirChaveNvidia('')}>
+                  Remover chave
+                </button>
+              )}
+            </fieldset>
+            <p>
+              A chave fica na memória desta aba.{' '}
+              <a
+                href="https://build.nvidia.com/black-forest-labs/flux_1-schnell"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Obter chave na NVIDIA
+              </a>
+            </p>
+          </div>
+        ) : (
+          <details className="config-ia">
+            <summary>Configurar AI Horde</summary>
+            <fieldset disabled={testando || ocupado || Boolean(imagemPronta)}>
+              <label>
+                Chave de API (opcional)
+                <input
+                  type="password"
+                  autoComplete="off"
+                  value={chave}
+                  onChange={(evento) => atualizarChave(evento.target.value, guardar)}
+                />
+              </label>
+              <label className="guardar-chave-ia">
+                <input
+                  type="checkbox"
+                  checked={guardar}
+                  onChange={(evento) => atualizarChave(chave, evento.target.checked)}
+                />
+                Guardar a chave neste navegador
+              </label>
+              <button type="button" onClick={() => void testarChave()} disabled={!chave.trim()}>
+                Testar chave
+              </button>
+            </fieldset>
+            <p>
+              <a href="https://aihorde.net/register" target="_blank" rel="noreferrer">
+                Obter uma chave no AI Horde
+              </a>
+            </p>
+            {mensagemChave && <p role="status">{mensagemChave}</p>}
+          </details>
+        )}
         <p className="envio-ia">
-          {operacao === 'editar'
-            ? 'Envia a descrição e uma cópia da seleção ou do papel visível ao AI Horde.'
-            : 'Envia a descrição e as opções ao AI Horde.'}{' '}
-          O serviço usa computadores voluntários.
-          {anonimo && ' A fila sem conta tem menor prioridade.'}
-          {anonimo &&
-            operacao === 'gerar' &&
-            ' O provedor compartilha a imagem e a descrição das gerações anônimas por texto.'}{' '}
-          <a href="https://aihorde.net/terms/" target="_blank" rel="noreferrer">
-            Termos do AI Horde
-          </a>
+          {nvidia ? (
+            'FLUX.1 Schnell gera uma imagem a partir da descrição e do estilo. Sua chave e o pedido passam pela Cloudflare para a NVIDIA. O uso segue os limites da sua conta na NVIDIA.'
+          ) : (
+            <>
+              {operacao === 'editar'
+                ? 'Envia a descrição e uma cópia da seleção ou do papel visível ao AI Horde.'
+                : 'Envia a descrição e as opções ao AI Horde.'}{' '}
+              O serviço usa computadores voluntários.
+              {anonimo && ' A fila sem conta tem menor prioridade.'}
+              {anonimo &&
+                operacao === 'gerar' &&
+                ' O provedor compartilha a imagem e a descrição das gerações anônimas por texto.'}{' '}
+              <a href="https://aihorde.net/terms/" target="_blank" rel="noreferrer">
+                Termos do AI Horde
+              </a>
+            </>
+          )}
         </p>
         {(andamento || mensagem) && (
           <div className="andamento-ia" role="status">
-            {andamento === 'preparando'
-              ? 'Preparando o pedido…'
-              : andamento === 'cancelando'
-                ? 'Cancelando o pedido…'
-                : andamento
-                  ? ROTULOS[andamento.fase]
-                  : mensagem}
+            {typeof andamento === 'string'
+              ? ROTULOS_PEDIDO[andamento]
+              : andamento
+                ? ROTULOS[andamento.fase]
+                : mensagem}
             {typeof andamento === 'object' && andamento && (
               <>
                 {andamento.posicao !== undefined && ` Posição aproximada ${andamento.posicao}.`}
@@ -429,7 +555,11 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
         {imagemPronta && (
           <img
             ref={previa}
-            alt="Prévia do resultado do AI Horde"
+            alt={
+              imagemPronta.origem.provedor === 'NVIDIA'
+                ? 'Prévia do resultado da NVIDIA'
+                : 'Prévia do resultado do AI Horde'
+            }
             style={{ display: 'block', maxWidth: '100%', maxHeight: 160, margin: '0 auto' }}
           />
         )}
@@ -453,16 +583,23 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
               </button>
             </>
           ) : ocupado ? (
-            <button type="button" disabled={andamento === 'cancelando'} onClick={cancelar}>
+            <button
+              type="button"
+              disabled={andamento === 'cancelando'}
+              onClick={(evento) => {
+                evento.preventDefault();
+                cancelar();
+              }}
+            >
               Cancelar pedido
             </button>
           ) : (
             <button
               type="submit"
               className="primary-button"
-              disabled={!descricao.trim() || testando}
+              disabled={!descricao.trim() || testando || (nvidia && !chaveNvidia.trim())}
             >
-              Enviar ao AI Horde
+              {nvidia ? 'Enviar à NVIDIA' : 'Enviar ao AI Horde'}
             </button>
           )}
         </div>

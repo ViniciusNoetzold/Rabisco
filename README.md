@@ -9,7 +9,7 @@
 Um editor de desenho no navegador com a simplicidade e a cara do paint da era Windows 7,
 mais camadas, colagens, filtros e geração de imagens com IA em uma nova camada.
 
-![Versão](https://img.shields.io/badge/versão-0.9.0-3083c5)
+![Versão](https://img.shields.io/badge/versão-0.9.1-3083c5)
 ![Testes](https://img.shields.io/badge/testes-Vitest_e_Playwright-70a54a)
 ![Local-first](https://img.shields.io/badge/arquivos-guardados_no_dispositivo-f6c94d)
 ![Idioma](https://img.shields.io/badge/interface-português_do_Brasil-e24b4b)

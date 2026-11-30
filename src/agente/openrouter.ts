@@ -1,4 +1,10 @@
 import { validarPapelPlanoDesenho, validarPlanoDesenho } from './plano';
+import {
+  enviarChatExterno,
+  MODELOS_EXTERNOS_DESENHO,
+  validarChaveExterna,
+  type ProvedorDesenho,
+} from './provedores';
 
 export const MODELO_DESENHO = 'openrouter/free';
 export const MODELO_GEMINI = 'google/gemini-3.1-flash-lite';
@@ -12,6 +18,11 @@ const LIMITE_BYTES_PEDIDO = 128 * 1024;
 const LIMITE_BYTES_RESPOSTA = 128 * 1024;
 const LIMITE_TOKENS_RESPOSTA = 8192;
 const ENDPOINT_CHAT_OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
+const NOMES_PROVEDOR: Record<ProvedorDesenho, string> = {
+  openrouter: 'OpenRouter',
+  nvidia: 'NVIDIA',
+  groq: 'Groq',
+};
 
 function objetoEstrito(properties: Record<string, object>) {
   return {
@@ -85,7 +96,8 @@ interface PedidoDesenho {
   largura: number;
   altura: number;
   chave: string;
-  modelo?: ModeloDesenho;
+  provedor?: ProvedorDesenho;
+  modelo?: string;
   anterior?: readonly unknown[];
 }
 
@@ -97,7 +109,7 @@ export interface RespostaChatOpenRouter {
   }>;
 }
 
-export function preferenciasModeloOpenRouter(modelo: ModeloDesenho) {
+export function preferenciasModeloOpenRouter(modelo: string) {
   if (typeof modelo !== 'string' || !Object.hasOwn(MODELOS_DESENHO, modelo)) {
     throw new Error('Escolha uma das opções de modelo do Rabisco.');
   }
@@ -156,30 +168,35 @@ export async function lerJsonOpenRouter(resposta: Response, limite: number): Pro
   }
 }
 
-function verificarCancelamento(sinal: AbortSignal): void {
+function verificarCancelamento(sinal: AbortSignal, provedor: ProvedorDesenho): void {
   if (!sinal.aborted) return;
   if (sinal.reason instanceof DOMException && sinal.reason.name === 'TimeoutError') {
-    throw new Error('O OpenRouter demorou para responder. Tente novamente.');
+    const servico =
+      provedor === 'openrouter' ? 'O OpenRouter' : `O serviço ${NOMES_PROVEDOR[provedor]}`;
+    throw new Error(`${servico} demorou para responder. Tente novamente.`);
   }
   throw new DOMException('A geração do desenho foi cancelada.', 'AbortError');
 }
 
-function falhaHttp(status: number): Error {
+function falhaHttp(status: number, provedor: ProvedorDesenho): Error {
+  const nome = NOMES_PROVEDOR[provedor];
+  const servico = provedor === 'openrouter' ? 'O OpenRouter' : `O serviço ${nome}`;
+  const local = provedor === 'openrouter' ? 'no OpenRouter' : `no provedor ${nome}`;
   switch (status) {
     case 401:
     case 403:
-      return new Error('O OpenRouter recusou a chave. Verifique a conexão ou use outra chave.');
+      return new Error(`${servico} recusou a chave. Verifique a conexão ou use outra chave.`);
     case 402:
-      return new Error('Confira o saldo e o limite da chave no OpenRouter.');
+      return new Error(`Confira o saldo e o limite da chave ${local}.`);
     case 404:
     case 503:
       return new Error(
-        'A opção de modelo escolhida está indisponível no OpenRouter. Tente novamente mais tarde.',
+        `A opção de modelo escolhida está indisponível ${local}. Tente novamente mais tarde.`,
       );
     case 429:
-      return new Error('O OpenRouter recebeu muitos pedidos. Aguarde um pouco e tente novamente.');
+      return new Error(`${servico} recebeu muitos pedidos. Aguarde um pouco e tente novamente.`);
     default:
-      return new Error('O OpenRouter não conseguiu gerar o desenho. Tente novamente.');
+      return new Error(`${servico} não conseguiu gerar o desenho. Tente novamente.`);
   }
 }
 
@@ -187,16 +204,27 @@ export async function gerarPlanoDesenho(
   pedido: PedidoDesenho,
   sinal: AbortSignal,
 ): Promise<unknown> {
-  verificarCancelamento(sinal);
+  const { largura, altura, anterior, provedor = 'openrouter' } = pedido;
+  if (provedor !== 'openrouter' && provedor !== 'nvidia' && provedor !== 'groq') {
+    throw new Error('Escolha um dos provedores de desenho do Rabisco.');
+  }
+  verificarCancelamento(sinal, provedor);
   const descricao = pedido.descricao.trim();
   if (!descricao || descricao.length > LIMITE_DESCRICAO_DESENHO) {
     throw new Error(`Descreva o desenho em até ${LIMITE_DESCRICAO_DESENHO} caracteres.`);
   }
-  const { largura, altura, anterior, modelo = MODELO_DESENHO } = pedido;
-  const provider = preferenciasModeloOpenRouter(modelo);
+  const catalogo = provedor === 'openrouter' ? MODELOS_DESENHO : MODELOS_EXTERNOS_DESENHO[provedor];
+  const modeloPadrao = provedor === 'openrouter' ? MODELO_DESENHO : Object.keys(catalogo)[0];
+  const modelo = pedido.modelo === undefined ? modeloPadrao : pedido.modelo;
+  if (typeof modelo !== 'string' || !Object.hasOwn(catalogo, modelo)) {
+    throw new Error('Escolha uma das opções de modelo do Rabisco.');
+  }
   const papel = { width: largura, height: altura };
   validarPapelPlanoDesenho(papel);
-  const chave = validarChaveOpenRouter(pedido.chave);
+  const chave =
+    provedor === 'openrouter'
+      ? validarChaveOpenRouter(pedido.chave)
+      : validarChaveExterna(provedor, pedido.chave);
   if (anterior !== undefined) {
     if (!Array.isArray(anterior) || anterior.length === 0) {
       throw new Error('O contexto do desenho está inválido. Gere uma nova sequência.');
@@ -204,32 +232,47 @@ export async function gerarPlanoDesenho(
     for (const plano of anterior) validarPlanoDesenho(plano, papel);
   }
   const conteudoPedido = JSON.stringify({ descricao, largura, altura, planosAnteriores: anterior });
-  const body = JSON.stringify({
+  const corpo = {
     model: modelo,
     messages: [
       { role: 'system', content: INSTRUCOES },
       { role: 'user', content: conteudoPedido },
     ],
     response_format: formatoPlano,
-    provider,
     stream: false,
-    max_tokens: LIMITE_TOKENS_RESPOSTA,
-  });
+    ...(provedor === 'groq'
+      ? { max_completion_tokens: 4096 }
+      : { max_tokens: LIMITE_TOKENS_RESPOSTA }),
+    ...(provedor === 'openrouter' ? { provider: preferenciasModeloOpenRouter(modelo) } : {}),
+    ...(provedor === 'nvidia' ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+  };
+  const body = JSON.stringify(corpo);
   if (new TextEncoder().encode(body).byteLength > LIMITE_BYTES_PEDIDO) {
     throw new Error('A descrição e os planos anteriores excedem o limite do pedido de desenho.');
   }
 
   let resposta: Response;
   try {
-    resposta = await enviarChatOpenRouter(chave, body, sinal);
+    resposta =
+      provedor === 'openrouter'
+        ? await enviarChatOpenRouter(chave, body, sinal)
+        : await enviarChatExterno(provedor, chave, corpo, sinal);
   } catch {
-    verificarCancelamento(sinal);
+    verificarCancelamento(sinal, provedor);
+    const destino =
+      provedor === 'openrouter' ? 'ao OpenRouter' : `ao serviço ${NOMES_PROVEDOR[provedor]}`;
     throw new Error(
-      'Não foi possível conectar ao OpenRouter. Verifique sua conexão e tente novamente.',
+      `Não foi possível conectar ${destino}. Verifique sua conexão e tente novamente.`,
     );
   }
-  verificarCancelamento(sinal);
-  if (!resposta.ok) throw falhaHttp(resposta.status);
+  verificarCancelamento(sinal, provedor);
+  if (provedor === 'nvidia' && resposta.status === 202) {
+    void resposta.body?.cancel().catch(() => undefined);
+    throw new Error(
+      'A NVIDIA ainda está processando este pedido. Aguarde antes de tentar novamente.',
+    );
+  }
+  if (!resposta.ok) throw falhaHttp(resposta.status, provedor);
 
   let dados: RespostaChatOpenRouter | null;
   try {
@@ -238,10 +281,12 @@ export async function gerarPlanoDesenho(
       LIMITE_BYTES_RESPOSTA,
     )) as RespostaChatOpenRouter | null;
   } catch {
-    verificarCancelamento(sinal);
-    throw new Error('O OpenRouter devolveu uma resposta inválida ou grande demais.');
+    verificarCancelamento(sinal, provedor);
+    const servico =
+      provedor === 'openrouter' ? 'O OpenRouter' : `O serviço ${NOMES_PROVEDOR[provedor]}`;
+    throw new Error(`${servico} devolveu uma resposta inválida ou grande demais.`);
   }
-  verificarCancelamento(sinal);
+  verificarCancelamento(sinal, provedor);
   const escolha = Array.isArray(dados?.choices) ? dados.choices[0] : undefined;
   if (escolha?.finish_reason === 'length') {
     throw new Error('O desenho ficou incompleto. Peça uma sequência mais simples.');

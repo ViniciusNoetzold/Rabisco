@@ -51,6 +51,8 @@ Em **Ferramentas**, consulte as explicações locais do editor. Em **Perguntar**
 
 ## Desenhe pra mim (0.8)
 
+O seletor **Provedor** oferece OpenRouter, NVIDIA e Groq. Cole a chave correspondente ao serviço escolhido. A NVIDIA usa Nemotron para propor os comandos e também oferece FLUX para gerar imagens na outra ferramenta. [Configurar NVIDIA e Groq](provedores-ia.md)
+
 Abra **IA › Desenhe pra mim** e descreva o que quer desenhar. Conecte sua conta do OpenRouter ou informe uma chave própria. A chave fica em memória durante a sessão. O modelo inicial é **Gratuito (OpenRouter)**, sujeito à disponibilidade e à cota do serviço. Você também pode escolher **Gemini 3.1 Flash-Lite (créditos)**. A autorização permite configurar limites para a chave. [Modelos gratuitos](https://openrouter.ai/collections/free-models) · [Conta e créditos](https://openrouter.ai/settings/credits)
 
 Clique em **Enviar e gerar sequência**. O pedido envia sua descrição e o tamanho do papel ao OpenRouter e ao provedor indicado no painel. O painel mostra as etapas propostas para revisar. Clique em **Aplicar sequência** para desenhar numa camada própria. Cada etapa usa formas e traços editáveis com as ferramentas do Rabisco. Use **Pausar**, **Continuar**, **Cancelar** e `Ctrl+Z` para controlar a execução e desfazer etapas.
@@ -68,6 +70,8 @@ Depois de concluir, você pode pedir uma sequência para complementar o plano an
 Quando você confirma um resultado de pixels, as camadas originais ficam no documento e têm a visibilidade restaurada por **Desfazer**. [Medições](desempenho.md)
 
 ## IA (0.6)
+
+Para gerar pela NVIDIA, escolha **NVIDIA** em **Provedor**, informe sua chave e use **Enviar à NVIDIA**. O modelo FLUX.1 Schnell gera uma imagem quadrada de 1.024 × 1.024. Confira a prévia antes de inserir. [Provedores](provedores-ia.md)
 
 1. Abra **IA › Gerar ou transformar imagem**. Escolha **Gerar do texto**, escreva uma descrição e selecione o **Estilo**. O padrão é **Ilustração**. Há também **Desenho a lápis**, **Aquarela**, **Pixel art**, **Fotografia** e **Livre (texto original)**. Escolha o tamanho. A semente é opcional.
 2. Use **Transformar desenho** para partir da seleção ou do composto visível do papel. A referência é reduzida para até 512 px no lado maior. Ajuste **Força da transformação** e confira os dados que o AI Horde receberá.

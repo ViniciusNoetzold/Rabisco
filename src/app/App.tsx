@@ -102,6 +102,7 @@ export default function App() {
   const painelDesenhoVisivel = painelAssistente === 'desenho' && !telaInteira;
   const painelRabiVisivel = painelAssistente === 'rabi' && !telaInteira;
   const [chaveOpenRouter, definirChaveOpenRouter] = useState('');
+  const [chavesExternas, definirChavesExternas] = useState({ nvidia: '', groq: '' });
   const ultimoPlanoDesenho = useRef<PlanoDesenhoAplicado>(null);
   const retornoOpenRouter = useRef<Promise<string | null> | null>(null);
   const retornarAoRabi = useRef(
@@ -622,8 +623,11 @@ export default function App() {
               id="painel-desenhe"
               editor={editor}
               info={info}
-              chave={chaveOpenRouter}
-              definirChave={definirChaveOpenRouter}
+              chaves={{ openrouter: chaveOpenRouter, ...chavesExternas }}
+              definirChave={(provedor, chave) => {
+                if (provedor === 'openrouter') definirChaveOpenRouter(chave);
+                else definirChavesExternas((atuais) => ({ ...atuais, [provedor]: chave }));
+              }}
               ultimoPlano={ultimoPlanoDesenho}
               modalAberto={modalAberto}
               fechar={() => definirPainelAssistente(null)}
@@ -696,6 +700,10 @@ export default function App() {
           <DialogIA
             aberto={painelIA === 'aberto'}
             editor={editor}
+            chaveNvidia={chavesExternas.nvidia}
+            definirChaveNvidia={(chave) =>
+              definirChavesExternas((atuais) => ({ ...atuais, nvidia: chave }))
+            }
             fechar={() => definirPainelIA('oculto')}
             avisar={notify}
             definirOcupada={definirIaOcupada}

@@ -19,11 +19,19 @@ for (let inicio = 0; inicio < modelo.length; inicio += tamanhoDaParte) {
 }
 
 const worker = await readFile(new URL('./cloudflare-lama.mjs', import.meta.url), 'utf8');
+const proxyIA = await readFile(new URL('./proxy-ia.mjs', import.meta.url), 'utf8');
 const dados = { partes, tamanho: modelo.length, etag: `"${hash}"` };
-await writeFile(join(pasta, '_worker.js'), `const modelo = ${JSON.stringify(dados)};\n\n${worker}`);
+await writeFile(
+  join(pasta, '_worker.js'),
+  `const modelo = ${JSON.stringify(dados)};\n\n${proxyIA}\n\n${worker}`,
+);
 await writeFile(
   join(pasta, '_routes.json'),
-  JSON.stringify({ version: 1, include: ['/modelos/lama.onnx'], exclude: [] }),
+  JSON.stringify({
+    version: 1,
+    include: ['/modelos/lama.onnx', '/api/ia/nvidia/chat', '/api/ia/nvidia/imagem'],
+    exclude: [],
+  }),
 );
 // O arquivo original continua em public e nas compilações normais.
 await unlink(caminhoDoModelo);

@@ -1,6 +1,8 @@
 /* O build acrescenta o tamanho, o ETag e os caminhos das partes em `modelo`. */
 export default {
   async fetch(pedido, env, contexto) {
+    const respostaIA = await atenderProxyIA(pedido);
+    if (respostaIA) return respostaIA;
     if (new URL(pedido.url).pathname !== '/modelos/lama.onnx') return env.ASSETS.fetch(pedido);
     if (pedido.method !== 'GET' && pedido.method !== 'HEAD')
       return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });

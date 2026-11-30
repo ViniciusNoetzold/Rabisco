@@ -5,9 +5,9 @@ import {
   LIMITE_DESCRICAO_DESENHO,
   MODELO_DESENHO,
   MODELOS_DESENHO,
-  type ModeloDesenho,
 } from '../../agente/openrouter';
 import { PLANO_EXEMPLO, validarPlanoDesenho } from '../../agente/plano';
+import { MODELOS_EXTERNOS_DESENHO, type ProvedorDesenho } from '../../agente/provedores';
 import type { DocumentInfo, EditorApi, SessaoDesenhoAgente } from '../../canvas/editorTypes';
 import { Icon } from './Primitives';
 import './painel-desenho.css';
@@ -15,6 +15,15 @@ import './painel-desenho.css';
 const INTERVALO_ENTRE_ETAPAS = 420;
 const LIMITE_TEMPO_GERACAO = 60_000;
 const ORIGEM_ALTERADA = 'O papel mudou. Gere outra sequência para o papel atual.';
+const NOMES_PROVEDORES = { openrouter: 'OpenRouter', nvidia: 'NVIDIA', groq: 'Groq' };
+const MODELOS_POR_PROVEDOR: Record<ProvedorDesenho, Readonly<Record<string, string>>> = {
+  openrouter: MODELOS_DESENHO,
+  ...MODELOS_EXTERNOS_DESENHO,
+};
+const LINKS_DE_CHAVE = {
+  nvidia: 'https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b',
+  groq: 'https://console.groq.com/keys',
+};
 const MENSAGENS = {
   executando: 'Desenhando…',
   pausada: 'Desenho pausado.',
@@ -64,8 +73,8 @@ interface Props {
   id: string;
   editor: RefObject<EditorApi | null>;
   info: DocumentInfo;
-  chave: string;
-  definirChave(chave: string): void;
+  chaves: Readonly<Record<ProvedorDesenho, string>>;
+  definirChave(provedor: ProvedorDesenho, chave: string): void;
   ultimoPlano: RefObject<PlanoDesenhoAplicado | null>;
   modalAberto: boolean;
   fechar(): void;
@@ -83,7 +92,7 @@ export function PainelDesenhoAgente({
   id,
   editor,
   info,
-  chave,
+  chaves,
   definirChave,
   ultimoPlano,
   modalAberto,
@@ -99,7 +108,10 @@ export function PainelDesenhoAgente({
   const proximaSecao = useRef<HTMLHeadingElement>(null);
   const pedido = useRef<Pedido | null>(null);
   const [descricao, definirDescricao] = useState('');
-  const [modelo, definirModelo] = useState<ModeloDesenho>(MODELO_DESENHO);
+  const [provedor, definirProvedor] = useState<ProvedorDesenho>('openrouter');
+  const [modelosEscolhidos, definirModelos] = useState<Partial<Record<ProvedorDesenho, string>>>(
+    {},
+  );
   const [complementar, definirComplementar] = useState(false);
   const [autenticando, definirAutenticando] = useState(false);
   const [estadoGeracao, definirEstadoGeracao] = useState<'ociosa' | 'gerando' | 'cancelada'>(
@@ -114,7 +126,26 @@ export function PainelDesenhoAgente({
   const pausada = execucao?.estado === 'pausada';
   const proxima = rodando || pausada ? feitas : -1;
   const gerando = estadoGeracao === 'gerando';
-  const gratuito = modelo === 'openrouter/free';
+  const opcoesModelo = MODELOS_POR_PROVEDOR[provedor];
+  const modelo = modelosEscolhidos[provedor] ?? Object.keys(opcoesModelo)[0];
+  const chave = chaves[provedor];
+  const nomeProvedor = NOMES_PROVEDORES[provedor];
+  const gratuito = provedor === 'openrouter' && modelo === MODELO_DESENHO;
+  const destinatario = {
+    openrouter: gratuito
+      ? 'O OpenRouter e o provedor escolhido por ele recebem'
+      : 'O OpenRouter e o Google Gemini recebem',
+    nvidia: 'A NVIDIA recebe',
+    groq: 'A Groq recebe',
+  }[provedor];
+  const condicaoDeUso = {
+    openrouter: gratuito
+      ? 'A geração é gratuita e está sujeita aos limites do OpenRouter.'
+      : 'A geração pode usar seus créditos do OpenRouter.',
+    nvidia:
+      'Sua chave e o pedido passam pela Cloudflare para a NVIDIA. O uso segue os limites da sua conta na NVIDIA.',
+    groq: 'O plano gratuito da Groq tem limites de uso.',
+  }[provedor];
   const fase = execucao ? 'execucao' : previa ? 'previa' : 'descricao';
   const anterior = ultimoPlano.current;
   const podeComplementar =
@@ -230,7 +261,7 @@ export function PainelDesenhoAgente({
   }
 
   async function conectar() {
-    if (info.saving !== 'saved') return;
+    if (provedor !== 'openrouter' || info.saving !== 'saved') return;
     definirErro('');
     definirAutenticando(true);
     try {
@@ -273,6 +304,7 @@ export function PainelDesenhoAgente({
           largura: origem.width,
           altura: origem.height,
           anterior: anteriores,
+          provedor,
           modelo,
         },
         AbortSignal.any([
@@ -346,38 +378,51 @@ export function PainelDesenhoAgente({
         {fase === 'descricao' ? (
           <form id={idFormulario} className="painel-desenho-formulario" onSubmit={gerar}>
             <p className="painel-desenho-envio" id={idEnvio}>
-              {gratuito
-                ? 'O OpenRouter e o provedor escolhido por ele recebem'
-                : 'O OpenRouter e o Google Gemini recebem'}{' '}
-              a descrição, as dimensões do papel e as instruções de desenho.{' '}
+              {destinatario} a descrição, as dimensões do papel e as instruções de desenho.{' '}
               {complementar &&
                 podeComplementar &&
                 'O envio inclui as sequências anteriores do desenho. '}
-              {gratuito ? (
-                <>
-                  A geração é gratuita e está sujeita aos limites do OpenRouter.
-                  <small>
-                    <a
-                      href="https://openrouter.ai/docs/guides/routing/model-variants/free"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Como funciona a opção gratuita
-                    </a>
-                  </small>
-                </>
-              ) : (
-                'A geração pode usar seus créditos do OpenRouter.'
+              {condicaoDeUso}
+              {gratuito && (
+                <small>
+                  <a
+                    href="https://openrouter.ai/docs/guides/routing/model-variants/free"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Como funciona a opção gratuita
+                  </a>
+                </small>
               )}
             </p>
             <fieldset disabled={gerando || autenticando}>
               <label>
+                Provedor
+                <select
+                  value={provedor}
+                  onChange={(evento) => {
+                    definirProvedor(evento.target.value as ProvedorDesenho);
+                    definirErro('');
+                    definirEstadoGeracao('ociosa');
+                  }}
+                >
+                  {Object.entries(NOMES_PROVEDORES).map(([id, nome]) => (
+                    <option key={id} value={id}>
+                      {nome}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
                 Modelo
                 <select
                   value={modelo}
-                  onChange={(evento) => definirModelo(evento.target.value as ModeloDesenho)}
+                  onChange={(evento) => {
+                    const modelo = evento.target.value;
+                    definirModelos((atuais) => ({ ...atuais, [provedor]: modelo }));
+                  }}
                 >
-                  {Object.entries(MODELOS_DESENHO).map(([id, nome]) => (
+                  {Object.entries(opcoesModelo).map(([id, nome]) => (
                     <option key={id} value={id}>
                       {nome}
                     </option>
@@ -417,26 +462,32 @@ export function PainelDesenhoAgente({
               </label>
               <div className="painel-desenho-credencial">
                 <label>
-                  Chave OpenRouter
+                  Chave {nomeProvedor}
                   <input
                     type="password"
                     value={chave}
-                    onChange={(evento) => definirChave(evento.target.value)}
+                    onChange={(evento) => definirChave(provedor, evento.target.value)}
                     autoComplete="off"
                     spellCheck={false}
                   />
                 </label>
-                {chave ? (
-                  <button type="button" onClick={() => definirChave('')}>
+                {chave && (
+                  <button type="button" onClick={() => definirChave(provedor, '')}>
                     Remover chave
                   </button>
-                ) : (
+                )}
+                {!chave && provedor === 'openrouter' && (
                   <button type="button" onClick={conectar} disabled={info.saving !== 'saved'}>
                     {autenticando ? 'Conectando…' : 'Conectar ao OpenRouter'}
                   </button>
                 )}
+                {!chave && provedor !== 'openrouter' && (
+                  <a href={LINKS_DE_CHAVE[provedor]} target="_blank" rel="noreferrer">
+                    Obter chave {nomeProvedor}
+                  </a>
+                )}
                 <small>A chave fica na memória desta aba.</small>
-                {!chave && (
+                {!chave && provedor === 'openrouter' && (
                   <small>
                     {info.saving === 'error'
                       ? 'A recuperação local está indisponível. Use uma chave para conectar sem sair do editor.'
@@ -495,7 +546,13 @@ export function PainelDesenhoAgente({
         <div className="painel-desenho-acoes">
           {fase === 'descricao' &&
             (gerando ? (
-              <button type="button" onClick={cancelarPedido}>
+              <button
+                type="button"
+                onClick={(evento) => {
+                  evento.preventDefault();
+                  cancelarPedido();
+                }}
+              >
                 Cancelar geração
               </button>
             ) : (

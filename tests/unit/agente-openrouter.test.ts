@@ -11,6 +11,12 @@ import {
   type ModeloDesenho,
 } from '../../src/agente/openrouter';
 import { PLANO_EXEMPLO } from '../../src/agente/plano';
+import { enviarChatExterno } from '../../src/agente/provedores';
+
+vi.mock('../../src/agente/provedores', async (importarOriginal) => ({
+  ...(await importarOriginal<typeof import('../../src/agente/provedores')>()),
+  enviarChatExterno: vi.fn(),
+}));
 
 const pedido = {
   descricao: ' Uma casinha com uma nuvem ',
@@ -19,9 +25,11 @@ const pedido = {
   chave: 'chave-ficticia',
 };
 const requisicao = vi.fn<typeof fetch>();
+const requisicaoExterna = vi.mocked(enviarChatExterno);
 
 beforeEach(() => {
   requisicao.mockReset();
+  requisicaoExterna.mockReset();
   vi.stubGlobal('fetch', requisicao);
 });
 
@@ -32,6 +40,113 @@ function resultadoGeracao(plano: unknown, finish_reason = 'stop') {
     choices: [{ finish_reason, message: { content: JSON.stringify(plano) } }],
   });
 }
+
+describe('Geração de planos por NVIDIA e Groq', () => {
+  it.each([
+    {
+      provedor: 'nvidia',
+      modelo: 'nvidia/nemotron-3.5-bolt-e4b',
+      chave: 'nvapi-chave-ficticia',
+      parametros: { max_tokens: 8192, chat_template_kwargs: { enable_thinking: false } },
+    },
+    {
+      provedor: 'groq',
+      modelo: 'openai/gpt-oss-20b',
+      chave: 'gsk_chave-ficticia',
+      parametros: { max_completion_tokens: 4096 },
+    },
+  ] as const)(
+    'envia ao provedor $provedor com o esquema de desenho',
+    async ({ provedor, modelo, chave, parametros }) => {
+      requisicaoExterna.mockResolvedValueOnce(resultadoGeracao(PLANO_EXEMPLO));
+      const { signal } = new AbortController();
+      await expect(gerarPlanoDesenho({ ...pedido, provedor, chave }, signal)).resolves.toEqual(
+        PLANO_EXEMPLO,
+      );
+
+      const [[destino, credencial, corpo, sinal]] = requisicaoExterna.mock.calls;
+      expect({ destino, credencial, sinal }).toEqual({
+        destino: provedor,
+        credencial: chave,
+        sinal: signal,
+      });
+      expect(corpo).toMatchObject({
+        model: modelo,
+        stream: false,
+        response_format: {
+          type: 'json_schema',
+          json_schema: { name: 'plano_rabisco', strict: true },
+        },
+        ...parametros,
+      });
+      expect(corpo).not.toHaveProperty('provider');
+      expect(JSON.stringify(corpo)).not.toContain(chave);
+      expect(requisicao).not.toHaveBeenCalled();
+    },
+  );
+
+  it('recusa modelo de outro provedor e credencial com prefixo incorreto antes do envio', async () => {
+    const { signal } = new AbortController();
+    await expect(
+      gerarPlanoDesenho({ ...pedido, provedor: 'nvidia', modelo: MODELO_GEMINI }, signal),
+    ).rejects.toThrow('Escolha uma das opções de modelo');
+    await expect(
+      gerarPlanoDesenho({ ...pedido, provedor: 'groq', chave: 'nvapi-chave-ficticia' }, signal),
+    ).rejects.toThrow(/chave.*Groq/i);
+    expect(requisicaoExterna).not.toHaveBeenCalled();
+    expect(requisicao).not.toHaveBeenCalled();
+  });
+
+  it('mantém a validação local do plano vindo da NVIDIA', async () => {
+    const plano = {
+      versao: 1,
+      passos: [{ ...PLANO_EXEMPLO.passos[0], url: 'https://example.net' }],
+    };
+    requisicaoExterna.mockResolvedValueOnce(resultadoGeracao(plano));
+    await expect(
+      gerarPlanoDesenho(
+        { ...pedido, provedor: 'nvidia', chave: 'nvapi-chave-ficticia' },
+        new AbortController().signal,
+      ),
+    ).rejects.toThrow('Passo 1');
+  });
+
+  it('exibe o processamento pendente da NVIDIA sem reenviar', async () => {
+    requisicaoExterna.mockResolvedValueOnce(Response.json({}, { status: 202 }));
+    await expect(
+      gerarPlanoDesenho(
+        { ...pedido, provedor: 'nvidia', chave: 'nvapi-chave-ficticia' },
+        new AbortController().signal,
+      ),
+    ).rejects.toThrow('A NVIDIA ainda está processando este pedido.');
+    expect(requisicaoExterna).toHaveBeenCalledOnce();
+    expect(requisicao).not.toHaveBeenCalled();
+  });
+
+  it('não envia um segundo pedido nem mostra a mensagem remota após falha da Groq', async () => {
+    const chave = 'gsk_chave-ficticia';
+    requisicaoExterna.mockResolvedValueOnce(Response.json({ error: chave }, { status: 429 }));
+    await expect(
+      gerarPlanoDesenho({ ...pedido, provedor: 'groq', chave }, new AbortController().signal),
+    ).rejects.toThrow('O serviço Groq recebeu muitos pedidos. Aguarde um pouco e tente novamente.');
+    expect(requisicaoExterna).toHaveBeenCalledOnce();
+    expect(requisicao).not.toHaveBeenCalled();
+  });
+
+  it('descarta a resposta externa quando o pedido foi cancelado', async () => {
+    const controle = new AbortController();
+    requisicaoExterna.mockImplementationOnce(async () => {
+      controle.abort();
+      return resultadoGeracao(PLANO_EXEMPLO);
+    });
+    await expect(
+      gerarPlanoDesenho(
+        { ...pedido, provedor: 'groq', chave: 'gsk_chave-ficticia' },
+        controle.signal,
+      ),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+  });
+});
 
 describe('Geração de planos pelo OpenRouter', () => {
   it('usa o roteador gratuito por padrão e retorna o plano validado', async () => {

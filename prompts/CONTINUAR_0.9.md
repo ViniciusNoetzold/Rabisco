@@ -2,6 +2,10 @@
 
 A versão 0.9 inclui **Tutor Rabi** na aba IA. Há lições locais de formas, perspectiva e luz e sombra, explicações de ferramentas, perguntas por texto e dicas com uma captura reduzida do papel confirmada pela pessoa. Os guias são adicionados com uma camada de prática e podem ser desfeitos juntos. [Plano](PROMPT_0.9.md) · [Guia de uso](../docs/guia-de-uso.md)
 
+A atualização 0.9.1 acrescenta NVIDIA FLUX.1 Schnell para imagens e NVIDIA Nemotron ou Groq GPT-OSS 20B no **Desenhe pra mim**. As chaves ficam separadas na memória da aba. O proxy NVIDIA é compartilhado pelo Cloudflare e pelo Vite. [Configuração](../docs/provedores-ia.md)
+
+A 0.9.1 passou em 414 testes unitários, 22 regressões no Edge e no build do Cloudflare. As novas chamadas foram simuladas no navegador. As rotas também foram conferidas no runtime local do Cloudflare, junto com o SHA-256 do LaMa. Para medir a qualidade dos resultados de cada serviço, use a conta da pessoa e sua ação explícita de envio.
+
 O tutor e o agente compartilham a chave OpenRouter em memória. O modelo inicial é gratuito e há uma opção Gemini com créditos. O callback OAuth reabre o painel que iniciou a conexão. Testes de geração e visão usam respostas simuladas. A verificação com o serviço real exige a conta da pessoa e sua ação de envio.
 
 Cada push para `main` inicia o deploy do Cloudflare Pages. [Editor publicado](https://rabisco-editor.pages.dev/) · [Configuração do deploy](../docs/deploy-cloudflare.md)
