@@ -1,7 +1,10 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import {
+  ALTURA_CENA_IA as ALTURA,
+  gerarCenaIALocal,
+  LARGURA_CENA_IA as LARGURA,
+} from './fixtures/cena-ia';
 
-const LARGURA = 192;
-const ALTURA = 120;
 const CENTRO = { x: 96, y: 66 };
 const FUNDO = { x: 12, y: 12 };
 
@@ -16,7 +19,7 @@ function telaDoEditor(page: Page) {
 }
 
 function camadas(page: Page) {
-  return page.getByRole('listbox', { name: 'Lista de camadas' });
+  return page.getByRole('list', { name: 'Lista de camadas' });
 }
 
 function historico(page: Page, acao: string) {
@@ -27,55 +30,12 @@ async function instalarCena(page: Page) {
   await page.route('https://aihorde.net/**', (rota) => rota.abort());
   await page.goto('/');
   await expect(page.getByText('Salvo neste dispositivo', { exact: true })).toBeVisible();
-  const png = await page.evaluate(
-    ({ largura, altura }) => {
-      const tela = document.createElement('canvas');
-      tela.width = largura;
-      tela.height = altura;
-      const ctx = tela.getContext('2d')!;
-      ctx.fillStyle = '#c1af96';
-      ctx.fillRect(0, 0, largura, altura);
-      ctx.fillStyle = '#a69077';
-      ctx.beginPath();
-      ctx.ellipse(97, 94, 42, 7, 0, 0, 2 * Math.PI);
-      ctx.fill();
-
-      const casca = ctx.createRadialGradient(77, 50, 4, 90, 63, 46);
-      casca.addColorStop(0, '#f76b50');
-      casca.addColorStop(0.7, '#d71e23');
-      casca.addColorStop(1, '#981c29');
-      ctx.fillStyle = casca;
-      ctx.beginPath();
-      ctx.moveTo(95, 42);
-      ctx.bezierCurveTo(73, 29, 56, 43, 59, 67);
-      ctx.bezierCurveTo(63, 88, 75, 102, 91, 95);
-      ctx.bezierCurveTo(99, 92, 108, 102, 118, 92);
-      ctx.bezierCurveTo(141, 69, 132, 29, 105, 39);
-      ctx.bezierCurveTo(102, 40, 99, 45, 95, 42);
-      ctx.fill();
-
-      ctx.strokeStyle = '#593b2a';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(97, 44);
-      ctx.quadraticCurveTo(92, 31, 98, 23);
-      ctx.stroke();
-      ctx.fillStyle = '#54783c';
-      ctx.beginPath();
-      ctx.ellipse(105, 29, 13, 5, -0.45, 0, 2 * Math.PI);
-      ctx.fill();
-      return tela.toDataURL('image/png').split(',')[1];
-    },
-    { largura: LARGURA, altura: ALTURA },
-  );
-  await page.getByLabel('Abrir arquivo de imagem', { exact: true }).setInputFiles({
-    name: 'maca-sintetica.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from(png, 'base64'),
-  });
+  await page
+    .getByLabel('Abrir arquivo de imagem', { exact: true })
+    .setInputFiles(await gerarCenaIALocal(page));
   await expect(telaDoEditor(page)).toHaveAttribute('width', String(LARGURA));
   await expect(telaDoEditor(page)).toHaveAttribute('height', String(ALTURA));
-  await expect(camadas(page).getByRole('option')).toHaveCount(1);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(1);
 }
 
 async function abrirOperacao(page: Page, operacao: Operacao) {
@@ -96,10 +56,10 @@ async function processarEmNovaCamada(
   await expect(dialogo.getByText('Prévia pronta.', { exact: true })).toBeVisible({
     timeout: prazoDaPrevia,
   });
-  await expect(camadas(page).getByRole('option')).toHaveCount(1);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(1);
   await dialogo.getByRole('button', { name: 'Aplicar em nova camada', exact: true }).click();
   await expect(dialogo).toBeHidden();
-  await expect(camadas(page).getByRole('option')).toHaveCount(2);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(2);
 }
 
 function cor(page: Page, ponto: Ponto) {
@@ -135,7 +95,7 @@ test('cancela o processamento local sem inserir uma camada', async ({ page }) =>
   await fundo.getByRole('button', { name: 'Cancelar processamento' }).click();
   await expect(fundo.getByRole('status')).toHaveText('Processamento cancelado.');
   await fundo.getByRole('button', { name: 'Fechar', exact: true }).click();
-  await expect(camadas(page).getByRole('option')).toHaveCount(1);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(1);
   expect(await cor(page, CENTRO)).toEqual(antes);
 });
 
@@ -150,7 +110,7 @@ test('remove o fundo com transparência e restaura o original ao desfazer', asyn
   await expect.poll(async () => (await cor(page, CENTRO))[3]).toBeGreaterThan(175);
 
   await desfazer(page);
-  await expect(camadas(page).getByRole('option')).toHaveCount(1);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(1);
   await expect.poll(() => cor(page, FUNDO)).toEqual(original);
 });
 
@@ -202,7 +162,7 @@ test('preenche a seleção com LaMa e mantém os pixels de fora ao apagar um obj
   await expect.poll(() => cor(page, FUNDO)).toEqual(original);
 
   await desfazer(page);
-  await expect(camadas(page).getByRole('option')).toHaveCount(1);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(1);
   await expect.poll(() => cor(page, CENTRO)).toEqual(antes);
 });
 
@@ -221,6 +181,6 @@ test('amplia os dois lados por três e restaura tamanho e pixels em um desfazer'
   await desfazer(page);
   await expect(tela).toHaveAttribute('width', String(LARGURA));
   await expect(tela).toHaveAttribute('height', String(ALTURA));
-  await expect(camadas(page).getByRole('option')).toHaveCount(1);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(1);
   await expect.poll(() => cor(page, CENTRO)).toEqual(original);
 });

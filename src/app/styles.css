@@ -1912,6 +1912,14 @@ input[type='range']::-webkit-slider-thumb {
 .camada-nome small {
   color: #708396;
 }
+.camadas-lista .camada-selecionar {
+  text-align: start;
+  padding: 1px 0 !important;
+  font-weight: inherit;
+}
+.camadas-lista .camada-selecionar:focus-visible {
+  outline-offset: -1px;
+}
 .camada-nome-campo {
   flex: 1;
   min-width: 0;
@@ -1994,15 +2002,14 @@ input[type='range']::-webkit-slider-thumb {
   font-size: 11px;
 }
 
-/* O 7.css pinta opções de listbox de azul; no painel de camadas só a ativa se destaca. */
-.camadas-lista li.camada-item[role='option'] {
+.camadas-lista li.camada-item {
   background: #fff;
   color: #253a4c;
 }
-.camadas-lista li.camada-item[role='option']:hover {
+.camadas-lista li.camada-item:hover {
   background: #f1f7fc;
 }
-.camadas-lista li.camada-item.selecionada[role='option'] {
+.camadas-lista li.camada-item.selecionada {
   background: linear-gradient(#e6f2fb, #cfe4f5);
   color: #14324a;
   font-weight: 600;

@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { DocumentInfo } from '../../canvas/editorTypes';
 import type { OpcoesTransformacao } from '../../commands/comandos';
@@ -66,6 +67,7 @@ export function EditorDialogs({
   onAplicarCor,
   onColagem,
 }: EditorDialogsProps) {
+  const t = useT();
   const [newName, setNewName] = useState('Meu rabisco');
   const [newWidth, setNewWidth] = useState(1024);
   const [newHeight, setNewHeight] = useState(640);
@@ -92,9 +94,9 @@ export function EditorDialogs({
     >
       <div className="title-bar">
         <div className="title-bar-text" id="editor-dialog-title">
-          {dialog ? titulos[dialog] : ''}
+          {dialog ? t(titulos[dialog]) : ''}
         </div>
-        <button className="dialog-close" aria-label="Fechar janela" onClick={() => onClose()}>
+        <button className="dialog-close" aria-label={t("Fechar janela")} onClick={() => onClose()}>
           ×
         </button>
       </div>
@@ -112,11 +114,9 @@ export function EditorDialogs({
               onClose();
             }}
           >
-            <h2>O que vamos criar hoje?</h2>
-            <p>Salve uma cópia do desenho atual antes de começar outro.</p>
-            <label className="field">
-              Nome do desenho
-              <input
+            <h2>{t("O que vamos criar hoje?")}</h2>
+            <p>{t("Salve uma cópia do desenho atual antes de começar outro.")}</p>
+            <label className="field">{t("Nome do desenho")}<input
                 data-foco-inicial
                 value={newName}
                 onChange={(event) => setNewName(event.target.value)}
@@ -124,9 +124,7 @@ export function EditorDialogs({
               />
             </label>
             <div className="dimension-fields">
-              <label className="field">
-                Largura (px)
-                <input
+              <label className="field">{t("Largura (px)")}<input
                   type="number"
                   min="1"
                   max={LIMITE_LADO}
@@ -136,9 +134,7 @@ export function EditorDialogs({
                 />
               </label>
               <span>×</span>
-              <label className="field">
-                Altura (px)
-                <input
+              <label className="field">{t("Altura (px)")}<input
                   type="number"
                   min="1"
                   max={LIMITE_LADO}
@@ -155,40 +151,30 @@ export function EditorDialogs({
                   setNewWidth(1024);
                   setNewHeight(640);
                 }}
-              >
-                Paisagem
-              </button>
+              >{t("Paisagem")}</button>
               <button
                 type="button"
                 onClick={() => {
                   setNewWidth(800);
                   setNewHeight(800);
                 }}
-              >
-                Quadrado
-              </button>
+              >{t("Quadrado")}</button>
               <button
                 type="button"
                 onClick={() => {
                   setNewWidth(640);
                   setNewHeight(900);
                 }}
-              >
-                Retrato
-              </button>
+              >{t("Retrato")}</button>
             </div>
             {newError && (
               <p role="alert" className="form-error">
-                {newError}
+                {t(newError)}
               </p>
             )}
             <div className="dialog-actions">
-              <button type="button" onClick={() => onClose()}>
-                Cancelar
-              </button>
-              <button className="primary-button" type="submit">
-                Criar desenho
-              </button>
+              <button type="button" onClick={() => onClose()}>{t("Cancelar")}</button>
+              <button className="primary-button" type="submit">{t("Criar desenho")}</button>
             </div>
           </form>
         )}
@@ -217,28 +203,19 @@ export function EditorDialogs({
         )}
         {dialog === 'fit-paste' && ajustarColagem && (
           <>
-            <p>
-              A imagem mede {ajustarColagem.largura} × {ajustarColagem.altura} px. O papel atual
-              mede {info.width} × {info.height} px.
-            </p>
-            <p>
-              Escolha <strong>Sim</strong> para aumentar o papel ao confirmar a colagem ou{' '}
-              <strong>Não</strong> para manter o tamanho atual.
-            </p>
-            {!ajustarColagem.podeAumentar && <p className="form-error">{MENSAGEM_DIMENSOES}</p>}
+            <p>{t("A imagem mede")}{' '}{ajustarColagem.largura} × {ajustarColagem.altura}{' '}{t("px. O papel atual mede")}{' '}{info.width} × {info.height}{' '}{t("px.")}</p>
+            <p>{t("Escolha")}{' '}<strong>{t("Sim")}</strong>{' '}{t("para aumentar o papel ao confirmar a colagem ou")}{' '}
+              <strong>{t("Não")}</strong>{' '}{t("para manter o tamanho atual.")}</p>
+            {!ajustarColagem.podeAumentar && <p className="form-error">{t(MENSAGEM_DIMENSOES)}</p>}
             <div className="dialog-actions">
-              <button type="button" onClick={onClose}>
-                Cancelar
-              </button>
+              <button type="button" onClick={onClose}>{t("Cancelar")}</button>
               <button
                 type="button"
                 onClick={() => {
                   onColagem(false);
                   onClose();
                 }}
-              >
-                Não
-              </button>
+              >{t("Não")}</button>
               <button
                 data-foco-inicial
                 type="button"
@@ -248,80 +225,50 @@ export function EditorDialogs({
                   onColagem(true);
                   onClose();
                 }}
-              >
-                Sim
-              </button>
+              >{t("Sim")}</button>
             </div>
           </>
         )}
         {dialog === 'about' && (
           <>
             <Logo large />
-            <p className="about-tagline">Um pequeno ateliê. Infinitas possibilidades.</p>
-            <p>
-              Versão {VERSAO_RABISCO} · Feito para desenhar com calma, curiosidade e um pouco de
-              nostalgia.
-            </p>
+            <p className="about-tagline">{t("Um pequeno ateliê. Infinitas possibilidades.")}</p>
+            <p>{t("Versão")}{' '}{VERSAO_RABISCO}{' '}{t("· Feito para desenhar com calma, curiosidade e um pouco de nostalgia.")}</p>
             <div className="about-credits">
-              <h3>Feito com ferramentas abertas</h3>
-              <p>
-                Interface: 7.css (MIT). Fonte: Selawik (OFL 1.1). Ícones: Fugue, por Yusuke
-                Kamiyamane (
-                <a
+              <p>{t('Código original do Rabisco: licença MIT.')}</p>
+              <h3>{t("Feito com ferramentas abertas")}</h3>
+              <p>{t("Interface: 7.css (MIT). Fonte: Selawik (OFL 1.1). Ícones: Fugue, por Yusuke Kamiyamane (")}<a
                   href="https://creativecommons.org/licenses/by/3.0/"
                   target="_blank"
                   rel="noreferrer"
-                >
-                  CC BY 3.0
-                </a>
+                >{t("CC BY 3.0")}</a>
                 ).
               </p>
-              <p>
-                React, Zustand, Immer, Vite e Vitest (MIT); Dexie, TypeScript, Playwright e
-                fake-indexeddb (Apache-2.0). Logo e ilustrações originais do Rabisco.
-              </p>
-              <a href="/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noreferrer">
-                Ver licenças e créditos completos
-              </a>
+              <p>{t("React, Zustand, Immer, Vite e Vitest (MIT); Dexie, TypeScript, Playwright e fake-indexeddb (Apache-2.0). Logo e ilustrações originais do Rabisco.")}</p>
+              <a href="/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noreferrer">{t("Ver licenças e créditos completos")}</a>
             </div>
-            <p className="about-footnote">
-              Seu desenho é salvo apenas neste navegador. Use Salvar como para guardar uma cópia.
-            </p>
+            <p className="about-footnote">{t("Seu desenho é salvo apenas neste navegador. Use Salvar como para guardar uma cópia.")}</p>
             <div className="dialog-actions">
-              <button className="primary-button" onClick={() => onClose()}>
-                Vamos desenhar
-              </button>
+              <button className="primary-button" onClick={() => onClose()}>{t("Vamos desenhar")}</button>
             </div>
           </>
         )}
         {dialog === 'help' && (
           <>
-            <h2>Seu próximo traço começa aqui.</h2>
-            <p>
-              Escolha uma ferramenta, uma cor e faça o primeiro risco. Você pode desfazer quando
-              quiser.
-            </p>
+            <h2>{t("Seu próximo traço começa aqui.")}</h2>
+            <p>{t("Escolha uma ferramenta, uma cor e faça o primeiro risco. Você pode desfazer quando quiser.")}</p>
             <div className="shortcut-list">
               {ATALHOS.map(([key, label]) => (
                 <div key={key}>
-                  <kbd>{key}</kbd>
-                  <span>{label}</span>
+                  <kbd>{t(key)}</kbd>
+                  <span>{t(label)}</span>
                 </div>
               ))}
             </div>
-            <p className="help-note">
-              A seleção pode ser movida arrastando por dentro dela. O botão direito desenha com a
-              Cor 2.
-            </p>
-            <p className="help-note">
-              Para desenhar uma curva, arraste a linha e ajuste até dois pontos de controle. Para
-              desenhar um polígono, clique nos vértices e feche com um clique duplo ou no primeiro
-              ponto. Segure Shift para restringir os ângulos.
-            </p>
+            <p className="help-note">{t("A seleção pode ser movida arrastando por dentro dela. O botão direito desenha com a Cor 2.")}</p>
+            <p className="help-note">{t("Para desenhar uma curva, arraste a linha e ajuste até dois pontos de controle. Para desenhar um polígono, clique nos vértices e feche com um clique duplo ou no primeiro ponto. Segure Shift para restringir os ângulos.")}</p>
             <div className="dialog-actions">
-              <button className="primary-button" onClick={() => onClose()}>
-                Entendi, mãos à obra
-              </button>
+              <button className="primary-button" onClick={() => onClose()}>{t("Entendi, mãos à obra")}</button>
             </div>
           </>
         )}

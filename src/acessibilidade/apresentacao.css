@@ -1,0 +1,121 @@
+.preferencias-acessibilidade {
+  display: grid;
+  gap: 5px;
+  align-content: center;
+  font-size: 12px;
+}
+
+.preferencias-acessibilidade label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.preferencias-acessibilidade label:has(input) {
+  justify-content: flex-start;
+}
+
+.preferencias-acessibilidade select {
+  font: inherit;
+}
+
+:root[data-tamanho-ui='115'] {
+  --rabisco-ampliacao-ui: 1.15;
+}
+
+:root[data-tamanho-ui='130'] {
+  --rabisco-ampliacao-ui: 1.3;
+}
+
+:root[data-tamanho-ui]
+  :is(
+    .app-title-bar,
+    .tab-bar,
+    .ribbon,
+    .document-toolbar,
+    .studio-panel,
+    .app-status,
+    .painel-desenho,
+    .painel-rabi,
+    .app-dialog
+  ) {
+  zoom: var(--rabisco-ampliacao-ui);
+}
+
+:root[data-tamanho-ui] .app-dialog.window {
+  max-inline-size: calc((100vw - 16px) / var(--rabisco-ampliacao-ui));
+  max-block-size: calc((100dvh - 16px) / var(--rabisco-ampliacao-ui));
+  overflow: auto;
+}
+
+:root[data-contraste-ui] {
+  --line: #536d83;
+  --blue: #084e85;
+  --ink: #142737;
+  color: var(--ink);
+}
+
+:root[data-contraste-ui]
+  :is(
+    .app-title-bar.title-bar,
+    .tab-bar,
+    .ribbon,
+    .ribbon-painel-recolhido,
+    .document-toolbar,
+    .studio-panel,
+    .app-status.status-bar,
+    .painel-desenho,
+    .painel-rabi,
+    .app-dialog.window
+  ) {
+  color: var(--ink);
+  background: #f6faff;
+  border-color: var(--line);
+  text-shadow: none;
+}
+
+:root[data-contraste-ui]
+  :is(
+    .title-bar-text,
+    .edition-badge,
+    .ribbon-group-label,
+    .document-title > span,
+    .section-heading > span,
+    .camada-propriedades,
+    .camada-efeitos,
+    .camada-nome small
+  ) {
+  color: #263c50;
+  text-shadow: none;
+}
+
+:root[data-contraste-ui] :is(button, select, input, textarea):focus-visible,
+:root[data-contraste-ui] :is(a, summary, canvas, [tabindex]):focus-visible {
+  outline: 2px solid #084e85;
+  outline-offset: 2px;
+}
+
+:root[data-contraste-ui] :is(input[type='checkbox'], input[type='range']) {
+  accent-color: #084e85;
+}
+
+:root[data-contraste-ui]
+  :is(
+    .ribbon button.selected:not(.color-target, .swatch),
+    .tab-bar button[aria-selected='true'],
+    .camadas-lista .camada-item.selecionada,
+    .camadas-lista .camada-item.escolhida
+  ) {
+  color: #152f46;
+  background: #d8ebff;
+  outline: 2px solid #084e85;
+  outline-offset: -2px;
+}
+
+:root[data-contraste-ui]
+  .camadas-lista
+  :is(.camada-olho, .camada-cadeado, .camada-mascara, .grupo-seta, .grupo-desagrupar) {
+  border-color: #536d83 !important;
+}

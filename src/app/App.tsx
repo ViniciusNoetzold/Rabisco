@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { teclaDeGiro } from '../canvas/vista';
 import { alternarEspelhoDaVista, girarVistaPara } from './components/VistaControles';
@@ -81,6 +82,7 @@ type PainelDeFormas =
   | { tipo: 'editar'; forma: FormaPropria };
 
 export default function App() {
+  const t = useT();
   useEffect(registrarPwaRabisco, []);
   const telaDoApp = useRef<HTMLElement>(null);
   const {
@@ -97,6 +99,7 @@ export default function App() {
   const cursorStatus = useRef<CursorStatusApi>(null);
   const [tab, setTab] = useState('Início');
   const ferramenta = useEditor((estado) => estado.tool);
+  const sidebarAberta = useEditor((estado) => estado.sidebar);
   const [dialog, setDialog] = useState<EditorDialogKind>(null);
   const [painelIA, definirPainelIA] = useState<'fechado' | 'aberto' | 'oculto'>('fechado');
   const [iaOcupada, definirIaOcupada] = useState(false);
@@ -589,15 +592,25 @@ export default function App() {
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="m3 8 3 3 7-7" />
               </svg>
-              {
+              {t(
                 {
                   loading: 'Recuperando…',
                   saving: 'Salvando…',
                   saved: 'Salvo neste dispositivo',
                   error: 'Salve uma cópia em PNG',
-                }[info.saving]
-              }
+                }[info.saving],
+              )}
             </span>
+            <button
+              type="button"
+              className="abrir-atelie"
+              aria-pressed={sidebarAberta}
+              title={t('Painel do ateliê: traço, camadas e histórico')}
+              onClick={() => useEditor.getState().set({ sidebar: !sidebarAberta })}
+            >
+              <Icon name="document-copy" />
+              <span>{t('Camadas')}</span>
+            </button>
           </div>
           <CanvasSurface
             ref={editor}
@@ -660,7 +673,7 @@ export default function App() {
         className="visually-hidden"
         type="file"
         accept={TIPOS_ABRIR}
-        aria-label="Abrir arquivo de imagem"
+        aria-label={t("Abrir arquivo de imagem")}
         onChange={(event) => {
           const file = event.target.files?.[0];
           if (file) run(() => editor.current?.open(file));
@@ -672,7 +685,7 @@ export default function App() {
         className="visually-hidden"
         type="file"
         accept={TIPOS_IMAGEM}
-        aria-label="Colar de arquivo"
+        aria-label={t("Colar de arquivo")}
         onChange={(evento) => {
           const arquivo = evento.target.files?.[0];
           if (arquivo) run(() => prepararColagem(arquivo));
@@ -682,8 +695,8 @@ export default function App() {
       {message && (
         <div role="status" className="toast">
           <Icon name="information" />
-          <span>{message}</span>
-          <button aria-label="Dispensar mensagem" onClick={() => setMessage('')}>
+          <span>{t(message)}</span>
+          <button aria-label={t("Dispensar mensagem")} onClick={() => setMessage('')}>
             ×
           </button>
         </div>

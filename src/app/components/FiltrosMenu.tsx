@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { FILTROS, type IdFiltro } from '../../filtros/registro';
 import './filtros.css';
@@ -17,6 +18,7 @@ export function FiltrosMenu({
   repetir(): void;
   converterAscii(): void;
 }) {
+  const t = useT();
   const id = useId();
   const botao = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -121,7 +123,7 @@ export function FiltrosMenu({
           definirItemInicial(evento.key === 'ArrowUp' ? 'ultimo' : 'primeiro');
         }}
       >
-        Filtros <span className="chevron" aria-hidden="true" />
+        {t("Filtros")}{" "} <span className="chevron" aria-hidden="true" />
       </button>
       {aberto && (
         <div
@@ -130,13 +132,13 @@ export function FiltrosMenu({
           popover="manual"
           className="orientation-menu filtros-menu"
           role="menu"
-          aria-label="Filtros"
+          aria-label={t("Filtros")}
           onKeyDown={navegar}
         >
           {categorias.map((categoria) => (
-            <div key={categoria} role="group" aria-label={categoria}>
+            <div key={categoria} role="group" aria-label={t(categoria)}>
               <div className="filtros-categoria" aria-hidden="true">
-                {categoria}
+                {t(categoria)}
               </div>
               {FILTROS.filter((filtro) => filtro.categoria === categoria).map(({ id, nome }) => (
                 <button
@@ -149,7 +151,7 @@ export function FiltrosMenu({
                     escolher(id);
                   }}
                 >
-                  {nome}
+                  {t(nome)}
                 </button>
               ))}
             </div>
@@ -164,7 +166,7 @@ export function FiltrosMenu({
               converterAscii();
             }}
           >
-            Converter em ASCII
+            {t("Converter em ASCII")}
           </button>
           <div className="filtros-separador" role="separator" />
           <button
@@ -178,7 +180,7 @@ export function FiltrosMenu({
               repetir();
             }}
           >
-            Repetir último filtro <kbd aria-hidden="true">Ctrl+F</kbd>
+            {t("Repetir último filtro")}{" "} <kbd aria-hidden="true">Ctrl+F</kbd>
           </button>
         </div>
       )}

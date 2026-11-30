@@ -1,3 +1,6 @@
+import { useIdioma, useT } from '../../i18n';
+import { SeletorIdioma } from '../../i18n/SeletorIdioma';
+import { PreferenciasAcessibilidade } from '../../acessibilidade/PreferenciasAcessibilidade';
 import { useRef, type RefObject } from 'react';
 import type { DocumentInfo, EditorApi } from '../../canvas/CanvasSurface';
 import type { ToolId } from '../../layers/types';
@@ -73,13 +76,15 @@ export function Ribbon({
   alternarTelaInteira,
   run,
 }: RibbonProps) {
+  const t = useT();
   const state = useEditor();
   const carregando = info.saving === 'loading';
   const ribbon = useRef<HTMLDivElement>(null);
-  const recolhimento = useMedirRibbon(ribbon, tab);
+  const idioma = useIdioma();
+  const recolhimento = useMedirRibbon(ribbon, `${tab}:${idioma}`);
   function botaoFerramenta(id: ToolId) {
     const { nome, atalho, icone } = toolRegistry[id];
-    const rotulo = atalho ? `${nome} (${atalho})` : nome;
+    const rotulo = atalho ? `${t(nome)} (${atalho})` : t(nome);
     return (
       <button
         className={`tool-button ${state.tool === id ? 'selected' : ''}`}
@@ -105,7 +110,12 @@ export function Ribbon({
       >
         {tab === 'IA' ? (
           <>
-            <RibbonGroup title="Imagem com IA" chave="imagem-ia" prioridade={0} icone="picture">
+            <RibbonGroup
+              title={t('Imagem com IA')}
+              chave="imagem-ia"
+              prioridade={0}
+              icone="picture"
+            >
               <button
                 type="button"
                 className="ribbon-large"
@@ -113,12 +123,12 @@ export function Ribbon({
                 disabled={carregando}
               >
                 <Icon name="picture" className="large-icon" />
-                <span>Gerar ou transformar imagem</span>
+                <span>{t('Gerar ou transformar imagem')}</span>
               </button>
-              {iaOcupada && <span role="status">Pedido em andamento…</span>}
+              {iaOcupada && <span role="status">{t('Pedido em andamento…')}</span>}
             </RibbonGroup>
             <RibbonGroup
-              title="Desenho guiado"
+              title={t('Desenho guiado')}
               chave="desenho-guiado"
               prioridade={2}
               icone="pencil"
@@ -132,10 +142,15 @@ export function Ribbon({
                 disabled={carregando}
               >
                 <Icon name="pencil" className="large-icon" />
-                <span>Desenhe pra mim</span>
+                <span>{t('Desenhe pra mim')}</span>
               </button>
             </RibbonGroup>
-            <RibbonGroup title="Aprender" chave="tutor-rabi" prioridade={2} icone="information">
+            <RibbonGroup
+              title={t('Aprender')}
+              chave="tutor-rabi"
+              prioridade={2}
+              icone="information"
+            >
               <button
                 type="button"
                 className="ribbon-large"
@@ -145,10 +160,10 @@ export function Ribbon({
                 disabled={carregando}
               >
                 <Icon name="information" className="large-icon" />
-                <span>Tutor Rabi</span>
+                <span>{t('Tutor Rabi')}</span>
               </button>
             </RibbonGroup>
-            <RibbonGroup title="IA local" chave="ia-local" prioridade={1} icone="picture">
+            <RibbonGroup title={t('IA local')} chave="ia-local" prioridade={1} icone="picture">
               {(Object.keys(OPERACOES_IA_LOCAL) as OperacaoIALocal[]).map((operacao) => (
                 <button
                   type="button"
@@ -157,7 +172,7 @@ export function Ribbon({
                   onClick={() => onAbrirIALocal(operacao)}
                   disabled={carregando}
                 >
-                  {OPERACOES_IA_LOCAL[operacao]}
+                  {t(OPERACOES_IA_LOCAL[operacao])}
                 </button>
               ))}
             </RibbonGroup>
@@ -172,16 +187,16 @@ export function Ribbon({
             ) : (
               <>
                 <RibbonGroup
-                  title="Área de transferência"
+                  title={t('Área de transferência')}
                   className="clipboard-group"
                   chave="area-transferencia"
-                  rotuloRecolhido="Copiar e colar"
+                  rotuloRecolhido={t('Copiar e colar')}
                   prioridade={5}
                   icone="clipboard-paste"
                 >
-                  <button className="ribbon-large" onClick={onColar} title="Colar (Ctrl+V)">
+                  <button className="ribbon-large" onClick={onColar} title={t('Colar (Ctrl+V)')}>
                     <Icon name="clipboard-paste" className="large-icon" />
-                    <span>Colar</span>
+                    <span>{t('Colar')}</span>
                   </button>
                   <div className="ribbon-stack">
                     <button
@@ -189,23 +204,23 @@ export function Ribbon({
                       disabled={!info.selection}
                     >
                       <Icon name="scissors" />
-                      Recortar
+                      {t('Recortar')}
                     </button>
                     <button
                       onClick={() => run(() => editor.current?.copy())}
                       disabled={!info.selection}
                     >
                       <Icon name="document-copy" />
-                      Copiar
+                      {t('Copiar')}
                     </button>
                     <button type="button" onClick={onColarDe}>
                       <Icon name="folder-open" />
-                      Colar de…
+                      {t('Colar de…')}
                     </button>
                   </div>
                 </RibbonGroup>
                 <RibbonGroup
-                  title="Imagem"
+                  title={t('Imagem')}
                   className="image-group"
                   chave="imagem"
                   prioridade={4}
@@ -214,11 +229,11 @@ export function Ribbon({
                   <button
                     className={`ribbon-large ${state.tool === 'select' ? 'selected' : ''}`}
                     onClick={() => state.setTool('select')}
-                    aria-label="Selecionar (S)"
+                    aria-label={t('Selecionar (S)')}
                     aria-pressed={state.tool === 'select'}
                   >
                     <Icon name={toolRegistry.select.icone} className="large-icon" />
-                    <span>Selecionar</span>
+                    <span>{t('Selecionar')}</span>
                   </button>
                   <div className="ribbon-stack imagem-principais">
                     <button
@@ -226,11 +241,11 @@ export function Ribbon({
                       disabled={!info.selection || !info.selection.width || !info.selection.height}
                     >
                       <Icon name="image-crop" />
-                      Cortar
+                      {t('Cortar')}
                     </button>
                     <button onClick={onOpen}>
                       <Icon name="folder-open" />
-                      Abrir
+                      {t('Abrir')}
                     </button>
                     <FiltrosMenu
                       desabilitado={carregando}
@@ -244,22 +259,22 @@ export function Ribbon({
                     <button
                       type="button"
                       disabled={carregando}
-                      title="Propriedades da imagem (Ctrl+E)"
-                      aria-label="Propriedades da imagem"
+                      title={t('Propriedades da imagem (Ctrl+E)')}
+                      aria-label={t('Propriedades da imagem')}
                       onClick={onPropriedades}
                     >
                       <Icon name="information" />
-                      Propriedades
+                      {t('Propriedades')}
                     </button>
                     <button
                       type="button"
                       disabled={carregando}
-                      title="Redimensionar e inclinar (Ctrl+W)"
-                      aria-label="Redimensionar e inclinar"
+                      title={t('Redimensionar e inclinar (Ctrl+W)')}
+                      aria-label={t('Redimensionar e inclinar')}
                       onClick={onTransformar}
                     >
                       <Icon name="application-resize-full" />
-                      Redimensionar
+                      {t('Redimensionar')}
                     </button>
                     <OrientationMenu
                       desabilitado={carregando}
@@ -269,7 +284,7 @@ export function Ribbon({
                   </div>
                 </RibbonGroup>
                 <RibbonGroup
-                  title="Ferramentas"
+                  title={t('Ferramentas')}
                   className="tools-group"
                   chave="ferramentas"
                   prioridade={6}
@@ -289,7 +304,7 @@ export function Ribbon({
                   </div>
                 </RibbonGroup>
                 <RibbonGroup
-                  title="Pincéis"
+                  title={t('Pincéis')}
                   className="brush-group"
                   chave="pinceis"
                   prioridade={3}
@@ -300,7 +315,7 @@ export function Ribbon({
                   {state.tool === 'brush' && state.pincel === 'dedo' && <DedoControles />}
                 </RibbonGroup>
                 <RibbonGroup
-                  title="Formas"
+                  title={t('Formas')}
                   className="formas-ribbon"
                   chave="formas"
                   prioridade={2}
@@ -311,14 +326,14 @@ export function Ribbon({
                 <RibbonGroup
                   title={
                     state.tool === 'fill'
-                      ? 'Balde'
+                      ? t('Balde')
                       : state.tool === 'wand'
-                        ? 'Varinha'
+                        ? t('Varinha')
                         : state.tool === 'gradient'
-                          ? 'Gradiente'
+                          ? t('Gradiente')
                           : state.tool === 'eraser'
-                            ? 'Borracha'
-                            : 'Espessura'
+                            ? t('Borracha')
+                            : t('Espessura')
                   }
                   className={`size-group ${state.tool === 'fill' || state.tool === 'gradient' || state.tool === 'wand' ? 'pixel-fill-group' : state.tool === 'eraser' ? 'pixel-eraser-group' : ''}`}
                   chave="espessura"
@@ -348,7 +363,7 @@ export function Ribbon({
               </>
             )}
             <RibbonGroup
-              title="Cores"
+              title={t('Cores')}
               className={`colors-group ${recolhimento.compactarCores ? 'cores-compactas' : ''}`}
               chave="cores"
               compacto={recolhimento.compactarCores}
@@ -359,7 +374,7 @@ export function Ribbon({
                     key={id}
                     className={`color-target ${state.colorTarget === id ? 'selected' : ''}`}
                     aria-pressed={state.colorTarget === id}
-                    aria-label={`Selecionar Cor ${id}`}
+                    aria-label={t('Selecionar Cor {id}', { id })}
                     onClick={() => state.set({ colorTarget: id })}
                   >
                     <span
@@ -367,26 +382,26 @@ export function Ribbon({
                         backgroundColor: id === 1 ? state.color1 : state.color2,
                       }}
                     />
-                    <span>Cor {id}</span>
+                    <span>{t('Cor {id}', { id })}</span>
                   </button>
                 ))}
               </div>
               <button
                 className="swap-colors"
-                title="Trocar cores (X)"
-                aria-label="Trocar cores (X)"
+                title={t('Trocar cores (X)')}
+                aria-label={t('Trocar cores (X)')}
                 onClick={state.swapColors}
               >
                 <Icon name="arrow-switch" />
               </button>
-              <div className="palette" aria-label="Paleta de 28 cores">
+              <div className="palette" aria-label={t('Paleta de 28 cores')}>
                 {PALETTE.map((color) => (
                   <button
                     key={color}
                     className={`swatch ${color === (state.colorTarget === 1 ? state.color1 : state.color2) ? 'active' : ''}`}
                     style={{ backgroundColor: color }}
                     title={color}
-                    aria-label={`Usar cor ${color}`}
+                    aria-label={t('Usar cor {cor}', { cor: color })}
                     aria-pressed={color === (state.colorTarget === 1 ? state.color1 : state.color2)}
                     onClick={() => state.setColor(color)}
                     onContextMenu={(event) => {
@@ -400,38 +415,38 @@ export function Ribbon({
               <button
                 type="button"
                 className="edit-colors"
-                aria-label="Editar cores"
+                aria-label={t('Editar cores')}
                 onClick={onEditarCores}
               >
                 <span className="color-wheel" />
                 <span>
-                  Editar
+                  {t('Editar')}
                   <br />
-                  cores
+                  {t('cores')}
                 </span>
               </button>
             </RibbonGroup>
           </>
         ) : (
           <>
-            <RibbonGroup title="Simetria" chave="simetria" prioridade={4} icone="arrow-switch">
+            <RibbonGroup title={t('Simetria')} chave="simetria" prioridade={4} icone="arrow-switch">
               <SimetriaControles />
             </RibbonGroup>
-            <RibbonGroup title="Zoom" chave="zoom" prioridade={3} icone="magnifier">
+            <RibbonGroup title={t('Zoom')} chave="zoom" prioridade={3} icone="magnifier">
               <div className="view-buttons">
                 <button
                   className="ribbon-large"
                   onClick={() => state.set({ zoom: nivelSeguinte(state.zoom, 1) })}
                 >
                   <Icon name="magnifier" className="large-icon" />
-                  <span>Ampliar</span>
+                  <span>{t('Ampliar')}</span>
                 </button>
                 <button
                   className="ribbon-large"
                   onClick={() => state.set({ zoom: nivelSeguinte(state.zoom, -1) })}
                 >
                   <Icon name="minus" className="large-icon" />
-                  <span>Reduzir</span>
+                  <span>{t('Reduzir')}</span>
                 </button>
                 <button className="ribbon-large" onClick={() => state.set({ zoom: 1 })}>
                   <span className="zoom-number">1:1</span>
@@ -439,11 +454,16 @@ export function Ribbon({
                 </button>
                 <button className="ribbon-large" onClick={() => editor.current?.fit()}>
                   <Icon name="application-resize-full" className="large-icon" />
-                  <span>Ajustar à janela</span>
+                  <span>{t('Ajustar à janela')}</span>
                 </button>
               </div>
             </RibbonGroup>
-            <RibbonGroup title="Mostrar ou ocultar" chave="mostrar" prioridade={5} icone="grid">
+            <RibbonGroup
+              title={t('Mostrar ou ocultar')}
+              chave="mostrar"
+              prioridade={5}
+              icone="grid"
+            >
               <div className="view-checks">
                 {(
                   [
@@ -459,15 +479,25 @@ export function Ribbon({
                       checked={state[key]}
                       onChange={(event) => state.set({ [key]: event.target.checked })}
                     />
-                    {label}
+                    {t(label)}
                   </label>
                 ))}
               </div>
             </RibbonGroup>
-            <RibbonGroup title="Vista" chave="vista" prioridade={1.2} icone="arrow-curve">
+            <RibbonGroup title={t('Vista')} chave="vista" prioridade={1.2} icone="arrow-curve">
               <VistaControles />
             </RibbonGroup>
-            <RibbonGroup title="Pixel art" chave="pixel-art" prioridade={0.5} icone="grid">
+            <RibbonGroup
+              title={t('Preferências')}
+              chave="preferencias"
+              prioridade={0.1}
+              icone="information"
+            >
+              <PreferenciasAcessibilidade>
+                <SeletorIdioma />
+              </PreferenciasAcessibilidade>
+            </RibbonGroup>
+            <RibbonGroup title={t('Pixel art')} chave="pixel-art" prioridade={0.5} icone="grid">
               <div className="view-checks pixel-art-controles">
                 <label>
                   <input
@@ -479,19 +509,19 @@ export function Ribbon({
                       if (modoPixelArt) state.setTool('pencil');
                     }}
                   />
-                  Modo pixel art
+                  {t('Modo pixel art')}
                 </label>
                 <label>
-                  Grade
+                  {t('Grade')}
                   <select
-                    aria-label="Grade de pixel art"
+                    aria-label={t('Grade de pixel art')}
                     disabled={!state.modoPixelArt}
                     value={state.gradePixelArt}
                     onChange={(evento) =>
                       state.set({ gradePixelArt: Number(evento.target.value) as 0 | 8 | 16 | 32 })
                     }
                   >
-                    <option value={0}>Oculta</option>
+                    <option value={0}>{t('Oculta')}</option>
                     <option value={8}>8 px</option>
                     <option value={16}>16 px</option>
                     <option value={32}>32 px</option>
@@ -499,17 +529,17 @@ export function Ribbon({
                 </label>
               </div>
             </RibbonGroup>
-            <RibbonGroup title="Régua e guias" chave="guias" prioridade={1.5} icone="ruler">
+            <RibbonGroup title={t('Régua e guias')} chave="guias" prioridade={1.5} icone="ruler">
               <div className="view-buttons guias-botoes">
                 <button
                   type="button"
                   className="ribbon-large"
-                  title="Régua de desenho (Shift+R): traços que começam perto dela saem retos"
+                  title={t('Régua de desenho (Shift+R): traços que começam perto dela saem retos')}
                   aria-pressed={Boolean(state.guiasDoPapel.regua)}
                   onClick={() => editor.current?.alternarRegua()}
                 >
                   <Icon name="ruler" className="large-icon" />
-                  <span>Régua de desenho</span>
+                  <span>{t('Régua de desenho')}</span>
                 </button>
                 <div className="ribbon-stack">
                   <label className="guias-mostrar">
@@ -518,46 +548,40 @@ export function Ribbon({
                       checked={state.mostrarGuias}
                       onChange={(event) => state.set({ mostrarGuias: event.target.checked })}
                     />
-                    Guias
+                    {t('Guias')}
                   </label>
                   <button
                     type="button"
-                    title="Remove todas as guias do papel (crie novas arrastando das réguas)"
+                    title={t('Remove todas as guias do papel (crie novas arrastando das réguas)')}
                     disabled={
                       !state.guiasDoPapel.horizontais.length && !state.guiasDoPapel.verticais.length
                     }
                     onClick={() => editor.current?.executarGuia({ tipo: 'LimparGuias' })}
                   >
                     <Icon name="cross" />
-                    Limpar guias
+                    {t('Limpar guias')}
                   </button>
                 </div>
               </div>
             </RibbonGroup>
             <RibbonGroup
-              title="Navegação"
+              title={t('Navegação')}
               chave="navegacao"
-              prioridade={1}
+              prioridade={1.3}
               icone="application-resize-full"
             >
-              <div className="view-buttons">
+              <div className="ribbon-stack navegacao-botoes">
                 <button
                   type="button"
-                  className="ribbon-large"
                   aria-pressed={state.miniatura}
                   onClick={() => state.set({ miniatura: !state.miniatura })}
                 >
-                  <Icon name="picture" className="large-icon" />
-                  <span>Miniatura</span>
+                  <Icon name="picture" />
+                  <span>{t('Miniatura')}</span>
                 </button>
-                <button
-                  type="button"
-                  className="ribbon-large"
-                  title="Tela inteira (F11)"
-                  onClick={alternarTelaInteira}
-                >
-                  <Icon name="application-resize-full" className="large-icon" />
-                  <span>Tela inteira</span>
+                <button type="button" title={t('Tela inteira (F11)')} onClick={alternarTelaInteira}>
+                  <Icon name="application-resize-full" />
+                  <span>{t('Tela inteira')}</span>
                 </button>
               </div>
             </RibbonGroup>

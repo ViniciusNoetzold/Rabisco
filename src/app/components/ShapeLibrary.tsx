@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useId, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   LIMITE_ARQUIVO_FORMAS,
@@ -30,6 +31,7 @@ type AcaoDaForma =
   | { tipo: 'excluir'; id: string };
 
 export function ShapeLibrary({ formas, editar, atualizar, fechar }: ShapeLibraryProps) {
+  const t = useT();
   const idTitulo = useId();
   const idApagar = useId();
   const dialogo = useRef<HTMLDialogElement>(null);
@@ -149,7 +151,7 @@ export function ShapeLibrary({ formas, editar, atualizar, fechar }: ShapeLibrary
             <span
               className="shape-library-grip"
               aria-hidden="true"
-              title="Arraste para reordenar"
+              title={t("Arraste para reordenar")}
               draggable={!ocupada && grupo.length > 1}
               onDragStart={(evento) => {
                 arrastada.current = id;
@@ -171,14 +173,14 @@ export function ShapeLibrary({ formas, editar, atualizar, fechar }: ShapeLibrary
               {pasta !== PASTA_PADRAO && <small>{pasta}</small>}
             </div>
           </div>
-          <div className="shape-library-controls" aria-label={`Ações para ${nome}`} role="group">
+          <div className="shape-library-controls" aria-label={t('Ações para {nome}', { nome })} role="group">
             <button
               type="button"
               className="shape-library-favorita"
               disabled={ocupada}
-              aria-label={`Favorita: ${nome}`}
+              aria-label={t('Favorita: {nome}', { nome })}
               aria-pressed={favorita}
-              title={favorita ? 'Remover dos favoritos' : 'Marcar como favorita'}
+              title={t(favorita ? 'Remover dos favoritos' : 'Marcar como favorita')}
               onClick={() =>
                 void executar(
                   () => atualizarForma(id, { favorita: !favorita }),
@@ -192,8 +194,8 @@ export function ShapeLibrary({ formas, editar, atualizar, fechar }: ShapeLibrary
               type="button"
               className="shape-library-ordem"
               disabled={ocupada || !antes}
-              aria-label={`Subir ${nome}`}
-              title="Mover para cima"
+              aria-label={t('Subir {nome}', { nome })}
+              title={t("Mover para cima")}
               onClick={() => antes && mover(grupo, id, antes.id)}
             >
               ↑
@@ -202,38 +204,30 @@ export function ShapeLibrary({ formas, editar, atualizar, fechar }: ShapeLibrary
               type="button"
               className="shape-library-ordem"
               disabled={ocupada || !depois}
-              aria-label={`Descer ${nome}`}
-              title="Mover para baixo"
+              aria-label={t('Descer {nome}', { nome })}
+              title={t("Mover para baixo")}
               onClick={() => depois && mover(grupo, id, depois.id)}
             >
               ↓
             </button>
-            <button type="button" disabled={ocupada} onClick={() => editar(forma)}>
-              Editar
-            </button>
+            <button type="button" disabled={ocupada} onClick={() => editar(forma)}>{t("Editar")}</button>
             <button
               type="button"
               disabled={ocupada}
               aria-expanded={alteracao?.tipo === 'renomear'}
               onClick={() => setAcao({ tipo: 'renomear', id, nome, pasta })}
-            >
-              Renomear
-            </button>
+            >{t("Renomear")}</button>
             <button
               type="button"
               disabled={ocupada}
               onClick={() => void executar(() => duplicarForma(id), 'Forma duplicada.')}
-            >
-              Duplicar
-            </button>
+            >{t("Duplicar")}</button>
             <button
               type="button"
               disabled={ocupada}
               aria-expanded={alteracao?.tipo === 'excluir'}
               onClick={() => setAcao({ tipo: 'excluir', id })}
-            >
-              Excluir
-            </button>
+            >{t("Excluir")}</button>
           </div>
         </div>
 
@@ -252,9 +246,7 @@ export function ShapeLibrary({ formas, editar, atualizar, fechar }: ShapeLibrary
               );
             }}
           >
-            <label className="field">
-              Nome da forma
-              <input
+            <label className="field">{t("Nome da forma")}<input
                 autoFocus
                 required
                 maxLength={MAX_NOME_FORMA}
@@ -262,44 +254,34 @@ export function ShapeLibrary({ formas, editar, atualizar, fechar }: ShapeLibrary
                 onChange={(evento) => setAcao({ ...alteracao, nome: evento.currentTarget.value })}
               />
             </label>
-            <label className="field">
-              Pasta
-              <input
+            <label className="field">{t("Pasta")}<input
                 maxLength={MAX_PASTA_FORMA}
                 value={alteracao.pasta}
                 onChange={(evento) => setAcao({ ...alteracao, pasta: evento.currentTarget.value })}
               />
             </label>
             <div className="shape-library-inline-actions">
-              <button type="button" disabled={ocupada} onClick={() => setAcao(undefined)}>
-                Cancelar
-              </button>
+              <button type="button" disabled={ocupada} onClick={() => setAcao(undefined)}>{t("Cancelar")}</button>
               <button
                 className="primary-button"
                 type="submit"
                 disabled={ocupada || !alteracao.nome.trim()}
-              >
-                Salvar nome
-              </button>
+              >{t("Salvar nome")}</button>
             </div>
           </form>
         )}
 
         {alteracao?.tipo === 'excluir' && (
           <section className="shape-library-confirmacao" aria-labelledby={idApagar}>
-            <strong id={idApagar}>Excluir «{nome}» da biblioteca?</strong>
+            <strong id={idApagar}>{t("Excluir «")}{nome}{t("» da biblioteca?")}</strong>
             <div className="shape-library-inline-actions">
-              <button type="button" autoFocus disabled={ocupada} onClick={() => setAcao(undefined)}>
-                Cancelar
-              </button>
+              <button type="button" autoFocus disabled={ocupada} onClick={() => setAcao(undefined)}>{t("Cancelar")}</button>
               <button
                 type="button"
                 className="shape-library-apagar"
                 disabled={ocupada}
                 onClick={() => void executar(() => excluirForma(id), 'Forma excluída.')}
-              >
-                Excluir forma
-              </button>
+              >{t("Excluir forma")}</button>
             </div>
           </section>
         )}
@@ -326,13 +308,11 @@ export function ShapeLibrary({ formas, editar, atualizar, fechar }: ShapeLibrary
       }}
     >
       <div className="title-bar">
-        <div className="title-bar-text" id={idTitulo}>
-          Gerenciar formas
-        </div>
+        <div className="title-bar-text" id={idTitulo}>{t("Gerenciar formas")}</div>
         <button
           type="button"
           className="dialog-close"
-          aria-label="Fechar biblioteca"
+          aria-label={t("Fechar biblioteca")}
           disabled={ocupada}
           onClick={fechar}
         >
@@ -341,7 +321,7 @@ export function ShapeLibrary({ formas, editar, atualizar, fechar }: ShapeLibrary
       </div>
       <div className="window-body dialog-body shape-library-body">
         <div className="shape-library-topo">
-          <h2>Minhas formas</h2>
+          <h2>{t("Minhas formas")}</h2>
           <div className="shape-library-arquivos">
             <input
               ref={seletor}
@@ -351,34 +331,32 @@ export function ShapeLibrary({ formas, editar, atualizar, fechar }: ShapeLibrary
               onChange={importar}
             />
             <button type="button" disabled={ocupada} onClick={() => seletor.current?.click()}>
-              <Icon name="folder-open" /> Importar formas…
-            </button>
+              <Icon name="folder-open" />{' '}{t("Importar formas…")}</button>
             <button type="button" disabled={ocupada || formas.length === 0} onClick={exportar}>
-              <Icon name="disk" /> Exportar formas
-            </button>
+              <Icon name="disk" />{' '}{t("Exportar formas")}</button>
           </div>
         </div>
 
-        {formas.length === 0 && <p>As formas que você criar ou importar aparecem aqui.</p>}
+        {formas.length === 0 && <p>{t("As formas que você criar ou importar aparecem aqui.")}</p>}
         {favoritas.length > 0 && (
-          <section className="shape-library-group" aria-label="Favoritas">
-            <h3>Favoritas</h3>
+          <section className="shape-library-group" aria-label={t("Favoritas")}>
+            <h3>{t("Favoritas")}</h3>
             <ul>{favoritas.map(item)}</ul>
           </section>
         )}
         {restantes.length > 0 && (
-          <section className="shape-library-group" aria-label="Formas salvas">
-            {favoritas.length > 0 && <h3>Outras formas</h3>}
+          <section className="shape-library-group" aria-label={t("Formas salvas")}>
+            {favoritas.length > 0 && <h3>{t("Outras formas")}</h3>}
             <ul>{restantes.map(item)}</ul>
           </section>
         )}
         {erro && (
           <p role="alert" className="form-error">
-            {erro}
+            {t(erro)}
           </p>
         )}
         <div className="shape-library-status" role="status">
-          {aviso}
+          {t(aviso)}
         </div>
       </div>
     </dialog>

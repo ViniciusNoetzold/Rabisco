@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   CONJUNTOS_ASCII,
@@ -111,11 +112,12 @@ function PreviaAscii({
   ocupada: boolean;
   descricao?: string;
 }) {
+  const t = useT();
   return (
     <pre
       className="ascii-previa"
       data-invertido={arte?.inverter ? '' : undefined}
-      aria-label="Prévia ASCII"
+      aria-label={t("Prévia ASCII")}
       aria-describedby={descricao}
       aria-busy={ocupada}
       tabIndex={0}
@@ -141,6 +143,7 @@ function PreviaAscii({
 }
 
 export function AsciiDialog({ origem, fechar, aplicar, copiar, exportar, run }: AsciiDialogProps) {
+  const t = useT();
   const titulo = useId();
   const descricaoPrevia = useId();
   const janela = useRef<HTMLDialogElement>(null);
@@ -210,16 +213,16 @@ export function AsciiDialog({ origem, fechar, aplicar, copiar, exportar, run }: 
     >
       <div className="title-bar">
         <div className="title-bar-text" id={titulo}>
-          Converter em ASCII
+          {t("Converter em ASCII")}
         </div>
-        <button type="button" className="dialog-close" aria-label="Fechar janela" onClick={fechar}>
+        <button type="button" className="dialog-close" aria-label={t("Fechar janela")} onClick={fechar}>
           ×
         </button>
       </div>
       <div className="window-body dialog-body ascii-corpo">
         <div className="ascii-opcoes">
           <label className="ascii-campo">
-            Colunas
+            {t("Colunas")}
             <input
               type="number"
               min={1}
@@ -230,15 +233,15 @@ export function AsciiDialog({ origem, fechar, aplicar, copiar, exportar, run }: 
             />
           </label>
           <label className="ascii-campo">
-            Conjunto de caracteres
+            {t("Conjunto de caracteres")}
             <select
-              aria-label="Conjunto de caracteres"
+              aria-label={t("Conjunto de caracteres")}
               value={conjunto}
               onChange={(evento) => definirConjunto(evento.target.value as ConjuntoAscii)}
             >
               {Object.entries(CONJUNTOS_ASCII).map(([valor, nome]) => (
                 <option key={valor} value={valor}>
-                  {nome}
+                  {t(nome)}
                 </option>
               ))}
             </select>
@@ -249,7 +252,7 @@ export function AsciiDialog({ origem, fechar, aplicar, copiar, exportar, run }: 
               checked={inverter}
               onChange={(evento) => definirInverter(evento.target.checked)}
             />
-            Inverter
+            {t("Inverter")}
           </label>
           <label className="ascii-marcacao">
             <input
@@ -257,21 +260,23 @@ export function AsciiDialog({ origem, fechar, aplicar, copiar, exportar, run }: 
               checked={colorido}
               onChange={(evento) => definirColorido(evento.target.checked)}
             />
-            Colorido
+            {t("Colorido")}
           </label>
           <div className="ascii-status" role="status">
             {!colunasValidas
-              ? `Use de 1 a ${MAX_COLUNAS_ASCII} colunas.`
+              ? t('Use de 1 a {limite} colunas.', { limite: MAX_COLUNAS_ASCII })
               : atual && 'erro' in atual
-                ? atual.erro
+                ? t(atual.erro)
                 : ocupada
-                  ? 'Convertendo…'
-                  : copiado === chave && 'Texto copiado.'}
+                  ? t("Convertendo…")
+                  : copiado === chave && t("Texto copiado.")}
           </div>
           {previaReduzida && previa && (
             <div className="ascii-status" id={descricaoPrevia}>
-              Prévia reduzida. A arte completa tem {previa.colunas} colunas e {previa.linhas.length}{' '}
-              linhas.
+              {t('Prévia reduzida. A arte completa tem {colunas} colunas e {linhas} linhas.', {
+                colunas: previa.colunas,
+                linhas: previa.linhas.length,
+              })}
             </div>
           )}
         </div>
@@ -292,7 +297,7 @@ export function AsciiDialog({ origem, fechar, aplicar, copiar, exportar, run }: 
               });
             }}
           >
-            Copiar texto
+            {t("Copiar texto")}
           </button>
           {(['txt', 'html', 'png'] as const).map((formato) => (
             <button
@@ -303,16 +308,16 @@ export function AsciiDialog({ origem, fechar, aplicar, copiar, exportar, run }: 
                 if (arte) run(() => exportar(arte, formato));
               }}
             >
-              Exportar .{formato}
+              {t('Exportar .{formato}', { formato })}
             </button>
           ))}
         </div>
         <div className="ascii-acoes ascii-acoes-camada">
           <button type="button" onClick={fechar}>
-            Cancelar
+            {t("Cancelar")}
           </button>
           <button type="button" disabled={!arte} onClick={() => criarCamada(true)}>
-            Rasterizar em camada
+            {t("Rasterizar em camada")}
           </button>
           <button
             type="button"
@@ -320,7 +325,7 @@ export function AsciiDialog({ origem, fechar, aplicar, copiar, exportar, run }: 
             disabled={!arte}
             onClick={() => criarCamada(false)}
           >
-            Criar camada de texto
+            {t("Criar camada de texto")}
           </button>
         </div>
       </div>

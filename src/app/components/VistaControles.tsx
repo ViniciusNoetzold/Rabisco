@@ -1,3 +1,4 @@
+import { t, useT } from '../../i18n';
 import { normalizarAngulo } from '../../canvas/vista';
 import { useEditor } from '../store';
 import { Icon } from './Primitives';
@@ -6,19 +7,22 @@ import { Icon } from './Primitives';
 export function girarVistaPara(graus: number): string {
   const rotacaoVista = normalizarAngulo(graus);
   useEditor.getState().set({ rotacaoVista });
-  return rotacaoVista ? `Vista girada: ${rotacaoVista}°` : 'Vista sem giro (0°)';
+  return rotacaoVista
+    ? t('Vista girada: {angulo}°', { angulo: rotacaoVista })
+    : t('Vista sem giro (0°)');
 }
 
 export function alternarEspelhoDaVista(): string {
   const espelharVista = !useEditor.getState().espelharVista;
   useEditor.getState().set({ espelharVista });
   return espelharVista
-    ? 'Vista espelhada: confira as proporções. H volta ao normal.'
-    : 'Vista normal (sem espelho)';
+    ? t('Vista espelhada: confira as proporções. H volta ao normal.')
+    : t('Vista normal (sem espelho)');
 }
 
 /** Grupo "Girar e espelhar" da aba Exibir. */
 export function VistaControles({ avisar = () => {} }: { avisar?(mensagem: string): void }) {
+  const t = useT();
   const rotacao = useEditor((estado) => estado.rotacaoVista);
   const espelhar = useEditor((estado) => estado.espelharVista);
   return (
@@ -26,8 +30,8 @@ export function VistaControles({ avisar = () => {} }: { avisar?(mensagem: string
       <div className="vista-giro">
         <button
           type="button"
-          title="Girar a vista 15° para a esquerda (4)"
-          aria-label="Girar a vista para a esquerda"
+          title={t('Girar a vista 15° para a esquerda (4)')}
+          aria-label={t('Girar a vista para a esquerda')}
           onClick={() => avisar(girarVistaPara(rotacao - 15))}
         >
           <Icon name="arrow-curve-180-left" />
@@ -35,8 +39,8 @@ export function VistaControles({ avisar = () => {} }: { avisar?(mensagem: string
         <button
           type="button"
           className="vista-angulo"
-          title="Voltar a vista para 0° (5). R + arrastar no papel gira livre."
-          aria-label="Vista sem giro"
+          title={t('Voltar a vista para 0° (5). R + arrastar no papel gira livre.')}
+          aria-label={t('Vista sem giro')}
           disabled={!rotacao}
           onClick={() => avisar(girarVistaPara(0))}
         >
@@ -44,8 +48,8 @@ export function VistaControles({ avisar = () => {} }: { avisar?(mensagem: string
         </button>
         <button
           type="button"
-          title="Girar a vista 15° para a direita (6)"
-          aria-label="Girar a vista para a direita"
+          title={t('Girar a vista 15° para a direita (6)')}
+          aria-label={t('Girar a vista para a direita')}
           onClick={() => avisar(girarVistaPara(rotacao + 15))}
         >
           <Icon name="arrow-curve" />
@@ -54,12 +58,12 @@ export function VistaControles({ avisar = () => {} }: { avisar?(mensagem: string
       <button
         type="button"
         className="vista-espelho"
-        title="Espelhar a vista (H): a imagem não muda, só o jeito de ver"
+        title={t('Espelhar a vista (H): a imagem não muda, só o jeito de ver')}
         aria-pressed={espelhar}
         onClick={() => avisar(alternarEspelhoDaVista())}
       >
         <Icon name="arrow-switch" />
-        Espelhar
+        {t('Espelhar')}
       </button>
     </div>
   );

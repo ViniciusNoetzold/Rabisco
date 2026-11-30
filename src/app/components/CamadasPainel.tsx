@@ -1,6 +1,14 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from 'react';
 import type { DocumentInfo, EditorApi } from '../../canvas/CanvasSurface';
 import { useEditor } from '../store';
+import { useT } from '../../i18n';
 import { AjusteCamadaDialog, type AlvoDialogoAjuste } from './AjusteCamadaDialog';
 import {
   MODOS_MESCLAGEM,
@@ -47,12 +55,17 @@ function Miniatura({
 
 /** Painel de camadas: lista (a de cima primeiro), propriedades da ativa e ações. */
 export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProps) {
+  const t = useT();
   const { estrutura, revisao } = info;
   const formasEmNovaCamada = useEditor((estado) => estado.formasEmNovaCamada);
   const [renomeando, setRenomeando] = useState<string | null>(null);
   const [arrastada, setArrastada] = useState<string | null>(null);
   const [extras, setExtras] = useState<string[]>([]);
   const [dialogoAjuste, definirDialogoAjuste] = useState<AlvoDialogoAjuste | null>(null);
+  const botoesCamada = useRef(new Map<string, HTMLButtonElement>());
+  const focoAposRenomear = useRef<string | null>(null);
+  const cancelarNome = useRef(false);
+  const opacidade = useRef<HTMLInputElement>(null);
   const camadas = [...estrutura.camadas].reverse();
   // Grupos aparecem como cabeçalho acima da camada mais alta deles; recolhidos escondem as camadas.
   const gruposPorId = new Map(estrutura.grupos.map((grupo) => [grupo.id, grupo]));
@@ -72,6 +85,16 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
   });
   const posicaoAtiva = estrutura.camadas.findIndex((camada) => camada.id === estrutura.ativa);
   const ativa = estrutura.camadas[posicaoAtiva];
+  useLayoutEffect(() => {
+    if (ativa && opacidade.current)
+      opacidade.current.value = String(Math.round(ativa.opacity * 100));
+  }, [ativa?.id, ativa?.opacity]);
+  useLayoutEffect(() => {
+    const id = focoAposRenomear.current;
+    if (!id || renomeando) return;
+    focoAposRenomear.current = null;
+    botoesCamada.current.get(id)?.focus();
+  }, [renomeando]);
   // Ctrl/Shift+clique: outras camadas escolhidas junto com a ativa (para distribuir).
   const escolhidas = [
     ...new Set(
@@ -100,12 +123,61 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
   const alterar = (id: string, propriedades: Partial<PropriedadesCamada>) =>
     api()?.executarCamada({ tipo: 'AlterarCamada', id, propriedades });
 
+  function iniciarRenomear(id: string) {
+    cancelarNome.current = false;
+    setRenomeando(id);
+  }
+
+  function teclaDaCamada(evento: KeyboardEvent<HTMLButtonElement>, camada: PropriedadesCamada) {
+    if (evento.key === 'F2') {
+      evento.preventDefault();
+      evento.stopPropagation();
+      iniciarRenomear(camada.id);
+      return;
+    }
+    if (evento.key === ' ' || evento.key === 'Enter') {
+      evento.stopPropagation();
+      if (evento.ctrlKey || evento.metaKey || evento.shiftKey) {
+        evento.preventDefault();
+        escolher(camada.id, evento);
+      } else if (evento.key === 'Enter' && camada.ajuste && !camada.locked) {
+        evento.preventDefault();
+        definirDialogoAjuste({ id: camada.id, ajuste: camada.ajuste });
+      }
+      return;
+    }
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(evento.key)) return;
+    evento.preventDefault();
+    evento.stopPropagation();
+    const ids = linhas.flatMap((linha) => (linha.tipo === 'camada' ? [linha.camada.id] : []));
+    const atual = ids.indexOf(camada.id);
+    const indices: Record<string, number> = {
+      ArrowUp: Math.max(0, atual - 1),
+      ArrowDown: Math.min(ids.length - 1, atual + 1),
+      Home: 0,
+      End: ids.length - 1,
+    };
+    botoesCamada.current.get(ids[indices[evento.key]])?.focus();
+  }
+
   return (
-    <section className="camadas-painel" aria-label="Camadas">
+    <section className="camadas-painel" aria-label={t('Camadas')}>
       <div className="section-heading">
-        Camadas <span>{estrutura.camadas.length}</span>
+        {t('Camadas')} <span>{estrutura.camadas.length}</span>
       </div>
-      <ul className="camadas-lista" role="listbox" aria-label="Lista de camadas">
+      <ul
+        className="camadas-lista"
+        role="list"
+        aria-label={t('Lista de camadas')}
+        onKeyDown={(evento) => {
+          if (
+            (evento.key === 'Enter' || evento.key === ' ') &&
+            evento.target instanceof HTMLButtonElement
+          ) {
+            evento.stopPropagation();
+          }
+        }}
+      >
         {linhas.map((linha) => {
           if (linha.tipo === 'grupo')
             return <CabecalhoGrupo key={linha.grupo.id} grupo={linha.grupo} api={api} />;
@@ -115,9 +187,7 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
           return (
             <li
               key={camada.id}
-              role="option"
-              aria-selected={escolhida}
-              tabIndex={selecionada ? 0 : -1}
+              data-selecionada={escolhida ? '' : undefined}
               className={`camada-item ${camada.grupo ? 'no-grupo' : ''} ${selecionada ? 'selecionada' : ''} ${escolhida && !selecionada ? 'escolhida' : ''} ${arrastada === camada.id ? 'arrastando' : ''}`}
               style={camada.etiqueta ? { borderLeftColor: camada.etiqueta } : undefined}
               draggable
@@ -137,18 +207,14 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
                 setArrastada(null);
               }}
               onClick={(evento) => escolher(camada.id, evento)}
-              onKeyDown={(evento) => {
-                if (evento.key === 'F2') setRenomeando(camada.id);
-                if (evento.key === 'Enter' && camada.ajuste && !camada.locked && evento.currentTarget === evento.target)
-                  definirDialogoAjuste({ id: camada.id, ajuste: camada.ajuste });
-              }}
             >
               <button
                 type="button"
                 className="camada-olho"
-                aria-label={camada.visible ? `Ocultar ${camada.name}` : `Mostrar ${camada.name}`}
-                aria-pressed={camada.visible}
-                title={camada.visible ? 'Ocultar (Alt+clique: mostrar só esta)' : 'Mostrar'}
+                aria-label={t(camada.visible ? 'Ocultar {nome}' : 'Mostrar {nome}', {
+                  nome: camada.name,
+                })}
+                title={t(camada.visible ? 'Ocultar (Alt+clique: mostrar só esta)' : 'Mostrar')}
                 onClick={(evento) => {
                   evento.stopPropagation();
                   if (evento.altKey) {
@@ -166,15 +232,20 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
               >
                 {camada.visible ? '👁' : '–'}
               </button>
-              {camada.ajuste
-                ? <span className="camada-miniatura" aria-hidden="true" title="Camada de ajuste">±</span>
-                : <Miniatura editor={editor} id={camada.id} revisao={revisao} />}
+              {camada.ajuste ? (
+                <span className="camada-miniatura" aria-hidden="true" title={t('Camada de ajuste')}>
+                  ±
+                </span>
+              ) : (
+                <Miniatura editor={editor} id={camada.id} revisao={revisao} />
+              )}
               {camada.temMascara && (
                 <button
                   type="button"
                   className={`camada-mascara ${selecionada && estrutura.editandoMascara ? 'editando' : ''} ${camada.mascaraAtiva === false ? 'desligada' : ''}`}
-                  aria-label={`Máscara de ${camada.name}`}
-                  title="Clique: pintar na máscara. Shift+clique: ligar ou desligar."
+                  aria-label={t('Máscara de {nome}', { nome: camada.name })}
+                  aria-pressed={selecionada && estrutura.editandoMascara}
+                  title={t('Clique: pintar na máscara. Shift+clique: ligar ou desligar.')}
                   onClick={(evento) => {
                     evento.stopPropagation();
                     if (evento.shiftKey)
@@ -188,42 +259,62 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
               {renomeando === camada.id ? (
                 <input
                   className="camada-nome-campo"
-                  aria-label="Nome da camada"
+                  aria-label={t('Nome da camada')}
                   defaultValue={camada.name}
                   autoFocus
                   maxLength={60}
                   onClick={(evento) => evento.stopPropagation()}
                   onBlur={(evento) => {
                     const nome = evento.target.value.trim();
-                    if (nome && nome !== camada.name) alterar(camada.id, { name: nome });
+                    if (!cancelarNome.current && nome && nome !== camada.name)
+                      alterar(camada.id, { name: nome });
                     setRenomeando(null);
                   }}
                   onKeyDown={(evento) => {
                     evento.stopPropagation();
+                    if (evento.key !== 'Enter' && evento.key !== 'Escape') return;
+                    evento.preventDefault();
+                    focoAposRenomear.current = camada.id;
                     if (evento.key === 'Enter') evento.currentTarget.blur();
-                    if (evento.key === 'Escape') setRenomeando(null);
+                    else {
+                      cancelarNome.current = true;
+                      setRenomeando(null);
+                    }
                   }}
                 />
               ) : (
-                <span
-                  className="camada-nome"
+                <button
+                  type="button"
+                  className="camada-nome camada-selecionar"
+                  aria-label={camada.name}
+                  aria-pressed={escolhida}
+                  aria-current={selecionada || undefined}
+                  ref={(botao) => {
+                    if (botao) botoesCamada.current.set(camada.id, botao);
+                    else botoesCamada.current.delete(camada.id);
+                  }}
+                  onKeyDown={(evento) => teclaDaCamada(evento, camada)}
                   onDoubleClick={() => {
-                    if (camada.ajuste && !camada.locked) definirDialogoAjuste({ id: camada.id, ajuste: camada.ajuste });
-                    else setRenomeando(camada.id);
+                    if (camada.ajuste && !camada.locked)
+                      definirDialogoAjuste({ id: camada.id, ajuste: camada.ajuste });
+                    else iniciarRenomear(camada.id);
                   }}
                 >
-                  {camada.recorte && <span title="Máscara de recorte">↳ </span>}
+                  {camada.recorte && (
+                    <span title={t('Máscara de recorte')} aria-hidden="true">
+                      ↳{' '}
+                    </span>
+                  )}
                   {camada.name}
                   {camada.opacity < 1 && <small> {Math.round(camada.opacity * 100)}%</small>}
-                </span>
+                </button>
               )}
               <button
                 type="button"
                 className="camada-cadeado"
-                aria-label={
-                  camada.locked ? `Desbloquear ${camada.name}` : `Bloquear ${camada.name}`
-                }
-                aria-pressed={camada.locked}
+                aria-label={t(camada.locked ? 'Desbloquear {nome}' : 'Bloquear {nome}', {
+                  nome: camada.name,
+                })}
                 title={camada.locked ? 'Desbloquear' : 'Bloquear'}
                 onClick={(evento) => {
                   evento.stopPropagation();
@@ -240,13 +331,13 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
       {ativa && (
         <div className="camada-propriedades">
           <label>
-            Opacidade
+            {t('Opacidade')}
             <input
               type="range"
               min="0"
               max="100"
-              aria-label="Opacidade da camada"
-              key={`${ativa.id}-${ativa.opacity}`}
+              aria-label={t('Opacidade da camada')}
+              ref={opacidade}
               defaultValue={Math.round(ativa.opacity * 100)}
               onPointerUp={(evento) =>
                 alterar(ativa.id, { opacity: Number(evento.currentTarget.value) / 100 })
@@ -257,9 +348,9 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
             />
           </label>
           <label>
-            Modo
+            {t('Modo')}
             <select
-              aria-label="Modo de mesclagem"
+              aria-label={t('Modo de mesclagem')}
               value={ativa.modo}
               disabled={Boolean(ativa.ajuste)}
               onChange={(evento) =>
@@ -274,7 +365,7 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
             </select>
           </label>
           <div className="camada-opcoes">
-            <label title="Pinta só onde já existe pixel (ótimo para colorir desenhos)">
+            <label title={t('Pinta só onde já existe pixel (ótimo para colorir desenhos)')}>
               <input
                 type="checkbox"
                 checked={ativa.bloqueioTransparencia}
@@ -283,18 +374,18 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
                   alterar(ativa.id, { bloqueioTransparencia: evento.target.checked })
                 }
               />
-              Travar transparência
+              {t('Travar transparência')}
             </label>
-            <label title="Só aparece dentro dos pixels da camada de baixo">
+            <label title={t('Só aparece dentro dos pixels da camada de baixo')}>
               <input
                 type="checkbox"
                 checked={Boolean(ativa.recorte)}
                 disabled={estrutura.camadas[0]?.id === ativa.id}
                 onChange={(evento) => alterar(ativa.id, { recorte: evento.target.checked })}
               />
-              Recortar pela de baixo
+              {t('Recortar pela de baixo')}
             </label>
-            <label title="Cada forma confirmada entra numa camada própria">
+            <label title={t('Cada forma confirmada entra numa camada própria')}>
               <input
                 type="checkbox"
                 checked={formasEmNovaCamada}
@@ -302,7 +393,7 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
                   useEditor.getState().set({ formasEmNovaCamada: evento.target.checked })
                 }
               />
-              Formas em nova camada
+              {t('Formas em nova camada')}
             </label>
           </div>
         </div>
@@ -310,32 +401,32 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
 
       {ativa && !ativa.ajuste && (
         <label className="camada-alinhar">
-          Alinhar ao papel
+          {t('Alinhar ao papel')}
           <select
-            aria-label="Alinhar ao papel"
+            aria-label={t('Alinhar ao papel')}
             value=""
             onChange={(evento) => {
               const lado = evento.target.value as Parameters<EditorApi['alinharAtiva']>[0];
               if (lado) api()?.alinharAtiva(lado);
             }}
           >
-            <option value="">Escolha…</option>
-            <option value="esquerda">À esquerda</option>
-            <option value="centro-h">Ao centro (horizontal)</option>
-            <option value="direita">À direita</option>
-            <option value="topo">Ao topo</option>
-            <option value="centro-v">Ao meio (vertical)</option>
-            <option value="base">À base</option>
+            <option value="">{t('Escolha…')}</option>
+            <option value="esquerda">{t('À esquerda')}</option>
+            <option value="centro-h">{t('Ao centro (horizontal)')}</option>
+            <option value="direita">{t('À direita')}</option>
+            <option value="topo">{t('Ao topo')}</option>
+            <option value="centro-v">{t('Ao meio (vertical)')}</option>
+            <option value="base">{t('À base')}</option>
           </select>
         </label>
       )}
       {escolhidas.length > 1 && (
-        <div className="camadas-distribuir" role="group" aria-label="Várias camadas">
+        <div className="camadas-distribuir" role="group" aria-label={t('Várias camadas')}>
           <span>{escolhidas.length} camadas</span>
           <button
             type="button"
             disabled={escolhidas.length < 3}
-            title="Espaços iguais na horizontal (as das pontas ficam paradas)"
+            title={t('Espaços iguais na horizontal (as das pontas ficam paradas)')}
             onClick={() => api()?.distribuirCamadas(escolhidas, 'horizontal')}
           >
             Distribuir ↔
@@ -343,7 +434,7 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
           <button
             type="button"
             disabled={escolhidas.length < 3}
-            title="Espaços iguais na vertical (as das pontas ficam paradas)"
+            title={t('Espaços iguais na vertical (as das pontas ficam paradas)')}
             onClick={() => api()?.distribuirCamadas(escolhidas, 'vertical')}
           >
             Distribuir ↕
@@ -352,57 +443,64 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
       )}
       {ativa && !ativa.ajuste && <EfeitosDaCamada camada={ativa} alterar={alterar} api={api} />}
 
-      <div className="camadas-acoes" role="toolbar" aria-label="Ações de camada">
+      <div className="camadas-acoes" role="toolbar" aria-label={t('Ações de camada')}>
         {ativa?.ajuste && (
           <>
-            <button type="button" disabled={ativa.locked} onClick={() => definirDialogoAjuste({ id: ativa.id, ajuste: ativa.ajuste })}>
-              Editar ajuste
+            <button
+              type="button"
+              disabled={ativa.locked}
+              onClick={() => definirDialogoAjuste({ id: ativa.id, ajuste: ativa.ajuste })}
+            >
+              {t('Editar ajuste')}
             </button>
             {ativa.temMascara && (
-              <button type="button" onClick={() => api()?.executarCamada({ tipo: 'ExcluirMascara', id: ativa.id })}>
-                Excluir máscara
+              <button
+                type="button"
+                onClick={() => api()?.executarCamada({ tipo: 'ExcluirMascara', id: ativa.id })}
+              >
+                {t('Excluir máscara')}
               </button>
             )}
           </>
         )}
         {ativa?.ascii && (
           <button type="button" disabled={ativa.locked} onClick={() => onEditarAscii(ativa.id)}>
-            Editar ASCII
+            {t('Editar ASCII')}
           </button>
         )}
         <button
           type="button"
-          title="Nova camada (Ctrl+Shift+N)"
+          title={t('Nova camada (Ctrl+Shift+N)')}
           onClick={() => api()?.novaCamada()}
         >
           ＋ Nova
         </button>
         <button type="button" onClick={() => definirDialogoAjuste({ acimaDe: ativa?.id })}>
-          Nova camada de ajuste
+          {t('Nova camada de ajuste')}
         </button>
         <button
           type="button"
-          title="Põe a camada ativa num grupo novo (Ctrl+G). Arraste outras camadas para dentro."
+          title={t('Põe a camada ativa num grupo novo (Ctrl+G). Arraste outras camadas para dentro.')}
           disabled={!ativa || Boolean(ativa.grupo)}
           onClick={() => ativa && api()?.agruparAtiva()}
         >
-          Agrupar
+          {t('Agrupar')}
         </button>
         <button
           type="button"
           title={
             ativa?.ajuste
-              ? 'Transformação livre disponível para camadas com pixels'
-              : 'Transformação livre: mover, escalar e girar (Ctrl+T)'
+              ? t('Transformação livre disponível para camadas com pixels')
+              : t('Transformação livre: mover, escalar e girar (Ctrl+T)')
           }
           disabled={!ativa || Boolean(ativa.ajuste)}
           onClick={() => useEditor.getState().setTool('transform')}
         >
-          Transformar
+          {t('Transformar')}
         </button>
         <button
           type="button"
-          title="Duplicar camada (Ctrl+J)"
+          title={t('Duplicar camada (Ctrl+J)')}
           disabled={!ativa}
           onClick={() =>
             ativa &&
@@ -413,27 +511,30 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
             })
           }
         >
-          Duplicar
+          {t('Duplicar')}
         </button>
         <button
           type="button"
-          title="Adicionar máscara (com uma seleção, só a área selecionada fica visível)"
+          title={t('Adicionar máscara (com uma seleção, só a área selecionada fica visível)')}
           disabled={!ativa || ativa.temMascara}
           onClick={() => ativa && api()?.adicionarMascara(ativa.id)}
         >
-          Máscara
+          {t('Máscara')}
         </button>
         <button
           type="button"
-          title="Mesclar com a camada de baixo (Ctrl+Shift+M)"
-          disabled={posicaoAtiva < 1 || Boolean(ativa?.ajuste || estrutura.camadas[posicaoAtiva - 1]?.ajuste)}
+          title={t('Mesclar com a camada de baixo (Ctrl+Shift+M)')}
+          disabled={
+            posicaoAtiva < 1 ||
+            Boolean(ativa?.ajuste || estrutura.camadas[posicaoAtiva - 1]?.ajuste)
+          }
           onClick={() => ativa && api()?.executarCamada({ tipo: 'MesclarAbaixo', id: ativa.id })}
         >
-          Mesclar
+          {t('Mesclar')}
         </button>
         <button
           type="button"
-          title="Excluir camada"
+          title={t('Excluir camada')}
           disabled={!ativa || estrutura.camadas.length < 2}
           onClick={() => {
             if (!ativa) return;
@@ -442,11 +543,15 @@ export function CamadasPainel({ info, editor, onEditarAscii }: CamadasPainelProp
             api()?.executarCamada({ tipo: 'ExcluirCamada', id: ativa.id });
           }}
         >
-          Excluir
+          {t('Excluir')}
         </button>
       </div>
       {dialogoAjuste && (
-        <AjusteCamadaDialog alvo={dialogoAjuste} editor={editor} fechar={() => definirDialogoAjuste(null)} />
+        <AjusteCamadaDialog
+          alvo={dialogoAjuste}
+          editor={editor}
+          fechar={() => definirDialogoAjuste(null)}
+        />
       )}
     </section>
   );
@@ -467,6 +572,7 @@ function EfeitosDaCamada({
   alterar: (id: string, propriedades: Partial<PropriedadesCamada>) => unknown;
   api: () => EditorApi | null;
 }) {
+  const t = useT();
   const efeitos = camada.efeitos ?? {};
   const mudar = (novos: EfeitosCamada) => {
     const limpos: EfeitosCamada = {};
@@ -487,15 +593,15 @@ function EfeitosDaCamada({
   const temEfeito = Boolean(efeitos.contorno || efeitos.sombra);
   return (
     <details className="camada-efeitos">
-      <summary>Efeitos e máscara</summary>
+      <summary>{t('Efeitos e máscara')}</summary>
       <div className="camada-efeitos-corpo" key={`${camada.id}-${JSON.stringify(efeitos)}`}>
         <button
           type="button"
           className="botao-adesivo"
-          title="Contorno branco e sombra suave, como um adesivo recortado"
+          title={t('Contorno branco e sombra suave, como um adesivo recortado')}
           onClick={() => mudar(temEfeito ? {} : ADESIVO)}
         >
-          {temEfeito ? 'Tirar efeitos' : '✨ Virar adesivo'}
+          {t(temEfeito ? 'Tirar efeitos' : '✨ Virar adesivo')}
         </button>
         <label>
           <input
@@ -505,13 +611,13 @@ function EfeitosDaCamada({
               mudar({ ...efeitos, contorno: evento.target.checked ? contorno : undefined })
             }
           />
-          Contorno
+          {t('Contorno')}
         </label>
         {efeitos.contorno && (
           <div className="efeito-ajustes">
             <input
               type="color"
-              aria-label="Cor do contorno"
+              aria-label={t('Cor do contorno')}
               defaultValue={contorno.cor}
               onBlur={(evento) =>
                 mudar({ ...efeitos, contorno: { ...contorno, cor: evento.target.value } })
@@ -521,7 +627,7 @@ function EfeitosDaCamada({
               type="range"
               min="1"
               max="30"
-              aria-label="Espessura do contorno"
+              aria-label={t('Espessura do contorno')}
               defaultValue={contorno.espessura}
               onPointerUp={(evento) =>
                 mudar({ ...efeitos, contorno: { ...contorno, espessura: numero(evento) } })
@@ -531,7 +637,7 @@ function EfeitosDaCamada({
               }
             />
             <select
-              aria-label="Posição do contorno"
+              aria-label={t('Posição do contorno')}
               value={contorno.posicao}
               onChange={(evento) =>
                 mudar({
@@ -540,8 +646,8 @@ function EfeitosDaCamada({
                 })
               }
             >
-              <option value="fora">Fora</option>
-              <option value="dentro">Dentro</option>
+              <option value="fora">{t('Fora')}</option>
+              <option value="dentro">{t('Dentro')}</option>
             </select>
           </div>
         )}
@@ -553,13 +659,13 @@ function EfeitosDaCamada({
               mudar({ ...efeitos, sombra: evento.target.checked ? sombra : undefined })
             }
           />
-          Sombra
+          {t('Sombra')}
         </label>
         {efeitos.sombra && (
           <div className="efeito-ajustes">
             <input
               type="color"
-              aria-label="Cor da sombra"
+              aria-label={t('Cor da sombra')}
               defaultValue={sombra.cor}
               onBlur={(evento) =>
                 mudar({ ...efeitos, sombra: { ...sombra, cor: evento.target.value } })
@@ -569,8 +675,8 @@ function EfeitosDaCamada({
               type="range"
               min="0"
               max="40"
-              aria-label="Distância da sombra"
-              title="Distância"
+              aria-label={t('Distância da sombra')}
+              title={t('Distância')}
               defaultValue={sombra.distancia}
               onPointerUp={(evento) =>
                 mudar({ ...efeitos, sombra: { ...sombra, distancia: numero(evento) } })
@@ -583,8 +689,8 @@ function EfeitosDaCamada({
               type="range"
               min="0"
               max="30"
-              aria-label="Desfoque da sombra"
-              title="Desfoque"
+              aria-label={t('Desfoque da sombra')}
+              title={t('Desfoque')}
               defaultValue={sombra.desfoque}
               onPointerUp={(evento) =>
                 mudar({ ...efeitos, sombra: { ...sombra, desfoque: numero(evento) } })
@@ -599,16 +705,16 @@ function EfeitosDaCamada({
           <div className="efeito-mascara">
             <button
               type="button"
-              title="Junta a máscara aos pixels da camada"
+              title={t('Junta a máscara aos pixels da camada')}
               onClick={() => api()?.executarCamada({ tipo: 'AplicarMascara', id: camada.id })}
             >
-              Aplicar máscara
+              {t('Aplicar máscara')}
             </button>
             <button
               type="button"
               onClick={() => api()?.executarCamada({ tipo: 'ExcluirMascara', id: camada.id })}
             >
-              Excluir máscara
+              {t('Excluir máscara')}
             </button>
           </div>
         )}
@@ -619,16 +725,26 @@ function EfeitosDaCamada({
 
 /** Cabeçalho de um grupo: recolher, mostrar ou ocultar, renomear e desagrupar. */
 function CabecalhoGrupo({ grupo, api }: { grupo: Grupo; api: () => EditorApi | null }) {
+  const t = useT();
   const [renomeando, setRenomeando] = useState(false);
+  const botaoNome = useRef<HTMLButtonElement>(null);
+  const restaurarFoco = useRef(false);
+  const cancelarNome = useRef(false);
+  useLayoutEffect(() => {
+    if (!renomeando && restaurarFoco.current) {
+      restaurarFoco.current = false;
+      botaoNome.current?.focus();
+    }
+  }, [renomeando]);
   const alterar = (propriedades: Partial<Omit<Grupo, 'id'>>) =>
     api()?.executarCamada({ tipo: 'AlterarGrupo', id: grupo.id, propriedades });
   return (
-    <li className="camada-grupo" role="presentation">
+    <li className="camada-grupo">
       <button
         type="button"
         className="grupo-seta"
         aria-expanded={!grupo.recolhido}
-        aria-label={grupo.recolhido ? `Abrir ${grupo.name}` : `Recolher ${grupo.name}`}
+        aria-label={t(grupo.recolhido ? 'Abrir {nome}' : 'Recolher {nome}', { nome: grupo.name })}
         onClick={() => alterar({ recolhido: !grupo.recolhido })}
       >
         {grupo.recolhido ? '▸' : '▾'}
@@ -636,8 +752,9 @@ function CabecalhoGrupo({ grupo, api }: { grupo: Grupo; api: () => EditorApi | n
       <button
         type="button"
         className="camada-olho"
-        aria-label={grupo.visible ? `Ocultar grupo ${grupo.name}` : `Mostrar grupo ${grupo.name}`}
-        aria-pressed={grupo.visible}
+        aria-label={t(grupo.visible ? 'Ocultar grupo {nome}' : 'Mostrar grupo {nome}', {
+          nome: grupo.name,
+        })}
         onClick={() => alterar({ visible: !grupo.visible })}
       >
         {grupo.visible ? '👁' : '–'}
@@ -646,31 +763,46 @@ function CabecalhoGrupo({ grupo, api }: { grupo: Grupo; api: () => EditorApi | n
       {renomeando ? (
         <input
           className="camada-nome-campo"
-          aria-label="Nome do grupo"
+          aria-label={t('Nome do grupo')}
           defaultValue={grupo.name}
           autoFocus
           maxLength={60}
           onBlur={(evento) => {
             const nome = evento.target.value.trim();
-            if (nome && nome !== grupo.name) alterar({ name: nome });
+            if (!cancelarNome.current && nome && nome !== grupo.name) alterar({ name: nome });
             setRenomeando(false);
           }}
           onKeyDown={(evento) => {
             evento.stopPropagation();
+            if (evento.key !== 'Enter' && evento.key !== 'Escape') return;
+            evento.preventDefault();
+            restaurarFoco.current = true;
             if (evento.key === 'Enter') evento.currentTarget.blur();
-            if (evento.key === 'Escape') setRenomeando(false);
+            else {
+              cancelarNome.current = true;
+              setRenomeando(false);
+            }
           }}
         />
       ) : (
-        <span className="camada-nome" onDoubleClick={() => setRenomeando(true)}>
+        <button
+          type="button"
+          ref={botaoNome}
+          className="camada-nome camada-selecionar"
+          aria-label={t('Renomear grupo {nome}', { nome: grupo.name })}
+          onClick={() => {
+            cancelarNome.current = false;
+            setRenomeando(true);
+          }}
+        >
           {grupo.name}
-        </span>
+        </button>
       )}
       <button
         type="button"
         className="grupo-desagrupar"
-        title="Desagrupar (as camadas continuam no lugar)"
-        aria-label={`Desagrupar ${grupo.name}`}
+        title={t('Desagrupar (as camadas continuam no lugar)')}
+        aria-label={t('Desagrupar {nome}', { nome: grupo.name })}
         onClick={() => api()?.executarCamada({ tipo: 'Desagrupar', grupoId: grupo.id })}
       >
         ⊘

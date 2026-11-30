@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { textoAscii, type ArteAscii } from '../../estilos/ascii';
 import { atualizarTextoAscii } from '../../estilos/camadaAscii';
@@ -12,6 +13,7 @@ export function AsciiTextoDialog({
   aplicar(arte: ArteAscii): void;
   fechar(): void;
 }) {
+  const t = useT();
   const titulo = useId();
   const dialogo = useRef<HTMLDialogElement>(null);
   const [texto, definirTexto] = useState(() => textoAscii(arte));
@@ -34,9 +36,9 @@ export function AsciiTextoDialog({
     >
       <div className="title-bar">
         <div className="title-bar-text" id={titulo}>
-          Editar camada ASCII
+          {t("Editar camada ASCII")}
         </div>
-        <button type="button" className="dialog-close" aria-label="Fechar janela" onClick={fechar}>
+        <button type="button" className="dialog-close" aria-label={t("Fechar janela")} onClick={fechar}>
           ×
         </button>
       </div>
@@ -49,9 +51,9 @@ export function AsciiTextoDialog({
         }}
       >
         <label className="ascii-texto-campo">
-          Texto ASCII
+          {t("Texto ASCII")}
           <textarea
-            aria-label="Texto ASCII"
+            aria-label={t("Texto ASCII")}
             value={texto}
             spellCheck={false}
             rows={10}
@@ -60,13 +62,13 @@ export function AsciiTextoDialog({
             aria-describedby={`${titulo}-colunas`}
           />
         </label>
-        <p id={`${titulo}-colunas`}>Até {arte.colunas} colunas por linha.</p>
+        <p id={`${titulo}-colunas`}>{t('Até {colunas} colunas por linha.', { colunas: arte.colunas })}</p>
         <div className="ascii-acoes">
           <button type="button" onClick={fechar}>
-            Cancelar
+            {t("Cancelar")}
           </button>
           <button type="submit" className="primary-button">
-            Salvar texto
+            {t("Salvar texto")}
           </button>
         </div>
       </form>

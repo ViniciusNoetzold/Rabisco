@@ -66,6 +66,7 @@ export function useMedirRibbon(ribbon: RefObject<HTMLElement | null>, aba: strin
     const elemento = ribbon.current;
     if (!elemento) return;
     const estilo = getComputedStyle(elemento);
+    const escala = Number.parseFloat(estilo.zoom) || 1;
     const disponivel =
       elemento.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
     const grupos: GrupoMedido[] = [];
@@ -75,12 +76,13 @@ export function useMedirRibbon(ribbon: RefObject<HTMLElement | null>, aba: strin
       const prioridade = Number(grupo.dataset.prioridade ?? Infinity);
       // Grupo recolhido ou compactado: vale a largura natural medida quando estava aberto.
       if (!grupo.hasAttribute('data-recolhido') && !grupo.hasAttribute('data-compacto')) {
-        larguras.current.set(`${aba}:${chave}`, grupo.getBoundingClientRect().width);
+        larguras.current.set(`${aba}:${chave}`, grupo.getBoundingClientRect().width / escala);
       }
       grupos.push({
         chave,
         prioridade,
-        largura: larguras.current.get(`${aba}:${chave}`) ?? grupo.getBoundingClientRect().width,
+        largura:
+          larguras.current.get(`${aba}:${chave}`) ?? grupo.getBoundingClientRect().width / escala,
       });
     }
     const { recolhidos, sobra } = decidirRecolhimento(grupos, disponivel);

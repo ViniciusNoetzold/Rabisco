@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { t } from '../i18n';
 
 interface ConviteDeInstalacao extends Event {
   prompt(): Promise<unknown>;
@@ -62,7 +63,7 @@ export function useInstalacaoRabisco() {
       await recebido.prompt();
       await recebido.userChoice;
     } catch {
-      throw new Error('O navegador não conseguiu abrir a instalação. Use o menu do navegador.');
+      throw new Error(t('O navegador não conseguiu abrir a instalação. Use o menu do navegador.'));
     } finally {
       definirDisponivel(convite.current !== null);
       definirInstalando(false);

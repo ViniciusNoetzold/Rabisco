@@ -39,18 +39,18 @@ test('Ctrl+clique escolhe várias camadas e "Distribuir ↔" iguala os espaços'
   await camadaComPonto(page, 100);
   await camadaComPonto(page, 160);
   await camadaComPonto(page, 700);
-  const lista = page.getByRole('listbox', { name: 'Lista de camadas' });
+  const lista = page.getByRole('list', { name: 'Lista de camadas' });
   // A lista mostra a de cima primeiro: as três camadas novas são as opções 0, 1 e 2.
-  await lista.getByRole('option').nth(0).click();
+  await lista.locator('li.camada-item').nth(0).click();
   await lista
-    .getByRole('option')
+    .locator('li.camada-item')
     .nth(1)
     .click({ modifiers: ['Control'] });
   await lista
-    .getByRole('option')
+    .locator('li.camada-item')
     .nth(2)
     .click({ modifiers: ['Control'] });
-  await expect(lista.getByRole('option', { selected: true })).toHaveCount(3);
+  await expect(lista.locator('li.camada-item[data-selecionada]')).toHaveCount(3);
   await page.getByRole('button', { name: 'Distribuir ↔' }).click();
   await expect(
     page.locator('.history-list').getByText('Distribuir camadas', { exact: true }),
@@ -61,6 +61,6 @@ test('Ctrl+clique escolhe várias camadas e "Distribuir ↔" iguala os espaços'
   expect(await pintado(page, 100, 200)).toBe(true);
   expect(await pintado(page, 700, 200)).toBe(true);
   // Um clique simples volta a escolher só uma.
-  await lista.getByRole('option').nth(0).click();
-  await expect(lista.getByRole('option', { selected: true })).toHaveCount(1);
+  await lista.locator('li.camada-item').nth(0).click();
+  await expect(lista.locator('li.camada-item[data-selecionada]')).toHaveCount(1);
 });

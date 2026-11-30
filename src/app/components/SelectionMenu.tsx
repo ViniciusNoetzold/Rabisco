@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { EditorApi } from '../../canvas/editorTypes';
@@ -10,6 +11,7 @@ export function SelectionMenu({
   editor: EditorApi | null;
   selecionada: boolean;
 }) {
+  const t = useT();
   const [posicao, definirPosicao] = useState<{ top: number; left: number } | null>(null);
   const botao = useRef<HTMLButtonElement>(null);
   const painel = useRef<HTMLDivElement>(null);
@@ -47,8 +49,8 @@ export function SelectionMenu({
   return (
     <>
       <button
-        aria-label="Opções de seleção"
-        title="Opções de seleção"
+        aria-label={t('Opções de seleção')}
+        title={t('Opções de seleção')}
         ref={botao}
         type="button"
         aria-expanded={aberto}
@@ -62,7 +64,7 @@ export function SelectionMenu({
           );
         }}
       >
-        Seleção
+        {t('Seleção')}
       </button>
       {posicao &&
         createPortal(
@@ -71,7 +73,7 @@ export function SelectionMenu({
             id={id}
             className="selection-options"
             role="group"
-            aria-label="Comandos de seleção"
+            aria-label={t('Comandos de seleção')}
             style={posicao}
           >
             <button
@@ -81,7 +83,7 @@ export function SelectionMenu({
                 fechar();
               }}
             >
-              Laço (L)
+              {t('Laço (L)')}
             </button>
             <button
               type="button"
@@ -90,7 +92,7 @@ export function SelectionMenu({
                 fechar();
               }}
             >
-              Seleção elíptica
+              {t('Seleção elíptica')}
             </button>
             <button
               type="button"
@@ -99,7 +101,7 @@ export function SelectionMenu({
                 fechar();
               }}
             >
-              Varinha mágica (W)
+              {t('Varinha mágica (W)')}
             </button>
             <button
               type="button"
@@ -108,7 +110,7 @@ export function SelectionMenu({
                 fechar();
               }}
             >
-              Selecionar tudo
+              {t('Selecionar tudo')}
             </button>
             <button
               type="button"
@@ -117,7 +119,7 @@ export function SelectionMenu({
                 fechar();
               }}
             >
-              Inverter seleção
+              {t('Inverter seleção')}
             </button>
             <button
               type="button"
@@ -127,7 +129,7 @@ export function SelectionMenu({
               }}
               disabled={!selecionada}
             >
-              Excluir seleção
+              {t('Excluir seleção')}
             </button>
             <label>
               <input
@@ -137,7 +139,7 @@ export function SelectionMenu({
                   useEditor.getState().set({ selecaoTransparente: evento.target.checked })
                 }
               />
-              Seleção transparente
+              {t('Seleção transparente')}
             </label>
           </div>,
           document.body,

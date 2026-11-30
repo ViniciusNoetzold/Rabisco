@@ -76,7 +76,7 @@ async function simularHorde(page: Page, pronto = true) {
 }
 
 function camadas(page: Page) {
-  return page.getByRole('listbox', { name: 'Lista de camadas' });
+  return page.getByRole('list', { name: 'Lista de camadas' });
 }
 
 function historico(page: Page, acao: string) {
@@ -100,7 +100,7 @@ async function abrirIA(page: Page) {
 async function iniciarEditor(page: Page) {
   await page.goto('/');
   await expect(page.getByText('Salvo neste dispositivo', { exact: true })).toBeVisible();
-  await expect(camadas(page).getByRole('option')).toHaveCount(1);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(1);
 }
 
 test('gera imagem sem conta, registra uma camada reversível e grava origem no .rabisco', async ({
@@ -124,7 +124,7 @@ test('gera imagem sem conta, registra uma camada reversível e grava origem no .
   await expect(
     dialogo.getByRole('img', { name: 'Prévia do resultado do AI Horde' }),
   ).toHaveJSProperty('naturalWidth', 64);
-  await expect(camadas(page).getByRole('option')).toHaveCount(1);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(1);
   await dialogo.getByRole('button', { name: 'Inserir em nova camada', exact: true }).click();
   await expect(dialogo.getByRole('status')).toHaveText('Imagem adicionada em uma nova camada.', {
     timeout: 15_000,
@@ -139,16 +139,16 @@ test('gera imagem sem conta, registra uma camada reversível e grava origem no .
   expect(fila.envios[0].corpo.source_image).toBeUndefined();
   expect(fila.consultados).toBe(1);
   expect(fila.resultados).toBe(1);
-  const camadaGerada = camadas(page).getByRole('option', { selected: true });
+  const camadaGerada = camadas(page).locator('li.camada-item[data-selecionada]');
   await expect(camadaGerada).toContainText('Imagem gerada por IA');
-  await expect(camadas(page).getByRole('option')).toHaveCount(2);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(2);
   await expect(historico(page, 'Gerar imagem com IA')).toHaveCount(1);
   const pixel = await centroDoPapel(page);
   expect(pixel[2]).toBeGreaterThan(pixel[0] + 50);
 
   await page.locator('.drawing-canvas').focus();
   await page.keyboard.press('Control+z');
-  await expect(camadas(page).getByRole('option')).toHaveCount(1);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(1);
   await expect.poll(() => centroDoPapel(page)).toEqual([255, 255, 255, 255]);
   await page.keyboard.press('Control+y');
   await expect(camadaGerada).toContainText('Imagem gerada por IA');
@@ -246,7 +246,7 @@ test('testa chave própria e envia somente o recorte selecionado como WebP ao tr
   expect(dimensoes[1]).toBeGreaterThanOrEqual(66);
   expect(dimensoes[1]).toBeLessThanOrEqual(70);
   await dialogo.getByRole('button', { name: 'Fechar', exact: true }).click();
-  await expect(camadas(page).getByRole('option', { selected: true })).toContainText(
+  await expect(camadas(page).locator('li.camada-item[data-selecionada]')).toContainText(
     'Imagem editada por IA',
   );
   await expect(historico(page, 'Editar imagem com IA')).toHaveCount(1);
@@ -266,7 +266,7 @@ test('cancela um pedido confirmado na fila e mantém o documento sem nova camada
   expect(fila.cancelados).toBe(1);
   expect(fila.resultados).toBe(0);
   await dialogo.getByRole('button', { name: 'Fechar', exact: true }).click();
-  await expect(camadas(page).getByRole('option')).toHaveCount(1);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(1);
   await expect(historico(page, 'Gerar imagem com IA')).toHaveCount(0);
 });
 
@@ -285,7 +285,7 @@ test('aguarda ação explícita para inserir um resultado que chega em segundo p
   await expect(page.getByText('A imagem está pronta. Abra a aba IA para inserir.')).toBeVisible({
     timeout: 15_000,
   });
-  await expect(camadas(page).getByRole('option')).toHaveCount(1);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(1);
   await abrirIA(page);
   await dialogo.getByRole('button', { name: 'Inserir em nova camada', exact: true }).click();
   await expect(historico(page, 'Gerar imagem com IA')).toHaveCount(1);
@@ -313,6 +313,6 @@ test('descarta o resultado se a pessoa cria outro desenho enquanto o pedido cont
   ).toBeVisible({ timeout: 15_000 });
   expect(fila.resultados).toBe(1);
   expect(fila.cancelados).toBe(0);
-  await expect(camadas(page).getByRole('option')).toHaveCount(1);
+  await expect(camadas(page).locator('li.camada-item')).toHaveCount(1);
   await expect(historico(page, 'Gerar imagem com IA')).toHaveCount(0);
 });

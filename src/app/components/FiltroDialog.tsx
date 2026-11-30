@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import {
   useCallback,
   useEffect,
@@ -24,6 +25,7 @@ export function FiltroDialog({
   fechar(): void;
   run: RunAction;
 }) {
+  const t = useT();
   const filtro = acao === 'repetir' ? null : obterFiltro(acao);
   const titulo = useId();
   const modal = useRef<HTMLDialogElement>(null);
@@ -138,12 +140,12 @@ export function FiltroDialog({
     >
       <div className="title-bar">
         <div className="title-bar-text" id={titulo}>
-          {filtro?.nome ?? 'Repetir último filtro'}
+          {t(filtro?.nome ?? 'Repetir último filtro')}
         </div>
         <button
           type="button"
           className="dialog-close"
-          aria-label="Fechar janela"
+          aria-label={t("Fechar janela")}
           onClick={cancelar}
         >
           ×
@@ -154,6 +156,7 @@ export function FiltroDialog({
           Object.entries(filtro.parametros)
             .filter(([, parametro]) => parametro.mostrarQuando?.(parametros) ?? true)
             .map(([id, parametro]) => {
+              const nome = t(parametro.nome);
               const alterar = (valor: ParametrosFiltro[string]) =>
                 definirParametros((atuais) => ({ ...atuais, [id]: valor }));
               if (parametro.tipo === 'curva') {
@@ -161,7 +164,7 @@ export function FiltroDialog({
                 return (
                   <CurvaFiltro
                     key={id}
-                    nome={parametro.nome}
+                    nome={nome}
                     pontos={Array.isArray(pontos) ? pontos : parametro.padrao}
                     alterar={alterar}
                   />
@@ -172,11 +175,11 @@ export function FiltroDialog({
                 return (
                   <label key={id} className="filtro-parametro">
                     <span>
-                      {parametro.nome} <output aria-hidden="true">{valor}</output>
+                      {nome} <output aria-hidden="true">{valor}</output>
                     </span>
                     <input
                       type="range"
-                      aria-label={parametro.nome}
+                      aria-label={nome}
                       min={parametro.minimo}
                       max={parametro.maximo}
                       step={parametro.passo}
@@ -189,10 +192,10 @@ export function FiltroDialog({
               if (parametro.tipo === 'cor') {
                 return (
                   <label key={id} className="filtro-parametro">
-                    {parametro.nome}
+                    {nome}
                     <input
                       type="color"
-                      aria-label={parametro.nome}
+                      aria-label={nome}
                       value={String(parametros[id])}
                       onChange={(evento) => alterar(evento.target.value)}
                     />
@@ -207,21 +210,21 @@ export function FiltroDialog({
                       checked={Boolean(parametros[id])}
                       onChange={(evento) => alterar(evento.target.checked)}
                     />
-                    {parametro.nome}
+                    {nome}
                   </label>
                 );
               }
               return (
                 <label key={id} className="filtro-parametro">
-                  {parametro.nome}
+                  {nome}
                   <select
-                    aria-label={parametro.nome}
+                    aria-label={nome}
                     value={String(parametros[id])}
                     onChange={(evento) => alterar(evento.target.value)}
                   >
                     {parametro.opcoes.map(({ valor, nome }) => (
                       <option key={valor} value={valor}>
-                        {nome}
+                        {t(nome)}
                       </option>
                     ))}
                   </select>
@@ -242,13 +245,13 @@ export function FiltroDialog({
                   mostrarOriginal(Boolean(proximo));
                 }}
               >
-                Amostrar {ponto}
+                {t(ponto === 'preto' ? 'Amostrar preto' : 'Amostrar branco')}
               </button>
             ))}
           </div>
         )}
         <div className="filtro-status" role="status">
-          {amostrar ? 'Clique no papel para escolher o ponto.' : demorando ? 'Aplicando…' : ''}
+          {amostrar ? t("Clique no papel para escolher o ponto.") : demorando ? t("Aplicando…") : ''}
         </div>
         <div className="filtro-acoes">
           {filtro && (
@@ -256,7 +259,7 @@ export function FiltroDialog({
               type="button"
               disabled={!pronto}
               aria-pressed={mostrandoOriginal}
-              title="Segure para ver o original"
+              title={t("Segure para ver o original")}
               onPointerDown={(evento) => {
                 if (evento.button !== 0 || !evento.isPrimary) return;
                 evento.currentTarget.setPointerCapture(evento.pointerId);
@@ -282,11 +285,11 @@ export function FiltroDialog({
                 if (evento.detail === 0) mostrarOriginal(!mostrandoOriginal);
               }}
             >
-              Antes/depois
+              {t("Antes/depois")}
             </button>
           )}
           <button type="button" onClick={cancelar}>
-            Cancelar
+            {t("Cancelar")}
           </button>
           {filtro && (
             <button
@@ -303,7 +306,7 @@ export function FiltroDialog({
                 })
               }
             >
-              Aplicar
+              {t("Aplicar")}
             </button>
           )}
         </div>

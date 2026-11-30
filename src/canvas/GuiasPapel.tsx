@@ -6,6 +6,7 @@ import { prenderAnguloDaRegua, type EixoGuia, type Regua } from '../document/gui
 import { soltarGuia } from './soltarGuia';
 import type { Point } from '../layers/types';
 import './guias.css';
+import { t } from '../i18n';
 
 interface Props {
   largura: number;
@@ -139,7 +140,7 @@ export function GuiasPapel({ largura, altura, zoom, executarGuia }: Props) {
             }}
             {...eventos}
           >
-            <title>Arraste a guia; para fora do papel, ela some</title>
+            <title>{t('Arraste a guia; para fora do papel, ela some')}</title>
           </line>
         )}
       </g>
@@ -229,7 +230,7 @@ function DesenhoRegua({
         }}
         {...eventos}
       >
-        <title>Arraste para mover a régua</title>
+        <title>{t('Arraste para mover a régua')}</title>
       </circle>
       {(['a', 'b'] as const).map((ponta) => {
         const p = ponta === 'a' ? a : b;
@@ -244,7 +245,9 @@ function DesenhoRegua({
             onPointerDown={(evento) => comecar(evento, { tipo: 'ponta', ponta })}
             {...eventos}
           >
-            <title>Arraste a ponta para girar ou esticar a régua (Shift: de 15 em 15°)</title>
+            <title>
+              {t('Arraste a ponta para girar ou esticar a régua (Shift: de 15 em 15°)')}
+            </title>
           </circle>
         );
       })}

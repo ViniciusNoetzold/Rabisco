@@ -14,6 +14,7 @@ import {
   type EstiloTexto,
 } from '../tools/texto';
 import './textOverlay.css';
+import { useT } from '../i18n';
 
 interface TextOverlayProps {
   ativo: boolean;
@@ -47,6 +48,7 @@ export function TextOverlay({
   cor2,
   confirmar,
 }: TextOverlayProps) {
+  const t = useT();
   const area = useRef<HTMLDivElement>(null);
   const caixa = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
@@ -228,8 +230,8 @@ export function TextOverlay({
           <button
             type="button"
             className="text-overlay-handle"
-            aria-label="Mover caixa de texto"
-            title="Arraste para mover a caixa de texto"
+            aria-label={t('Mover caixa de texto')}
+            title={t('Arraste para mover a caixa de texto')}
             onPointerDown={iniciarArraste}
             onPointerMove={mover}
             onPointerUp={(evento) => finalizar(evento)}
@@ -258,11 +260,11 @@ export function TextOverlay({
           <textarea
             ref={campo}
             className="text-overlay-input"
-            aria-label="Texto no desenho"
+            aria-label={t('Texto no desenho')}
             wrap="off"
             spellCheck={false}
             maxLength={LIMITE_TEXTO}
-            placeholder="Digite aqui"
+            placeholder={t('Digite aqui')}
             value={rascunho.texto}
             onChange={(evento) =>
               atualizar({ ...rascunho, texto: normalizarTexto(evento.target.value) })

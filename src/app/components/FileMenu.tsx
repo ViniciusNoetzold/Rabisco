@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { ArquivoRecente } from '../../storage/recentes';
 import { Icon } from './Primitives';
@@ -25,6 +26,7 @@ export function FileMenu({
   onAbout,
   onOpenRecent,
 }: FileMenuProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [recentes, setRecentes] = useState<ArquivoRecente[]>([]);
 
@@ -104,14 +106,14 @@ export function FileMenu({
           setOpen(true);
         }}
       >
-        Arquivo <span className="chevron" />
+        {t('Arquivo')} <span className="chevron" />
       </button>
       {open && (
         <>
           <button
             className="menu-scrim"
             tabIndex={-1}
-            aria-label="Fechar menu Arquivo"
+            aria-label={t('Fechar menu Arquivo')}
             onClick={close}
           />
           <div
@@ -119,37 +121,37 @@ export function FileMenu({
             id="file-menu"
             className="file-menu"
             role="menu"
-            aria-label="Arquivo"
+            aria-label={t('Arquivo')}
             onKeyDown={navigate}
           >
             <button role="menuitem" tabIndex={-1} onClick={() => activate(onNew)}>
               <Icon name="document" />
-              Novo desenho <kbd>Ctrl+N</kbd>
+              {t('Novo desenho')} <kbd>Ctrl+N</kbd>
             </button>
             <button role="menuitem" tabIndex={-1} onClick={() => activate(onOpen)}>
               <Icon name="folder-open" />
-              Abrir imagem ou desenho <kbd>Ctrl+O</kbd>
+              {t('Abrir imagem ou desenho')} <kbd>Ctrl+O</kbd>
             </button>
             <button role="menuitem" tabIndex={-1} onClick={() => activate(onSave)}>
               <Icon name="disk" />
-              Salvar (.rabisco) <kbd>Ctrl+S</kbd>
+              {t('Salvar (.rabisco)')} <kbd>Ctrl+S</kbd>
             </button>
             <button role="menuitem" tabIndex={-1} onClick={() => activate(onSaveAs)}>
               <Icon name="disk" />
-              Salvar como <kbd>Ctrl+Shift+S</kbd>
+              {t('Salvar como')} <kbd>Ctrl+Shift+S</kbd>
             </button>
             <button role="menuitem" tabIndex={-1} onClick={() => activate(onExportPng)}>
               <Icon name="picture" />
-              Exportar PNG
+              {t('Exportar PNG')}
             </button>
             <button role="menuitem" tabIndex={-1} onClick={() => activate(onPrint)}>
               <Icon name="document" />
-              Imprimir <kbd>Ctrl+P</kbd>
+              {t('Imprimir')} <kbd>Ctrl+P</kbd>
             </button>
             {recentes.length > 0 && (
               <>
                 <div className="menu-rule" />
-                <p className="menu-secao">Recentes</p>
+                <p className="menu-secao">{t('Recentes')}</p>
                 {recentes.map((recente) => (
                   <button
                     key={recente.id}
@@ -181,16 +183,16 @@ export function FileMenu({
                   }
                 >
                   <Icon name="bin" />
-                  Limpar recentes
+                  {t('Limpar recentes')}
                 </button>
               </>
             )}
             <div className="menu-rule" />
             <button role="menuitem" tabIndex={-1} onClick={() => activate(onAbout)}>
               <Icon name="information" />
-              Sobre o Rabisco
+              {t('Sobre o Rabisco')}
             </button>
-            <p>Seu trabalho é salvo automaticamente neste dispositivo.</p>
+            <p>{t('Seu trabalho é salvo automaticamente neste dispositivo.')}</p>
           </div>
         </>
       )}

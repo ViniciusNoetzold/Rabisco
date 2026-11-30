@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { tabelaCurvas, type PontoCurva } from '../../filtros/cores';
 
@@ -17,6 +18,7 @@ export function CurvaFiltro({
   pontos: readonly PontoCurva[];
   alterar(pontos: PontoCurva[]): void;
 }) {
+  const t = useT();
   const grafico = useRef<HTMLCanvasElement>(null);
   const arraste = useRef<{ indice: number; ponteiro: number } | null>(null);
   const [selecionado, definirSelecionado] = useState(pontos.length - 1);
@@ -121,7 +123,7 @@ export function CurvaFiltro({
             className="curva-filtro-ponto"
             data-ponto={i}
             style={{ left: `${(x / EXTREMO) * 100}%`, top: `${(1 - y / EXTREMO) * 100}%` }}
-            aria-label={`Ponto ${i + 1}`}
+            aria-label={t('Ponto {numero}', { numero: i + 1 })}
             aria-pressed={i === selecionado}
             onClick={() => definirSelecionado(i)}
             onKeyDown={(evento) => {
@@ -143,7 +145,7 @@ export function CurvaFiltro({
       </div>
       <div className="curva-filtro-coordenadas">
         <label>
-          Entrada
+          {t("Entrada")}
           <input
             type="number"
             min={0}
@@ -157,7 +159,7 @@ export function CurvaFiltro({
           />
         </label>
         <label>
-          Saída
+          {t("Saída")}
           <input
             type="number"
             min={0}
@@ -172,10 +174,10 @@ export function CurvaFiltro({
       </div>
       <div className="filtro-acoes">
         <button type="button" disabled={!podeAdicionar} onClick={adicionar}>
-          Adicionar ponto
+          {t("Adicionar ponto")}
         </button>
         <button type="button" disabled={fixo} onClick={excluir}>
-          Remover ponto
+          {t("Remover ponto")}
         </button>
       </div>
     </div>

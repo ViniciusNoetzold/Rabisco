@@ -1,18 +1,15 @@
-import { forwardRef, useImperativeHandle, useState, type RefObject } from 'react';
+import { useIdioma, useT } from '../../i18n';
+import { forwardRef, useImperativeHandle, useMemo, useState, type RefObject } from 'react';
 import type { DocumentInfo, EditorApi } from '../../canvas/CanvasSurface';
 import type { TamanhoPapel } from '../../canvas/PaperResizeHandles';
 import type { Point } from '../../layers/types';
 import { useEditor } from '../store';
 import { Icon } from './Primitives';
-import { formatarZoom, indiceDoZoom, nivelSeguinte, NIVEIS_ZOOM } from '../../canvas/zoom';
+import { indiceDoZoom, nivelSeguinte, NIVEIS_ZOOM } from '../../canvas/zoom';
 
-const numeroEmDisco = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
-
-function estimativaEmDisco(width: number, height: number) {
+function estimativaEmDisco(width: number, height: number, numero: Intl.NumberFormat) {
   const kib = (width * height * 4) / 1024;
-  return kib >= 1024
-    ? `${numeroEmDisco.format(kib / 1024)} MiB`
-    : `${numeroEmDisco.format(kib)} KiB`;
+  return kib >= 1024 ? `${numero.format(kib / 1024)} MiB` : `${numero.format(kib)} KiB`;
 }
 
 export interface CursorStatusApi {
@@ -29,31 +26,42 @@ export const EditorStatus = forwardRef<CursorStatusApi, EditorStatusProps>(funct
   { info, editor },
   ref,
 ) {
+  const t = useT();
+  const idioma = useIdioma();
+  const numero = useMemo(
+    () => new Intl.NumberFormat(idioma, { maximumFractionDigits: 1 }),
+    [idioma],
+  );
   const [cursor, setCursor] = useState<Point | null>(null);
   const [previaPapel, setPaperPreview] = useState<TamanhoPapel | null>(null);
   useImperativeHandle(ref, () => ({ setCursor, setPaperPreview }), []);
   const state = useEditor();
   const { width, height } = previaPapel ?? info;
+  const zoomVisivel = `${numero.format(state.zoom * 100)}%`;
   return (
     <footer className="status-bar app-status">
       <span className="cursor-position">
         <Icon name="pencil" />
-        {cursor ? `${Math.floor(cursor.x)}, ${Math.floor(cursor.y)} px` : 'Pronto para criar'}
+        {cursor ? `${Math.floor(cursor.x)}, ${Math.floor(cursor.y)} px` : t('Pronto para criar')}
       </span>
       <span className="image-dimensions" data-preview={previaPapel ? '' : undefined}>
         <Icon name="picture" />
         {width} × {height} px
       </span>
       <span className="selection-status">
-        {info.selection && `${info.selection.width} × ${info.selection.height} px selecionados`}
+        {info.selection &&
+          t('{largura} × {altura} px selecionados', {
+            largura: info.selection.width,
+            altura: info.selection.height,
+          })}
       </span>
-      <span className="disk-status" title="Estimativa da cópia de recuperação neste navegador">
-        Em disco ≈ {estimativaEmDisco(info.width, info.height)}
+      <span className="disk-status" title={t('Estimativa da cópia de recuperação neste navegador')}>
+        {t('Em disco ≈ {tamanho}', { tamanho: estimativaEmDisco(info.width, info.height, numero) })}
       </span>
       <button
         className="zoom-fit"
-        title="Ajustar à janela (Ctrl+0)"
-        aria-label="Ajustar desenho à janela"
+        title={t('Ajustar à janela (Ctrl+0)')}
+        aria-label={t('Ajustar desenho à janela')}
         onClick={() => editor.current?.fit()}
       >
         <Icon name="application-resize-full" />
@@ -62,33 +70,35 @@ export const EditorStatus = forwardRef<CursorStatusApi, EditorStatusProps>(funct
         <button
           type="button"
           className="vista-status"
-          title="A vista está girada ou espelhada (a imagem não). Clique para voltar ao normal."
+          title={t(
+            'A vista está girada ou espelhada (a imagem não). Clique para voltar ao normal.',
+          )}
           onClick={() => state.set({ rotacaoVista: 0, espelharVista: false })}
         >
           {state.rotacaoVista !== 0 && `↻ ${state.rotacaoVista}°`}
           {state.rotacaoVista !== 0 && state.espelharVista && ' · '}
-          {state.espelharVista && '⇋ espelhada'}
+          {state.espelharVista && t('⇋ espelhada')}
         </button>
       )}
-      <span className="zoom-value">{formatarZoom(state.zoom)}</span>
+      <span className="zoom-value">{zoomVisivel}</span>
       <div className="zoom-control">
         <button
-          aria-label="Diminuir zoom"
+          aria-label={t('Diminuir zoom')}
           onClick={() => state.set({ zoom: nivelSeguinte(state.zoom, -1) })}
         >
           −
         </button>
         <input
-          aria-label="Zoom"
+          aria-label={t('Zoom')}
           type="range"
           min="0"
           max={NIVEIS_ZOOM.length - 1}
           value={indiceDoZoom(state.zoom)}
-          aria-valuetext={formatarZoom(state.zoom)}
+          aria-valuetext={zoomVisivel}
           onChange={(event) => state.set({ zoom: NIVEIS_ZOOM[Number(event.target.value)] })}
         />
         <button
-          aria-label="Aumentar zoom"
+          aria-label={t('Aumentar zoom')}
           onClick={() => state.set({ zoom: nivelSeguinte(state.zoom, 1) })}
         >
           +

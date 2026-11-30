@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import type { RefObject } from 'react';
 import type { DocumentInfo, EditorApi } from '../../canvas/CanvasSurface';
 import { useEditor } from '../store';
@@ -27,13 +28,14 @@ export function EditorChrome({
   onOpen,
   run,
 }: EditorChromeProps) {
+  const t = useT();
   const textoAtivo = useEditor((estado) => estado.tool === 'text');
   const abas = textoAtivo ? ['Início', 'Exibir', 'Texto', 'IA'] : ['Início', 'Exibir', 'IA'];
   const quick = (icon: string, label: string, action: () => void, disabled = false) => (
     <button
       className="quick-button"
-      title={label}
-      aria-label={label}
+      title={t(label)}
+      aria-label={t(label)}
       onClick={action}
       disabled={disabled}
     >
@@ -45,7 +47,7 @@ export function EditorChrome({
     <>
       <header className="title-bar app-title-bar">
         <Logo />
-        <div className="quick-access" aria-label="Acesso rápido">
+        <div className="quick-access" aria-label={t("Acesso rápido")}>
           {quick(
             'disk',
             'Exportar PNG',
@@ -63,20 +65,20 @@ export function EditorChrome({
         </div>
         <span className="document-title">
           {info.name}
-          <span> — Rabisco</span>
+          <span>{' '}{t("— Rabisco")}</span>
         </span>
         <BotaoInstalarRabisco run={run} />
-        <span className="edition-badge">Seu pequeno ateliê digital</span>
+        <span className="edition-badge">{t("Seu pequeno ateliê digital")}</span>
         <button
           className="about-top"
-          aria-label="Sobre o Rabisco"
-          title="Sobre o Rabisco"
+          aria-label={t("Sobre o Rabisco")}
+          title={t("Sobre o Rabisco")}
           onClick={() => onDialog('about')}
         >
           <Icon name="information" />
         </button>
       </header>
-      <nav className="tab-bar" aria-label="Faixa de opções">
+      <nav className="tab-bar" aria-label={t("Faixa de opções")}>
         <FileMenu
           onNew={() => onDialog('new')}
           onOpen={onOpen}
@@ -87,7 +89,7 @@ export function EditorChrome({
           onPrint={() => onDialog('print')}
           onAbout={() => onDialog('about')}
         />
-        <div className="tabs" role="tablist" aria-label="Abas de ferramentas">
+        <div className="tabs" role="tablist" aria-label={t("Abas de ferramentas")}>
           {abas.map((label, indice) => (
             <button
               key={label}
@@ -108,26 +110,26 @@ export function EditorChrome({
               }}
               onClick={() => onTab(label)}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
         <button className="learn-link" onClick={() => onDialog('help')}>
-          <span className="little-spark">✧</span> Uma ajudinha?
-        </button>
-        <span className="version-label">Versão {VERSAO_RABISCO}</span>
+          <span className="little-spark">✧</span>{' '}{t("Uma ajudinha?")}</button>
+        <span className="version-label">{t("Versão")}{' '}{VERSAO_RABISCO}</span>
       </nav>
     </>
   );
 }
 
 export function ToolHint() {
+  const t = useT();
   const tool = useEditor((state) => state.tool);
   return (
     <div className="tool-hint">
-      <span className="hint-key">{nomeDaFerramenta(tool)}</span>
-      <span>{hints[tool]}</span>
-      <span className="hint-right">Botão direito usa a Cor 2</span>
+      <span className="hint-key">{t(nomeDaFerramenta(tool))}</span>
+      <span>{t(hints[tool])}</span>
+      <span className="hint-right">{t("Botão direito usa a Cor 2")}</span>
     </div>
   );
 }

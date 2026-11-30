@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useLayoutEffect, useRef } from 'react';
 import type { Point } from '../../layers/types';
 import type { EstiloFormaSalvo } from '../../shapes/presets';
@@ -78,6 +79,7 @@ export function ShapeEditorPreview({
   estilo: EstiloFormaSalvo;
   edicao?: EdicaoPontos;
 }) {
+  const t = useT();
   const tela = useRef<HTMLCanvasElement>(null);
 
   useLayoutEffect(() => {
@@ -116,7 +118,7 @@ export function ShapeEditorPreview({
       <canvas
         ref={tela}
         role={edicao ? undefined : 'img'}
-        aria-label={edicao ? 'Grade de desenho da forma' : 'Prévia da forma'}
+        aria-label={t(edicao ? 'Grade de desenho da forma' : 'Prévia da forma')}
         tabIndex={edicao ? 0 : undefined}
         data-editavel={edicao ? edicao.ferramenta : undefined}
         onPointerDown={edicao?.aoPressionar}
@@ -126,7 +128,7 @@ export function ShapeEditorPreview({
         onLostPointerCapture={(evento) => edicao?.finalizar(evento)}
         onKeyDown={edicao?.aoTeclar}
       />
-      {!path && !edicao && <span className="shape-editor-artboard-empty">Origem indisponível</span>}
+      {!path && !edicao && <span className="shape-editor-artboard-empty">{t("Origem indisponível")}</span>}
     </div>
   );
 }

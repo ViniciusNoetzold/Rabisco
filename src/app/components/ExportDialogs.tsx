@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { exportacaoComAjusteAchatado } from '../../document/ajustes';
 import type { PropriedadesCamada } from '../../document/camadas';
@@ -45,6 +46,7 @@ function FormularioSaida({
   fechar(): void;
   children: ReactNode;
 }) {
+  const t = useT();
   const [enviando, definirEnviando] = useState(false);
   const [erro, definirErro] = useState('');
 
@@ -69,15 +71,13 @@ function FormularioSaida({
       </fieldset>
       {erro && (
         <p className="form-error" role="alert">
-          {erro}
+          {t(erro)}
         </p>
       )}
       <div className="dialog-actions">
-        <button type="button" onClick={fechar} disabled={enviando}>
-          Cancelar
-        </button>
+        <button type="button" onClick={fechar} disabled={enviando}>{t("Cancelar")}</button>
         <button type="submit" className="primary-button" disabled={enviando}>
-          {enviando ? 'Preparando…' : rotulo}
+          {t(enviando ? 'Preparando…' : rotulo)}
         </button>
       </div>
     </form>
@@ -95,6 +95,7 @@ export function SalvarComo({
   fechar(): void;
   salvar(opcoes: OpcoesExportacao): Promise<void>;
 }) {
+  const t = useT();
   const [nomeArquivo, definirNome] = useState(nome);
   const [formato, definirFormato] = useState<FormatoSaida>('png');
   const [qualidade, definirQualidade] = useState(92);
@@ -120,9 +121,7 @@ export function SalvarComo({
         });
       }}
     >
-      <label className="field">
-        Nome do arquivo
-        <input
+      <label className="field">{t("Nome do arquivo")}<input
           data-foco-inicial
           value={nomeArquivo}
           required
@@ -131,7 +130,7 @@ export function SalvarComo({
         />
       </label>
       <div className="field">
-        <label htmlFor={idFormato}>Formato</label>
+        <label htmlFor={idFormato}>{t("Formato")}</label>
         <select
           id={idFormato}
           value={formato}
@@ -139,19 +138,17 @@ export function SalvarComo({
         >
           {Object.entries(FORMATOS).map(([tipo, rotulo]) => (
             <option value={tipo} key={tipo}>
-              {rotulo}
+              {t(rotulo)}
             </option>
           ))}
         </select>
       </div>
       {ampliar && (
-        <label className="field">
-          Ampliação
-          <select
+        <label className="field">{t("Ampliação")}<select
             value={escala}
             onChange={(evento) => definirEscala(Number(evento.target.value) as EscalaExportacao)}
           >
-            <option value={1}>1× (tamanho original)</option>
+            <option value={1}>{t("1× (tamanho original)")}</option>
             <option value={2}>2×</option>
             <option value={4}>4×</option>
             <option value={8}>8×</option>
@@ -159,9 +156,7 @@ export function SalvarComo({
         </label>
       )}
       {ajustarQualidade && (
-        <label className="field">
-          Qualidade
-          <span className="export-quality">
+        <label className="field">{t("Qualidade")}<span className="export-quality">
             <input
               type="range"
               min={1}
@@ -176,7 +171,7 @@ export function SalvarComo({
       )}
       {aviso && (
         <p className="export-warning" role="status">
-          {aviso}
+          {t(aviso)}
         </p>
       )}
     </FormularioSaida>
@@ -190,6 +185,7 @@ export function ImprimirDesenho({
   fechar(): void;
   imprimir(opcoes: OpcoesImpressao): Promise<void>;
 }) {
+  const t = useT();
   const [orientacao, definirOrientacao] = useState<OpcoesImpressao['orientacao']>('retrato');
   const [ajustar, definirAjustar] = useState(true);
   const [centralizar, definirCentralizar] = useState(true);
@@ -202,7 +198,7 @@ export function ImprimirDesenho({
       acao={() => imprimir({ orientacao, ajustar, centralizar })}
     >
       <div className="field">
-        <label htmlFor={idOrientacao}>Orientação</label>
+        <label htmlFor={idOrientacao}>{t("Orientação")}</label>
         <select
           id={idOrientacao}
           data-foco-inicial
@@ -211,8 +207,8 @@ export function ImprimirDesenho({
             definirOrientacao(evento.target.value as OpcoesImpressao['orientacao'])
           }
         >
-          <option value="retrato">Retrato</option>
-          <option value="paisagem">Paisagem</option>
+          <option value="retrato">{t("Retrato")}</option>
+          <option value="paisagem">{t("Paisagem")}</option>
         </select>
       </div>
       <div className="print-checks">
@@ -221,17 +217,13 @@ export function ImprimirDesenho({
             type="checkbox"
             checked={ajustar}
             onChange={(evento) => definirAjustar(evento.target.checked)}
-          />{' '}
-          Ajustar à página
-        </label>
+          />{' '}{t("Ajustar à página")}</label>
         <label>
           <input
             type="checkbox"
             checked={centralizar}
             onChange={(evento) => definirCentralizar(evento.target.checked)}
-          />{' '}
-          Centralizar
-        </label>
+          />{' '}{t("Centralizar")}</label>
       </div>
     </FormularioSaida>
   );

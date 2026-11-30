@@ -1,5 +1,14 @@
 # Histórico de alterações
 
+## 1.0.0 — 2026-11-30 — Versão web estável
+
+- A interface fala português, inglês e espanhol. **Exibir › Preferências** troca o idioma sem recriar o documento: nomes de arquivos, camadas e pixels ficam como estão. Painéis, camadas, IA, Tutor Rabi, lições, atalhos e avisos foram traduzidos, e um teste impede textos novos sem tradução.
+- **Preferências** também oferece alto contraste e interface em 115% ou 130%, sem mudar o papel. O painel de camadas ficou navegável pelo teclado e pelo leitor de tela, e os diálogos focam o controle principal e devolvem o foco ao fechar.
+- No celular, a faixa de opções rola com o dedo, os menus dos grupos recolhidos abrem inteiros abaixo dela e fecham após a escolha. O painel do ateliê vira gaveta, aberta pelo botão **Camadas** na barra do documento. A barra de status cabe na largura, os alvos de toque ficaram maiores e o app respeita as áreas seguras quando instalado.
+- Na aba **Exibir**, idioma e acessibilidade ficam juntos em **Preferências**, e **Navegação** ocupa menos espaço para que **Miniatura** e **Régua e guias** caibam em 1440 px.
+- O código original do Rabisco passa a ser distribuído sob a [licença MIT](LICENSE). Bibliotecas, fontes, ícones e modelos mantêm suas próprias licenças.
+- Passaram 423 testes unitários, os 129 cenários E2E no Edge (incluindo celular, acessibilidade e o fluxo de iniciante em menos de três minutos) e o build de produção. Ficam para validação manual o uso em aparelhos reais e os pedidos de IA com contas reais. [Critérios da 1.0](prompts/PROMPT_1.0.md)
+
 ## 0.9.2 — 2026-11-30 — Instalação web
 
 - O Rabisco oferece instalação como aplicativo web em navegadores compatíveis. O manifesto e os ícones permitem abrir o editor em uma janela própria.

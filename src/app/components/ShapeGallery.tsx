@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { FORMAS, obterForma } from '../../shapes/catalogo';
@@ -50,6 +51,7 @@ const LIMITE_DA_TELA = 8;
 const ITEM_MENU = '[role="menuitemradio"], [role="menuitem"]';
 
 export function MiniaturaForma(props: { id: FormaId } | { propria: FormaPropria }) {
+  const t = useT();
   const superficie = useRef<HTMLCanvasElement>(null);
   const id = 'id' in props ? props.id : undefined;
   const propria = 'propria' in props ? props.propria : undefined;
@@ -98,6 +100,7 @@ function CampoParametro({
   min: number;
   max: number;
 }) {
+  const t = useT();
   const valor = useEditor((estado) => estado.parametrosForma[chave]);
   const atualizar = useEditor((estado) => estado.setParametroForma);
   const [rascunho, setRascunho] = useState<string | null>(null);
@@ -135,6 +138,7 @@ function CampoParametro({
 }
 
 function EstilosDaForma({ id, propria }: { id: FormaId; propria: FormaPropria | null }) {
+  const t = useT();
   const estado = useEditor();
   const definicao = propria ?? obterForma(id);
   const parametros = Object.entries('params' in definicao ? (definicao.params ?? {}) : {}).flatMap(
@@ -145,15 +149,15 @@ function EstilosDaForma({ id, propria }: { id: FormaId; propria: FormaPropria | 
   return (
     <>
       <div className="shape-styles">
-        <label title="O contorno usa a Cor 1">
+        <label title={t("O contorno usa a Cor 1")}>
           <span
             className="shape-style-dot"
             style={{ background: estado.color1 }}
             aria-hidden="true"
           />
-          <span>Contorno</span>
+          <span>{t("Contorno")}</span>
           <select
-            aria-label="Contorno"
+            aria-label={t("Contorno")}
             value={estado.contornoForma}
             onChange={(evento) =>
               estado.set({ contornoForma: evento.currentTarget.value as EstiloContorno })
@@ -166,15 +170,15 @@ function EstilosDaForma({ id, propria }: { id: FormaId; propria: FormaPropria | 
             ))}
           </select>
         </label>
-        <label title="O preenchimento usa a Cor 2">
+        <label title={t("O preenchimento usa a Cor 2")}>
           <span
             className="shape-style-dot"
             style={{ background: estado.color2 }}
             aria-hidden="true"
           />
-          <span>Preenchimento</span>
+          <span>{t("Preenchimento")}</span>
           <select
-            aria-label="Preenchimento"
+            aria-label={t("Preenchimento")}
             value={definicao.fechada ? estado.preenchimentoForma : 'none'}
             disabled={!definicao.fechada}
             onChange={(evento) =>
@@ -190,7 +194,7 @@ function EstilosDaForma({ id, propria }: { id: FormaId; propria: FormaPropria | 
         </label>
       </div>
       {parametros.length > 0 && (
-        <div className="shape-parameters" role="group" aria-label="Parâmetros da forma">
+        <div className="shape-parameters" role="group" aria-label={t("Parâmetros da forma")}>
           {parametros.map((parametro) => (
             <CampoParametro key={parametro.chave} {...parametro} />
           ))}
@@ -222,6 +226,7 @@ export function ShapeGallery({
   criarForma,
   gerenciarFormas,
 }: ShapeGalleryProps) {
+  const t = useT();
   const { forma, formaPropria, tool, setForma, selecionarFormaPropria } = useEditor();
   const ativa = tool === 'shape' || tool === 'line' || tool === 'rectangle' || tool === 'ellipse';
   const propriaAtiva = tool === 'shape' ? formaPropria : null;
@@ -354,7 +359,7 @@ export function ShapeGallery({
   return (
     <div className="shape-gallery">
       <div className="shape-gallery-top">
-        <div className="shape-strip" role="group" aria-label="Formas rápidas">
+        <div className="shape-strip" role="group" aria-label={t("Formas rápidas")}>
           {propriaAtiva && (
             <button
               type="button"
@@ -385,7 +390,7 @@ export function ShapeGallery({
           ref={gatilho}
           type="button"
           className="shape-gallery-trigger"
-          aria-label="Mais formas"
+          aria-label={t("Mais formas")}
           aria-haspopup="menu"
           aria-expanded={aberto}
           aria-controls={aberto ? menuId : undefined}
@@ -401,8 +406,7 @@ export function ShapeGallery({
             evento.preventDefault();
             abrir(evento.key === 'ArrowDown' ? 'inicio' : 'fim');
           }}
-        >
-          Mais <span className="chevron" aria-hidden="true" />
+        >{t("Mais")}{' '}<span className="chevron" aria-hidden="true" />
         </button>
       </div>
 
@@ -417,13 +421,11 @@ export function ShapeGallery({
             id={menuId}
             className="shape-gallery-menu"
             role="menu"
-            aria-label="Formas"
+            aria-label={t("Formas")}
             onKeyDown={navegar}
           >
-            <div className="shape-menu-section" role="group" aria-label="Minhas formas">
-              <div className="shape-menu-heading" aria-hidden="true">
-                Minhas formas
-              </div>
+            <div className="shape-menu-section" role="group" aria-label={t("Minhas formas")}>
+              <div className="shape-menu-heading" aria-hidden="true">{t("Minhas formas")}</div>
               <div className="shape-menu-actions" role="presentation">
                 <button
                   type="button"
@@ -434,8 +436,7 @@ export function ShapeGallery({
                     criarForma();
                   }}
                 >
-                  <Icon name="plus" /> Criar forma…
-                </button>
+                  <Icon name="plus" />{' '}{t("Criar forma…")}</button>
                 <button
                   type="button"
                   role="menuitem"
@@ -445,14 +446,11 @@ export function ShapeGallery({
                     gerenciarFormas();
                   }}
                 >
-                  <Icon name="folder-open" /> Gerenciar formas
-                </button>
+                  <Icon name="folder-open" />{' '}{t("Gerenciar formas")}</button>
               </div>
               {favoritas.length > 0 && (
-                <div role="group" aria-label="Favoritas">
-                  <div className="shape-menu-folder" aria-hidden="true">
-                    Favoritas
-                  </div>
+                <div role="group" aria-label={t("Favoritas")}>
+                  <div className="shape-menu-folder" aria-hidden="true">{t("Favoritas")}</div>
                   <div className="shape-menu-items" role="presentation">
                     {favoritas.map(itemProprio)}
                   </div>

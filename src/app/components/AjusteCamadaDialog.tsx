@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { EditorApi } from '../../canvas/editorTypes';
+import { useT } from '../../i18n';
 import {
   ajustePadrao,
   FILTROS_AJUSTE,
@@ -26,15 +27,23 @@ export function AjusteCamadaDialog({
   editor: RefObject<EditorApi | null>;
   fechar(): void;
 }) {
+  const t = useT();
   const titulo = useId();
   const janela = useRef<HTMLDialogElement>(null);
+  const campoInicial = useRef<HTMLSelectElement>(null);
   const [ajuste, definirAjuste] = useState(() => alvo.ajuste ?? ajustePadrao(FILTROS_AJUSTE[0]));
   const filtro = obterFiltro(ajuste.filtro);
 
   useLayoutEffect(() => {
     const dialogo = janela.current;
+    const origem = document.activeElement;
     dialogo?.showModal();
-    return () => dialogo?.close();
+    // showModal foca o primeiro botão; o controle principal deve receber o foco.
+    campoInicial.current?.focus();
+    return () => {
+      dialogo?.close();
+      if (origem instanceof HTMLElement && origem.isConnected) origem.focus();
+    };
   }, []);
 
   useEffect(() => {
@@ -56,7 +65,7 @@ export function AjusteCamadaDialog({
       api?.executarCamada({
         tipo: 'NovaCamadaAjuste',
         id: novoId('camada'),
-        nome: filtro.nome,
+        nome: t(filtro.nome),
         acimaDe: alvo.acimaDe,
         ajuste,
       });
@@ -76,22 +85,28 @@ export function AjusteCamadaDialog({
     >
       <div className="title-bar">
         <div className="title-bar-text" id={titulo}>
-          {alvo.id ? 'Editar camada de ajuste' : 'Nova camada de ajuste'}
+          {t(alvo.id ? 'Editar camada de ajuste' : 'Nova camada de ajuste')}
         </div>
-        <button type="button" className="dialog-close" aria-label="Fechar janela" onClick={fechar}>
+        <button
+          type="button"
+          className="dialog-close"
+          aria-label={t('Fechar janela')}
+          onClick={fechar}
+        >
           ×
         </button>
       </div>
       <div className="window-body dialog-body filtro-corpo">
         <label className="filtro-parametro">
-          Filtro de ajuste
+          {t('Filtro de ajuste')}
           <select
+            ref={campoInicial}
             value={ajuste.filtro}
             onChange={(evento) => definirAjuste(ajustePadrao(evento.target.value as IdAjuste))}
           >
             {FILTROS_AJUSTE.map((id) => (
               <option key={id} value={id}>
-                {obterFiltro(id).nome}
+                {t(obterFiltro(id).nome)}
               </option>
             ))}
           </select>
@@ -107,7 +122,7 @@ export function AjusteCamadaDialog({
             return (
               <CurvaFiltro
                 key={id}
-                nome={campo.nome}
+                nome={t(campo.nome)}
                 pontos={Array.isArray(atual) ? atual : campo.padrao}
                 alterar={alterar}
               />
@@ -118,10 +133,10 @@ export function AjusteCamadaDialog({
           return (
             <label className="filtro-parametro" key={id}>
               <span>
-                {campo.nome} <output aria-hidden="true">{valor}</output>
+                {t(campo.nome)} <output aria-hidden="true">{valor}</output>
               </span>
               <input
-                aria-label={campo.nome}
+                aria-label={t(campo.nome)}
                 type="range"
                 min={campo.minimo}
                 max={campo.maximo}
@@ -134,10 +149,10 @@ export function AjusteCamadaDialog({
         })}
         <div className="filtro-acoes">
           <button type="button" onClick={fechar}>
-            Cancelar
+            {t('Cancelar')}
           </button>
           <button type="button" className="primary-button" onClick={confirmar}>
-            Aplicar ajuste
+            {t('Aplicar ajuste')}
           </button>
         </div>
       </div>

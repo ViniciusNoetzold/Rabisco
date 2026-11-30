@@ -16,6 +16,7 @@ import { toolRegistry } from '../../tools/toolRegistry';
 import { useEditor } from '../store';
 import { Icon } from './Primitives';
 import './rabi.css';
+import { t, useIdioma } from '../../i18n';
 
 const ABAS = ['Lições', 'Perguntar', 'Ferramentas'] as const;
 type AbaRabi = (typeof ABAS)[number];
@@ -67,7 +68,7 @@ function BotaoFerramenta({ ferramenta }: { ferramenta: ToolId }) {
       onClick={() => useEditor.getState().setTool(ferramenta)}
     >
       <Icon name={icone} />
-      {'Usar ' + nome}
+      {t('Usar {ferramenta}', { ferramenta: t(nome) })}
     </button>
   );
 }
@@ -83,7 +84,7 @@ function LicoesRabi({ aplicarGuia }: { aplicarGuia(guia: unknown): void }) {
   return (
     <div className="rabi-licao">
       <label>
-        Lição
+        {t('Lição')}
         <select
           value={licao.id}
           onChange={(evento) => {
@@ -95,24 +96,24 @@ function LicoesRabi({ aplicarGuia }: { aplicarGuia(guia: unknown): void }) {
         >
           {LICOES_RABI.map(({ id, titulo }) => (
             <option key={id} value={id}>
-              {titulo}
+              {t(titulo)}
             </option>
           ))}
         </select>
       </label>
-      <p>{licao.resumo}</p>
+      <p>{t(licao.resumo)}</p>
       <button type="button" className="rabi-destaque" onClick={() => aplicarGuia(licao.guia)}>
-        Traçar por cima
+        {t('Traçar por cima')}
       </button>
       <article className="rabi-etapa">
         <div className="rabi-etapa-contagem">
           <span>
-            Etapa {indice + 1} de {licao.passos.length}
+            {t('Etapa {atual} de {total}', { atual: indice + 1, total: licao.passos.length })}
           </span>
           <span>{totalFeitas} concluídas</span>
         </div>
-        <h3>{passo.titulo}</h3>
-        <p>{passo.texto}</p>
+        <h3>{t(passo.titulo)}</h3>
+        <p>{t(passo.texto)}</p>
         {passo.ferramenta && <BotaoFerramenta ferramenta={passo.ferramenta} />}
         <label className="rabi-feita">
           <input
@@ -123,19 +124,19 @@ function LicoesRabi({ aplicarGuia }: { aplicarGuia(guia: unknown): void }) {
               definirFeitas((atuais) => ({ ...atuais, [idPasso]: checked }));
             }}
           />
-          Etapa concluída
+          {t('Etapa concluída')}
         </label>
       </article>
       <div className="rabi-acoes">
         <button type="button" disabled={indice === 0} onClick={() => definirIndice(indice - 1)}>
-          Etapa anterior
+          {t('Etapa anterior')}
         </button>
         <button
           type="button"
           disabled={indice === licao.passos.length - 1}
           onClick={() => definirIndice(indice + 1)}
         >
-          Próxima etapa
+          {t('Próxima etapa')}
         </button>
       </div>
     </div>
@@ -147,8 +148,8 @@ function FerramentasRabi() {
     <div className="rabi-ferramentas">
       {AJUDAS_RABI.map((ajuda) => (
         <details key={ajuda.id}>
-          <summary>{ajuda.titulo}</summary>
-          <p>{ajuda.texto}</p>
+          <summary>{t(ajuda.titulo)}</summary>
+          <p>{t(ajuda.texto)}</p>
           {ajuda.ferramenta && <BotaoFerramenta ferramenta={ajuda.ferramenta} />}
         </details>
       ))}
@@ -333,11 +334,11 @@ function ChatRabi({ editor, info, chave, definirChave, modalAberto, aplicarGuia 
         {conversa.map((troca, indice) => (
           <article key={indice} ref={indice === conversa.length - 1 ? fimDaConversa : undefined}>
             <p className="rabi-pergunta">
-              <strong>Você</strong>
+              <strong>{t('Você')}</strong>
               {troca.pergunta}
             </p>
             <p>
-              <strong>Rabi</strong>
+              <strong>{t('Rabi')}</strong>
               {troca.resposta}
             </p>
             {troca.dicas.length > 0 && (
@@ -353,10 +354,12 @@ function ChatRabi({ editor, info, chave, definirChave, modalAberto, aplicarGuia 
                 className="rabi-destaque"
                 onClick={() => aplicarGuia(troca.guia, troca.origem)}
               >
-                Adicionar guia
+                {t('Adicionar guia')}
               </button>
             ) : troca.guia && indice === conversa.length - 1 ? (
-              <small>Esta guia se refere ao papel anterior à edição. Peça outra se precisar.</small>
+              <small>
+                {t('Esta guia se refere ao papel anterior à edição. Peça outra se precisar.')}
+              </small>
             ) : null}
           </article>
         ))}
@@ -370,7 +373,7 @@ function ChatRabi({ editor, info, chave, definirChave, modalAberto, aplicarGuia 
       >
         <fieldset disabled={pendente || conectando || modalAberto}>
           <label>
-            Pergunta para o Rabi
+            {t('Pergunta para o Rabi')}
             <textarea
               rows={3}
               value={pergunta}
@@ -380,7 +383,7 @@ function ChatRabi({ editor, info, chave, definirChave, modalAberto, aplicarGuia 
             />
           </label>
           <label>
-            Modelo
+            {t('Modelo')}
             <select
               value={modelo}
               onChange={(evento) => definirModelo(evento.target.value as ModeloDesenho)}
@@ -393,7 +396,7 @@ function ChatRabi({ editor, info, chave, definirChave, modalAberto, aplicarGuia 
             </select>
           </label>
           <label>
-            Chave OpenRouter
+            {t('Chave OpenRouter')}
             <input
               type="password"
               value={chave}
@@ -405,7 +408,7 @@ function ChatRabi({ editor, info, chave, definirChave, modalAberto, aplicarGuia 
           <div className="rabi-acoes">
             {chave ? (
               <button type="button" onClick={() => definirChave('')}>
-                Remover chave
+                {t('Remover chave')}
               </button>
             ) : (
               <button
@@ -413,44 +416,45 @@ function ChatRabi({ editor, info, chave, definirChave, modalAberto, aplicarGuia 
                 onClick={() => void conectar()}
                 disabled={info.saving !== 'saved'}
               >
-                {conectando ? 'Conectando…' : 'Conectar ao OpenRouter'}
+                {conectando ? t('Conectando…') : t('Conectar ao OpenRouter')}
               </button>
             )}
           </div>
           <small>
-            A chave fica na memória desta aba e autoriza o pedido no OpenRouter. Conectar recarrega
-            o editor.
+            {t(
+              'A chave fica na memória desta aba e autoriza o pedido no OpenRouter. Conectar recarrega o editor.',
+            )}
           </small>
           {previa ? (
             <figure className="rabi-previa">
               <img
                 src={previa.imagem}
-                alt="Prévia do papel para enviar com a pergunta"
+                alt={t('Prévia do papel para enviar com a pergunta')}
                 width={previa.largura}
                 height={previa.altura}
               />
               <figcaption>
                 Prévia do papel inteiro, {previa.largura} × {previa.altura} px.
                 <button type="button" onClick={() => definirPrevia(null)}>
-                  Remover imagem
+                  {t('Remover imagem')}
                 </button>
               </figcaption>
             </figure>
           ) : (
             <button type="button" className="rabi-ferramenta" onClick={olharPapel}>
               <Icon name="picture" />
-              Olhar meu desenho
+              {t('Olhar meu desenho')}
             </button>
           )}
         </fieldset>
         <p className="rabi-aviso-envio" id={idEnvio}>
-          Envia a pergunta e o tamanho do papel ao OpenRouter e{' '}
+          {t('Envia a pergunta e o tamanho do papel ao OpenRouter e')}{' '}
           {modelo === MODELO_DESENHO
-            ? 'ao provedor escolhido para o modelo gratuito.'
-            : 'ao Google Gemini.'}
-          {conversa.length > 0 && ' Inclui as mensagens recentes desta conversa.'}
-          {previa && ' Inclui a imagem acima.'}
-          {modelo !== MODELO_DESENHO && ' O pedido pode usar créditos.'}
+            ? t('ao provedor escolhido para o modelo gratuito.')
+            : t('ao Google Gemini.')}
+          {conversa.length > 0 && ` ${t('Inclui as mensagens recentes desta conversa.')}`}
+          {previa && ` ${t('Inclui a imagem acima.')}`}
+          {modelo !== MODELO_DESENHO && ` ${t('O pedido pode usar créditos.')}`}
         </p>
         <div className="rabi-acoes">
           {pendente ? (
@@ -465,7 +469,7 @@ function ChatRabi({ editor, info, chave, definirChave, modalAberto, aplicarGuia 
                 definirMensagem('Pergunta cancelada.');
               }}
             >
-              Cancelar pergunta
+              {t('Cancelar pergunta')}
             </button>
           ) : (
             <button
@@ -475,12 +479,12 @@ function ChatRabi({ editor, info, chave, definirChave, modalAberto, aplicarGuia 
               aria-describedby={idEnvio}
               disabled={!chave.trim() || !pergunta.trim() || modalAberto || conectando}
             >
-              {previa ? 'Enviar pergunta e imagem' : 'Enviar pergunta'}
+              {previa ? t('Enviar pergunta e imagem') : t('Enviar pergunta')}
             </button>
           )}
         </div>
         <p className="rabi-chat-mensagem" role="status">
-          {pendente ? 'Rabi está preparando as dicas…' : mensagem}
+          {pendente ? t('Rabi está preparando as dicas…') : mensagem}
         </p>
       </form>
     </div>
@@ -497,6 +501,7 @@ export function PainelRabi({
   iniciarEmPerguntar,
   fechar,
 }: Props) {
+  useIdioma();
   const idTitulo = useId();
   const regiao = useRef<HTMLElement>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -544,11 +549,11 @@ export function PainelRabi({
         <h2 id={idTitulo} ref={titulo} tabIndex={-1}>
           <Icon name="information" /> Tutor Rabi
         </h2>
-        <button type="button" aria-label="Fechar Tutor Rabi" onClick={fechar}>
+        <button type="button" aria-label={t('Fechar Tutor Rabi')} onClick={fechar}>
           ×
         </button>
       </header>
-      <div className="rabi-abas" role="tablist" aria-label="Tutor Rabi">
+      <div className="rabi-abas" role="tablist" aria-label={t('Tutor Rabi')}>
         {ABAS.map((rotulo, i) => (
           <button
             key={rotulo}
@@ -576,7 +581,7 @@ export function PainelRabi({
               mostrarAba(destinos[evento.key as keyof typeof destinos], true);
             }}
           >
-            {rotulo}
+            {t(rotulo)}
           </button>
         ))}
       </div>
@@ -607,7 +612,7 @@ export function PainelRabi({
         ))}
       </div>
       <p className="rabi-mensagem" role="status">
-        {mensagem}
+        {mensagem && t(mensagem)}
       </p>
     </section>
   );

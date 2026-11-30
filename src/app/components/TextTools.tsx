@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useEditor } from '../store';
 import { useState } from 'react';
 import {
@@ -12,10 +13,10 @@ import { RibbonGroup } from './Primitives';
 import './text-tools.css';
 
 const ESTILOS = [
-  { chave: 'negrito', rotulo: 'Negrito', letra: 'N' },
-  { chave: 'italico', rotulo: 'Itálico', letra: 'I' },
-  { chave: 'sublinhado', rotulo: 'Sublinhado', letra: 'S' },
-  { chave: 'tachado', rotulo: 'Tachado', letra: 'T' },
+  { chave: 'negrito', rotulo: 'Negrito' },
+  { chave: 'italico', rotulo: 'Itálico' },
+  { chave: 'sublinhado', rotulo: 'Sublinhado' },
+  { chave: 'tachado', rotulo: 'Tachado' },
 ] as const;
 
 const NOMES_GENERICOS: Partial<Record<FamiliaTexto, string>> = {
@@ -31,6 +32,7 @@ export function TextTools({
   estilo: EstiloTexto;
   definirEstilo(estilo: EstiloTexto): void;
 }) {
+  const t = useT();
   const [rascunho, definirRascunho] = useState<string | null>(null);
 
   function confirmarTamanho() {
@@ -43,7 +45,7 @@ export function TextTools({
   return (
     <>
       <RibbonGroup
-        title="Fonte"
+        title={t('Fonte')}
         className="text-tools-group"
         chave="fonte"
         prioridade={2}
@@ -52,7 +54,7 @@ export function TextTools({
         <div className="text-tools" data-opcoes-texto>
           <div className="text-tools-font">
             <label>
-              Fonte
+              {t('Fonte')}
               <select
                 value={estilo.familia}
                 onChange={(evento) =>
@@ -61,13 +63,13 @@ export function TextTools({
               >
                 {FONTES_TEXTO.map((familia) => (
                   <option value={familia} key={familia}>
-                    {NOMES_GENERICOS[familia] ?? familia}
+                    {t(NOMES_GENERICOS[familia] ?? familia)}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              Tamanho (px)
+              {t('Tamanho (px)')}
               <input
                 type="number"
                 value={rascunho ?? estilo.tamanho}
@@ -95,26 +97,26 @@ export function TextTools({
               />
             </label>
           </div>
-          <div className="text-tools-buttons" role="group" aria-label="Formatação do texto">
-            {ESTILOS.map(({ chave, rotulo, letra }) => (
+          <div className="text-tools-buttons" role="group" aria-label={t('Formatação do texto')}>
+            {ESTILOS.map(({ chave, rotulo }) => (
               <button
                 type="button"
                 className={estilo[chave] ? 'selected' : ''}
                 data-formato={chave}
                 key={chave}
-                title={rotulo}
-                aria-label={rotulo}
+                title={t(rotulo)}
+                aria-label={t(rotulo)}
                 aria-pressed={estilo[chave]}
                 onClick={() => definirEstilo({ ...estilo, [chave]: !estilo[chave] })}
               >
-                {letra}
+                {t(rotulo).charAt(0)}
               </button>
             ))}
           </div>
         </div>
       </RibbonGroup>
       <RibbonGroup
-        title="Fundo"
+        title={t('Fundo')}
         className="text-tools-group"
         chave="fundo"
         prioridade={1}
@@ -127,7 +129,7 @@ export function TextTools({
             aria-pressed={!estilo.fundoOpaco}
             onClick={() => definirEstilo({ ...estilo, fundoOpaco: false })}
           >
-            Transparente
+            {t('Transparente')}
           </button>
           <button
             type="button"
@@ -135,9 +137,12 @@ export function TextTools({
             aria-pressed={estilo.fundoOpaco}
             onClick={() => definirEstilo({ ...estilo, fundoOpaco: true })}
           >
-            Opaco (Cor 2)
+            {t('Opaco (Cor 2)')}
           </button>
-          <label className="texto-nova-camada" title="O texto confirmado entra numa camada própria">
+          <label
+            className="texto-nova-camada"
+            title={t('O texto confirmado entra numa camada própria')}
+          >
             <input
               type="checkbox"
               checked={useEditor((estado) => estado.textoEmNovaCamada)}
@@ -145,7 +150,7 @@ export function TextTools({
                 useEditor.getState().set({ textoEmNovaCamada: evento.currentTarget.checked })
               }
             />
-            Em nova camada
+            {t('Em nova camada')}
           </label>
         </div>
       </RibbonGroup>

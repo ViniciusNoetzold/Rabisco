@@ -40,8 +40,10 @@ test('converte em ASCII, copia e exporta o texto da prévia e rasteriza em nova 
   expect(download.suggestedFilename()).toBe('arte-ascii.txt');
   expect(await readFile(await download.path(), 'utf8')).toBe(texto);
   await dialogo.getByRole('button', { name: 'Rasterizar em camada' }).click();
-  const camadas = page.getByRole('listbox', { name: 'Lista de camadas' });
-  await expect(camadas.getByRole('option', { selected: true })).toContainText('ASCII rasterizado');
+  const camadas = page.getByRole('list', { name: 'Lista de camadas' });
+  await expect(camadas.locator('li.camada-item[data-selecionada]')).toContainText(
+    'ASCII rasterizado',
+  );
   await expect(page.getByRole('button', { name: 'Editar ASCII', exact: true })).toHaveCount(0);
 });
 
@@ -50,8 +52,8 @@ test('edita caracteres da camada ASCII e recupera o texto ao reabrir .rabisco', 
 }) => {
   const dialogo = await abrirConversor(page);
   await dialogo.getByRole('button', { name: 'Criar camada de texto' }).click();
-  const camadas = page.getByRole('listbox', { name: 'Lista de camadas' });
-  await expect(camadas.getByRole('option', { selected: true })).toContainText('Texto ASCII');
+  const camadas = page.getByRole('list', { name: 'Lista de camadas' });
+  await expect(camadas.locator('li.camada-item[data-selecionada]')).toContainText('Texto ASCII');
   const editar = page.getByRole('button', { name: 'Editar ASCII', exact: true });
   await editar.click();
   const texto = page.getByRole('dialog', { name: 'Editar camada ASCII', exact: true });
@@ -69,13 +71,13 @@ test('edita caracteres da camada ASCII e recupera o texto ao reabrir .rabisco', 
     .getByRole('dialog')
     .getByRole('button', { name: 'Criar desenho', exact: true })
     .click();
-  await expect(camadas.getByRole('option')).toHaveCount(1);
+  await expect(camadas.locator('li.camada-item')).toHaveCount(1);
   await page.getByLabel('Abrir arquivo de imagem', { exact: true }).setInputFiles({
     name: arquivo.suggestedFilename(),
     mimeType: 'application/octet-stream',
     buffer: await readFile(await arquivo.path()),
   });
-  await expect(camadas.getByRole('option', { selected: true })).toContainText('Texto ASCII');
+  await expect(camadas.locator('li.camada-item[data-selecionada]')).toContainText('Texto ASCII');
   await editar.click();
   await expect(texto.getByLabel('Texto ASCII', { exact: true })).toHaveValue('A B C\nD E F');
 });

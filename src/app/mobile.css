@@ -1,0 +1,148 @@
+/* ---- Celular e telas estreitas (1.0) ------------------------------------------------------
+   O papel e os pixels não mudam: só a moldura do editor se adapta ao toque e à largura. */
+
+/* Botão que abre o painel do ateliê quando ele fecha para dar espaço ao papel. */
+.abrir-atelie {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  margin-left: 10px;
+  padding: 2px 9px;
+  min-height: 26px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.abrir-atelie[aria-pressed='true'] {
+  background: linear-gradient(#fbe6b8, #f6c870);
+  border-color: #c99a3e;
+}
+.studio-panel-fundo {
+  display: none;
+}
+
+@media (max-width: 1099px) {
+  .abrir-atelie {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 780px) {
+  /* Áreas seguras de aparelhos com recorte quando o Rabisco abre instalado. */
+  .app-shell {
+    min-width: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+  }
+
+  /* A faixa rola com o dedo em vez de cortar os grupos que não cabem. */
+  .ribbon {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 8px;
+    scrollbar-width: thin;
+    touch-action: pan-x;
+  }
+  .ribbon > .ribbon-group {
+    flex-shrink: 0;
+  }
+
+  /* O menu de um grupo recolhido abre fixo logo abaixo da faixa, na largura da tela. */
+  .ribbon-group-recolhido .ribbon-painel-recolhido,
+  .ribbon-group-recolhido:last-child .ribbon-painel-recolhido {
+    position: fixed;
+    top: var(--painel-topo, 160px);
+    left: 8px;
+    right: 8px;
+    height: auto;
+    min-height: 106px;
+    max-height: min(60dvh, 360px);
+    overflow: auto;
+    border-radius: 3px;
+    z-index: 70;
+  }
+
+  /* Painel do ateliê como gaveta sobre o papel. */
+  .studio-panel {
+    display: flex;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(320px, 88vw);
+    z-index: 80;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: -8px 0 24px #1c34492e;
+    overscroll-behavior: contain;
+  }
+  .studio-panel-fundo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 79;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #2b4a6e40;
+    box-shadow: none;
+  }
+  .document-toolbar .abrir-atelie {
+    margin-left: 8px;
+  }
+  .document-toolbar .autosave {
+    margin-left: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Barra de status: só o essencial cabe na largura. */
+  .app-status .disk-status {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-status .cursor-position {
+    display: none;
+  }
+  .app-status .image-dimensions {
+    min-width: 0;
+    flex: 1;
+  }
+  .abrir-atelie > span {
+    display: none;
+  }
+  .document-toolbar .autosave {
+    max-width: 44vw;
+  }
+}
+
+/* Toque: alvos maiores nos menus da faixa e nos controles do ateliê. */
+@media (pointer: coarse) and (max-width: 1099px) {
+  .ribbon-painel-recolhido,
+  .ribbon .colors-group {
+    --amostra-cor: 26px;
+  }
+  .ribbon-painel-recolhido .palette {
+    gap: 6px;
+  }
+  .ribbon-painel-recolhido .tools-grid {
+    grid-template-columns: repeat(5, 36px);
+    gap: 6px;
+  }
+  .ribbon-painel-recolhido .tools-grid button {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+  }
+  .studio-panel input[type='range'] {
+    min-height: 28px;
+  }
+  .studio-panel :is(button, select) {
+    min-height: 30px;
+  }
+  .abrir-atelie {
+    min-height: 32px;
+  }
+}

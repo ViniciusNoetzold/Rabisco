@@ -18,6 +18,7 @@ import { Miniatura } from './Miniatura';
 import { LupaOverlay } from './LupaOverlay';
 import { useNavegacaoCanvas } from './useNavegacaoCanvas';
 import { medicaoAtiva, medirOperacao, type FaseDoTraco } from './medicao';
+import { useT } from '../i18n';
 
 export type { DocumentInfo, EditorApi } from './editorTypes';
 
@@ -66,6 +67,7 @@ function medirPonteiro(
 
 export const CanvasSurface = forwardRef<EditorApi, CanvasCallbacks>(
   function CanvasSurface(callbacks, ref) {
+    const t = useT();
     const tela = useRef<HTMLCanvasElement>(null);
     const previa = useRef<HTMLCanvasElement>(null);
     const workspace = useRef<HTMLDivElement>(null);
@@ -222,7 +224,7 @@ export const CanvasSurface = forwardRef<EditorApi, CanvasCallbacks>(
         <div
           ref={workspace}
           className={`workspace ${ruler ? 'with-rulers' : ''}`}
-          aria-label="Área de trabalho"
+          aria-label={t('Área de trabalho')}
           {...navegacao.eventos}
         >
           <div className="canvas-giro" style={moldura}>
@@ -238,7 +240,7 @@ export const CanvasSurface = forwardRef<EditorApi, CanvasCallbacks>(
                 width={dimensoesIniciais.width}
                 height={dimensoesIniciais.height}
                 tabIndex={0}
-                aria-label="Tela de desenho. Use o ponteiro para desenhar e os botões das ferramentas para escolher uma ação."
+                aria-label={t('Tela de desenho. Use o ponteiro para desenhar e os botões das ferramentas para escolher uma ação.')}
                 style={tamanho}
                 onContextMenu={(evento) => evento.preventDefault()}
                 onPointerDown={
@@ -337,8 +339,8 @@ export const CanvasSurface = forwardRef<EditorApi, CanvasCallbacks>(
             </div>
           </div>
           <div className="workspace-hint">
-            <span className="workspace-default-hint">Um pequeno espaço para grandes ideias.</span>
-            <span className="workspace-shape-hint">Enter confirma · Esc descarta</span>
+            <span className="workspace-default-hint">{t('Um pequeno espaço para grandes ideias.')}</span>
+            <span className="workspace-shape-hint">{t('Enter confirma · Esc descarta')}</span>
             <span>
               {dimensoes.width} × {dimensoes.height} px
             </span>

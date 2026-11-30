@@ -1,0 +1,28 @@
+import type { Traducoes } from './tipos';
+
+export const acessibilidade: Traducoes = {
+  Acessibilidade: ['Accessibility', 'Accesibilidad'],
+  'Alto contraste': ['High contrast', 'Alto contraste'],
+  'Tamanho da interface': ['Interface size', 'Tamaño de la interfaz'],
+  'Lista de camadas': ['Layer list', 'Lista de capas'],
+  'Nome da camada': ['Layer name', 'Nombre de la capa'],
+  'Nome do grupo': ['Group name', 'Nombre del grupo'],
+  'Renomear grupo {nome}': ['Rename group {nome}', 'Renombrar grupo {nome}'],
+  'Máscara de {nome}': ['Mask of {nome}', 'Máscara de {nome}'],
+  'Ocultar {nome}': ['Hide {nome}', 'Ocultar {nome}'],
+  'Mostrar {nome}': ['Show {nome}', 'Mostrar {nome}'],
+  'Bloquear {nome}': ['Lock {nome}', 'Bloquear {nome}'],
+  'Desbloquear {nome}': ['Unlock {nome}', 'Desbloquear {nome}'],
+  'Abrir {nome}': ['Expand {nome}', 'Expandir {nome}'],
+  'Recolher {nome}': ['Collapse {nome}', 'Contraer {nome}'],
+  'Ocultar grupo {nome}': ['Hide group {nome}', 'Ocultar grupo {nome}'],
+  'Mostrar grupo {nome}': ['Show group {nome}', 'Mostrar grupo {nome}'],
+  'Desagrupar {nome}': ['Ungroup {nome}', 'Desagrupar {nome}'],
+  'Camada de ajuste': ['Adjustment layer', 'Capa de ajuste'],
+  'Opacidade da camada': ['Layer opacity', 'Opacidad de la capa'],
+  'Modo de mesclagem': ['Blend mode', 'Modo de fusión'],
+  'Editar camada de ajuste': ['Edit adjustment layer', 'Editar capa de ajuste'],
+  'Nova camada de ajuste': ['New adjustment layer', 'Nueva capa de ajuste'],
+  'Filtro de ajuste': ['Adjustment filter', 'Filtro de ajuste'],
+  'Aplicar ajuste': ['Apply adjustment', 'Aplicar ajuste'],
+};

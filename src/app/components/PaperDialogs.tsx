@@ -1,3 +1,4 @@
+import { formatarNumero, useT } from '../../i18n';
 import { useId, useState, type FormEvent } from 'react';
 import type { DocumentInfo } from '../../canvas/editorTypes';
 import type { OpcoesTransformacao } from '../../commands/comandos';
@@ -14,7 +15,7 @@ import './paper-tools.css';
 type Eixo = 'largura' | 'altura';
 type DimensoesFormulario = Record<Eixo, string>;
 
-const numeroPt = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+const numeroPt = { format: (valor: number) => formatarNumero(valor, { maximumFractionDigits: 2 }) };
 
 function dimensoes(largura: number, altura: number): DimensoesFormulario {
   return { largura: String(largura), altura: String(altura) };
@@ -44,11 +45,10 @@ function CamposDimensoes({
   editar(eixo: Eixo, valor: string): void;
   passo: number | 'any';
 }) {
+  const t = useT();
   return (
     <div className="dimension-fields">
-      <label className="field">
-        Largura
-        <input
+      <label className="field">{t("Largura")}<input
           data-foco-inicial
           type="number"
           step={passo}
@@ -59,9 +59,7 @@ function CamposDimensoes({
         />
       </label>
       <span aria-hidden="true">×</span>
-      <label className="field">
-        Altura
-        <input
+      <label className="field">{t("Altura")}<input
           type="number"
           step={passo}
           inputMode={passo === 1 ? 'numeric' : 'decimal'}
@@ -83,19 +81,18 @@ function AcoesFormulario({
   erro: string;
   rotulo: string;
 }) {
+  const t = useT();
   return (
     <>
       {erro && (
         <p role="alert" className="form-error">
-          {erro}
+          {t(erro)}
         </p>
       )}
       <div className="dialog-actions">
-        <button type="button" onClick={fechar}>
-          Cancelar
-        </button>
+        <button type="button" onClick={fechar}>{t("Cancelar")}</button>
         <button type="submit" className="primary-button">
-          {rotulo}
+          {t(rotulo)}
         </button>
       </div>
     </>
@@ -110,6 +107,7 @@ interface PropriedadesProps {
 }
 
 export function PropriedadesImagem({ info, corDeFundo, fechar, aplicar }: PropriedadesProps) {
+  const t = useT();
   const idUnidades = useId();
   const [unidade, definirUnidade] = useState<UnidadeMedida>('px');
   const [valores, definirValores] = useState(() => dimensoes(info.width, info.height));
@@ -120,7 +118,7 @@ export function PropriedadesImagem({ info, corDeFundo, fechar, aplicar }: Propri
   function mudarUnidade(destino: UnidadeMedida) {
     const resolucao = Number(dpi);
     if (!dpiValido(resolucao)) {
-      definirErro(`Use uma resolução inteira de 1 a ${numeroPt.format(DPI_MAXIMO)} DPI.`);
+      definirErro(t('Use uma resolução inteira de 1 a {maximo} DPI.', { maximo: numeroPt.format(DPI_MAXIMO) }));
       return;
     }
     definirValores(
@@ -145,7 +143,7 @@ export function PropriedadesImagem({ info, corDeFundo, fechar, aplicar }: Propri
     evento.preventDefault();
     const resolucao = Number(dpi);
     if (!dpiValido(resolucao)) {
-      definirErro(`Use uma resolução inteira de 1 a ${numeroPt.format(DPI_MAXIMO)} DPI.`);
+      definirErro(t('Use uma resolução inteira de 1 a {maximo} DPI.', { maximo: numeroPt.format(DPI_MAXIMO) }));
       return;
     }
     const largura = pixelsDaMedida(Number(valores.largura), unidade, resolucao);
@@ -167,25 +165,22 @@ export function PropriedadesImagem({ info, corDeFundo, fechar, aplicar }: Propri
   const bytes = info.width * info.height * 4;
   return (
     <form className="paper-dialog" onSubmit={confirmar} noValidate>
-      <p className="paper-memory">
-        Tamanho em memória <strong>{numeroPt.format(bytes)} bytes</strong>
+      <p className="paper-memory">{t("Tamanho em memória")}{' '}<strong>{numeroPt.format(bytes)}{' '}{t("bytes")}</strong>
       </p>
       <div className="paper-form-pair">
         <div className="field">
-          <label htmlFor={idUnidades}>Unidades</label>
+          <label htmlFor={idUnidades}>{t("Unidades")}</label>
           <select
             id={idUnidades}
             value={unidade}
             onChange={(evento) => mudarUnidade(evento.target.value as UnidadeMedida)}
           >
-            <option value="px">Pixels (px)</option>
-            <option value="cm">Centímetros (cm)</option>
-            <option value="pol">Polegadas (pol)</option>
+            <option value="px">{t("Pixels (px)")}</option>
+            <option value="cm">{t("Centímetros (cm)")}</option>
+            <option value="pol">{t("Polegadas (pol)")}</option>
           </select>
         </div>
-        <label className="field">
-          Resolução (DPI)
-          <input
+        <label className="field">{t("Resolução (DPI)")}<input
             type="number"
             inputMode="numeric"
             min={1}
@@ -201,19 +196,15 @@ export function PropriedadesImagem({ info, corDeFundo, fechar, aplicar }: Propri
         editar={(eixo, valor) => definirValores((anteriores) => ({ ...anteriores, [eixo]: valor }))}
         passo={unidade === 'px' ? 1 : 'any'}
       />
-      <p className="paper-help">Ao aumentar o papel, a área nova recebe a cor escolhida abaixo.</p>
+      <p className="paper-help">{t("Ao aumentar o papel, a área nova recebe a cor escolhida abaixo.")}</p>
       <div className="paper-color-row">
         <label>
           <input
             type="color"
             value={fundo}
             onChange={(evento) => definirFundo(evento.target.value)}
-          />
-          Cor de fundo
-        </label>
-        <button type="button" onClick={restaurarPadrao}>
-          Padrão
-        </button>
+          />{t("Cor de fundo")}</label>
+        <button type="button" onClick={restaurarPadrao}>{t("Padrão")}</button>
       </div>
       <AcoesFormulario fechar={fechar} erro={erro} rotulo="Aplicar" />
     </form>
@@ -227,6 +218,7 @@ interface TransformacaoProps {
 }
 
 export function RedimensionarInclinar({ info, fechar, aplicar }: TransformacaoProps) {
+  const t = useT();
   const idUnidades = useId();
   const [unidade, definirUnidade] = useState<'%' | 'px'>('%');
   const [valores, definirValores] = useState(() => dimensoes(100, 100));
@@ -297,22 +289,21 @@ export function RedimensionarInclinar({ info, fechar, aplicar }: TransformacaoPr
   return (
     <form className="paper-dialog transform-dialog" onSubmit={confirmar} noValidate>
       <p className="paper-memory">
-        {info.selection ? 'Seleção atual' : 'Imagem inteira'}
+        {t(info.selection ? 'Seleção atual' : 'Imagem inteira')}
         <strong>
-          {origem.largura} × {origem.altura} px
-        </strong>
+          {origem.largura} × {origem.altura}{' '}{t("px")}</strong>
       </p>
       <fieldset className="paper-section">
-        <legend>Redimensionar</legend>
+        <legend>{t("Redimensionar")}</legend>
         <div className="field">
-          <label htmlFor={idUnidades}>Unidade do redimensionamento</label>
+          <label htmlFor={idUnidades}>{t("Unidade do redimensionamento")}</label>
           <select
             id={idUnidades}
             value={unidade}
             onChange={(evento) => mudarUnidade(evento.target.value as '%' | 'px')}
           >
-            <option value="%">Porcentagem (%)</option>
-            <option value="px">Pixels (px)</option>
+            <option value="%">{t("Porcentagem (%)")}</option>
+            <option value="px">{t("Pixels (px)")}</option>
           </select>
         </div>
         <CamposDimensoes
@@ -328,16 +319,12 @@ export function RedimensionarInclinar({ info, fechar, aplicar }: TransformacaoPr
               definirProporcao(evento.target.checked);
               if (evento.target.checked) editarDimensao('largura', valores.largura, true);
             }}
-          />
-          Manter proporção
-        </label>
+          />{t("Manter proporção")}</label>
       </fieldset>
       <fieldset className="paper-section">
-        <legend>Inclinar</legend>
+        <legend>{t("Inclinar")}</legend>
         <div className="paper-form-pair">
-          <label className="field">
-            Horizontal (°)
-            <input
+          <label className="field">{t("Horizontal (°)")}<input
               type="number"
               min={-89}
               max={89}
@@ -347,9 +334,7 @@ export function RedimensionarInclinar({ info, fechar, aplicar }: TransformacaoPr
               onChange={(evento) => definirHorizontal(evento.target.value)}
             />
           </label>
-          <label className="field">
-            Vertical (°)
-            <input
+          <label className="field">{t("Vertical (°)")}<input
               type="number"
               min={-89}
               max={89}

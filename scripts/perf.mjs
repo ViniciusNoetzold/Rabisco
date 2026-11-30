@@ -368,7 +368,8 @@ async function medirCamadas(browser) {
     await aguardarSalvamento(pagina);
     const papel = { largura: 4000, altura: 4000 };
     const autosave = { estado: await criarPapel(pagina, papel, false) };
-    const lista = pagina.getByRole('listbox', { name: 'Lista de camadas' });
+    const lista = pagina.getByRole('list', { name: 'Lista de camadas' });
+    const camadas = lista.locator('li.camada-item');
     const historico = (rotulo) =>
       pagina.locator('.history-list').getByText(rotulo, { exact: true });
     const modos = ['multiplicar', 'tela', 'sobrepor', 'normal', 'luz-suave'];
@@ -376,7 +377,7 @@ async function medirCamadas(browser) {
     const inicioMontagem = performance.now();
     for (let i = 1; i < 20; i++) {
       await pagina.keyboard.press('Control+Shift+N');
-      await expect(lista.getByRole('option')).toHaveCount(i + 1);
+      await expect(camadas).toHaveCount(i + 1);
       await pagina.keyboard.press('b');
       await pagina.mouse.move(x - 80, y - 60 + i * 6);
       await pagina.mouse.down();
@@ -391,7 +392,7 @@ async function medirCamadas(browser) {
     const depoisDaMontagem = await memoriaEmRepouso(pagina, cdp);
 
     // Camada 10 de baixo para cima (a lista mostra a de cima primeiro).
-    await lista.getByRole('option').nth(10).click();
+    await camadas.nth(10).locator('.camada-selecionar').click();
     await pagina.locator('.drawing-canvas').focus();
     const pincel = await traco(pagina, autosave, 'b', 'pincel', 'Pincelada', 120);
     const visibilidade = await medir(pagina, autosave, async () => {

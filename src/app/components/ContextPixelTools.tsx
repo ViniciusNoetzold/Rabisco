@@ -1,23 +1,25 @@
+import { useT } from '../../i18n';
 import { useEditor } from '../store';
 import { StrokeThickness } from './StrokeThickness';
 import './pixel-tools.css';
 
 function ControleTolerancia({ borracha = false }: { borracha?: boolean }) {
+  const t = useT();
   const valor = useEditor((estado) => estado[borracha ? 'toleranciaBorracha' : 'toleranciaBalde']);
   const set = useEditor((estado) => estado.set);
 
   return (
     <label className="pixel-tools-tolerance">
-      <span>Tolerância</span>
+      <span>{t('Tolerância')}</span>
       <output>{valor}%</output>
       <input
         type="range"
         min={0}
         max={100}
         value={valor}
-        aria-label={borracha ? 'Tolerância da borracha de cor' : 'Tolerância do balde'}
+        aria-label={borracha ? t('Tolerância da borracha de cor') : t('Tolerância do balde')}
         aria-valuetext={`${valor}%`}
-        title={borracha ? 'Tolerância da borracha de cor (botão direito)' : undefined}
+        title={borracha ? t('Tolerância da borracha de cor (botão direito)') : undefined}
         onChange={(evento) =>
           set({
             [borracha ? 'toleranciaBorracha' : 'toleranciaBalde']: Number(
@@ -40,6 +42,7 @@ export function ControlesDeBorracha() {
 }
 
 export function ControlesDeBalde() {
+  const t = useT();
   const preenchimentoGlobal = useEditor((estado) => estado.preenchimentoGlobal);
   const amostrarTudo = useEditor((estado) => estado.amostrarTudo);
   const set = useEditor((estado) => estado.set);
@@ -53,18 +56,18 @@ export function ControlesDeBalde() {
           checked={preenchimentoGlobal}
           onChange={(evento) => set({ preenchimentoGlobal: evento.currentTarget.checked })}
         />
-        Preencher cor em toda a imagem
+        {t('Preencher cor em toda a imagem')}
       </label>
       <label
         className="pixel-tools-global"
-        title="Decide a área pelo que se vê; pinta só na camada ativa"
+        title={t('Decide a área pelo que se vê; pinta só na camada ativa')}
       >
         <input
           type="checkbox"
           checked={amostrarTudo}
           onChange={(evento) => set({ amostrarTudo: evento.currentTarget.checked })}
         />
-        Amostrar todas as camadas
+        {t('Amostrar todas as camadas')}
       </label>
     </div>
   );
@@ -72,10 +75,11 @@ export function ControlesDeBalde() {
 
 /** Alterna entre o balde (F) e o gradiente (G), que dividem o mesmo grupo do ribbon. */
 function TrocarBaldeGradiente() {
+  const t = useT();
   const ferramenta = useEditor((estado) => estado.tool);
   const setTool = useEditor((estado) => estado.setTool);
   return (
-    <div className="balde-gradiente" role="group" aria-label="Balde ou gradiente">
+    <div className="balde-gradiente" role="group" aria-label={t('Balde ou gradiente')}>
       {(
         [
           ['fill', 'Balde (F)'],
@@ -89,7 +93,7 @@ function TrocarBaldeGradiente() {
           className={ferramenta === id ? 'selected' : ''}
           onClick={() => setTool(id)}
         >
-          {nome}
+          {t(nome)}
         </button>
       ))}
     </div>
@@ -98,6 +102,7 @@ function TrocarBaldeGradiente() {
 
 /** Opções da varinha mágica: a tolerância e "toda a imagem" são as mesmas do balde. */
 export function ControlesDeVarinha() {
+  const t = useT();
   const global = useEditor((estado) => estado.preenchimentoGlobal);
   const set = useEditor((estado) => estado.set);
   return (
@@ -109,40 +114,41 @@ export function ControlesDeVarinha() {
           checked={global}
           onChange={(evento) => set({ preenchimentoGlobal: evento.currentTarget.checked })}
         />
-        Mesma cor em toda a imagem
+        {t('Mesma cor em toda a imagem')}
       </label>
-      <span className="varinha-dica">Shift soma · Alt subtrai</span>
+      <span className="varinha-dica">{t('Shift soma · Alt subtrai')}</span>
     </div>
   );
 }
 
 /** Opções do gradiente: linear ou radial, e até transparente. */
 export function ControlesDeGradiente() {
+  const t = useT();
   const forma = useEditor((estado) => estado.formaGradiente);
   const transparente = useEditor((estado) => estado.gradienteTransparente);
   const set = useEditor((estado) => estado.set);
   return (
     <div className="pixel-tool-options">
       <label className="gradiente-forma">
-        <span>Forma</span>
+        <span>{t('Forma')}</span>
         <select
-          aria-label="Forma do gradiente"
+          aria-label={t('Forma do gradiente')}
           value={forma}
           onChange={(evento) =>
             set({ formaGradiente: evento.currentTarget.value as 'linear' | 'radial' })
           }
         >
-          <option value="linear">Linear</option>
-          <option value="radial">Radial</option>
+          <option value="linear">{t('Linear')}</option>
+          <option value="radial">{t('Radial')}</option>
         </select>
       </label>
-      <label className="pixel-tools-global" title="A Cor 1 vai sumindo, sem usar a Cor 2">
+      <label className="pixel-tools-global" title={t('A Cor 1 vai sumindo, sem usar a Cor 2')}>
         <input
           type="checkbox"
           checked={transparente}
           onChange={(evento) => set({ gradienteTransparente: evento.currentTarget.checked })}
         />
-        Até transparente
+        {t('Até transparente')}
       </label>
       <TrocarBaldeGradiente />
     </div>

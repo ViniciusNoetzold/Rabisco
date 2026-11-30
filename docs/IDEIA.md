@@ -46,9 +46,9 @@ E os **estilos alternativos** (ASCII, pixel art, dithering, meio-tom, mosaico) e
 - **Toda edição é um comando JSON** (`{ "tipo": "NovaCamada", ... }`). Isso dá o desfazer preciso e é a porta que a IA vai usar para desenhar com as ferramentas do app (0.8).
 - **Resultado de IA sempre em camada nova:** a IA nunca apaga o desenho de ninguém.
 - **Testes de verdade a cada passo:** unitários e E2E, sem números inventados no CHANGELOG.
+- **Código aberto sob MIT**, confirmado pela pessoa responsável em 30/11/2026. Recursos de terceiros mantêm suas próprias licenças.
 
 ## O que ainda decidir
 
-- **Licença do código** do Rabisco (MIT para atrair contribuidores? outra?).
 - **Público infantil?** Se sim, o modo infantil vira obrigatório (LGPD e cuidados com a IA).
 - **Marca:** verificar "Rabisco" no INPI e os domínios (.com, .com.br, .app).

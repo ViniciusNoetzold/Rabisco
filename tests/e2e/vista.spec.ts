@@ -122,11 +122,11 @@ test('a prévia do pincel fica atrás da camada de cima e a vista espelha com H'
 }) => {
   await abrir(page);
   await page.getByRole('button', { name: '＋ Nova' }).click();
-  const lista = page.getByRole('listbox', { name: 'Lista de camadas' });
-  await expect(lista.getByRole('option')).toHaveCount(2);
+  const lista = page.getByRole('list', { name: 'Lista de camadas' });
+  await expect(lista.locator('li.camada-item')).toHaveCount(2);
   // Volta para o Papel (a de baixo) e começa uma pincelada: as camadas de cima aparecem
   // por cima da prévia; ao soltar, somem (o resultado já está composto).
-  await lista.getByRole('option').nth(1).click();
+  await lista.locator('li.camada-item').nth(1).click();
   await page.locator('.drawing-canvas').focus();
   await page.keyboard.press('b');
   const inicio = await naTela(page, 200, 200);

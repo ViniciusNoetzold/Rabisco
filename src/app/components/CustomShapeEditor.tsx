@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import {
   useId,
   useLayoutEffect,
@@ -134,21 +135,20 @@ function ParametricControls({
   parametros: ParametrosEditorForma;
   definirParametros(parametros: ParametrosEditorForma): void;
 }) {
+  const t = useT();
   return (
     <div className="shape-editor-controls">
-      <label className="shape-editor-field">
-        Base
-        <select value={base} onChange={(evento) => definirBase(evento.target.value as BaseForma)}>
+      <label className="shape-editor-field">{t("Base")}<select value={base} onChange={(evento) => definirBase(evento.target.value as BaseForma)}>
           {Object.entries(BASES).map(([id, nome]) => (
             <option value={id} key={id}>
-              {nome}
+              {t(nome)}
             </option>
           ))}
         </select>
       </label>
       {[...CONTROLES[base], ROTACAO].map(({ chave, rotulo, minimo, maximo, unidade }) => (
         <label className="shape-editor-field shape-editor-param" key={chave}>
-          <span>{rotulo}</span>
+          <span>{t(rotulo)}</span>
           {unidade ? (
             <span className="shape-editor-range">
               <input
@@ -197,6 +197,7 @@ function ShapeStyleFields({
   definirEstilo(estilo: EstiloFormaSalvo): void;
   definirGravacao(gravar: boolean): void;
 }) {
+  const t = useT();
   return (
     <fieldset className="shape-editor-style">
       <legend>
@@ -205,15 +206,11 @@ function ShapeStyleFields({
             type="checkbox"
             checked={gravar}
             onChange={(evento) => definirGravacao(evento.target.checked)}
-          />{' '}
-          Salvar estilo padrão
-        </label>
+          />{' '}{t("Salvar estilo padrão")}</label>
       </legend>
       {gravar && (
         <div className="shape-editor-style-fields">
-          <label className="shape-editor-field">
-            Contorno
-            <select
+          <label className="shape-editor-field">{t("Contorno")}<select
               value={estilo.contorno}
               onChange={(evento) =>
                 definirEstilo({ ...estilo, contorno: evento.target.value as EstiloContorno })
@@ -221,14 +218,12 @@ function ShapeStyleFields({
             >
               {Object.entries(ESTILOS_CONTORNO).map(([id, nome]) => (
                 <option key={id} value={id}>
-                  {nome}
+                  {t(nome)}
                 </option>
               ))}
             </select>
           </label>
-          <label className="shape-editor-field">
-            Preenchimento
-            <select
+          <label className="shape-editor-field">{t("Preenchimento")}<select
               value={estilo.preenchimento}
               onChange={(evento) =>
                 definirEstilo({
@@ -239,14 +234,12 @@ function ShapeStyleFields({
             >
               {Object.entries(ESTILOS_PREENCHIMENTO).map(([id, nome]) => (
                 <option key={id} value={id}>
-                  {nome}
+                  {t(nome)}
                 </option>
               ))}
             </select>
           </label>
-          <label className="shape-editor-field">
-            Espessura (px)
-            <input
+          <label className="shape-editor-field">{t("Espessura (px)")}<input
               type="number"
               min={1}
               max={ESPESSURA_MAXIMA}
@@ -258,17 +251,13 @@ function ShapeStyleFields({
               }}
             />
           </label>
-          <label className="shape-editor-field">
-            Cor 1
-            <input
+          <label className="shape-editor-field">{t("Cor 1")}<input
               type="color"
               value={estilo.cor1}
               onChange={(evento) => definirEstilo({ ...estilo, cor1: evento.target.value })}
             />
           </label>
-          <label className="shape-editor-field">
-            Cor 2
-            <input
+          <label className="shape-editor-field">{t("Cor 2")}<input
               type="color"
               value={estilo.cor2}
               onChange={(evento) => definirEstilo({ ...estilo, cor2: evento.target.value })}
@@ -286,6 +275,7 @@ export function CustomShapeEditor({
   aoSalvar,
   fechar,
 }: CustomShapeEditorProps) {
+  const t = useT();
   const modal = useRef<HTMLDialogElement>(null);
   const id = useId();
   const [modo, definirModo] = useState<Modo>(editar ? 'desenhar' : 'parametrica');
@@ -392,13 +382,11 @@ export function CustomShapeEditor({
       }}
     >
       <div className="title-bar">
-        <div className="title-bar-text" id={`${id}-titulo`}>
-          Editor de formas
-        </div>
+        <div className="title-bar-text" id={`${id}-titulo`}>{t("Editor de formas")}</div>
         <button
           type="button"
           className="dialog-close"
-          aria-label="Fechar editor de formas"
+          aria-label={t("Fechar editor de formas")}
           disabled={salvando}
           onClick={fechar}
         >
@@ -406,7 +394,7 @@ export function CustomShapeEditor({
         </button>
       </div>
       <form className="window-body dialog-body shape-editor-body" noValidate onSubmit={salvar}>
-        <div className="shape-editor-modes" role="tablist" aria-label="Modo de criação">
+        <div className="shape-editor-modes" role="tablist" aria-label={t("Modo de criação")}>
           {MODOS.map(({ id: aba, rotulo }, indice) => (
             <button
               type="button"
@@ -419,7 +407,7 @@ export function CustomShapeEditor({
               onClick={() => mudarModo(aba)}
               onKeyDown={(evento) => navegarAbas(evento, indice)}
             >
-              {rotulo}
+              {t(rotulo)}
             </button>
           ))}
         </div>
@@ -446,8 +434,7 @@ export function CustomShapeEditor({
                 <div className="shape-editor-controls">
                   {referencia ? (
                     <>
-                      <p className="shape-editor-hint">
-                        Origem <strong>{referencia.nome}</strong>
+                      <p className="shape-editor-hint">{t("Origem")}{' '}<strong>{referencia.nome}</strong>
                       </p>
                       {referencia.estilo && (
                         <button
@@ -457,15 +444,11 @@ export function CustomShapeEditor({
                             definirEstilo(referencia.estilo);
                             definirGravacao(true);
                           }}
-                        >
-                          Usar estilo da origem
-                        </button>
+                        >{t("Usar estilo da origem")}</button>
                       )}
                     </>
                   ) : (
-                    <p className="shape-editor-hint">
-                      Selecione parte do desenho ou coloque uma forma no canvas e volte ao editor.
-                    </p>
+                    <p className="shape-editor-hint">{t("Selecione parte do desenho ou coloque uma forma no canvas e volte ao editor.")}</p>
                   )}
                 </div>
               )}
@@ -473,21 +456,17 @@ export function CustomShapeEditor({
           ))}
         </div>
         <div className="shape-editor-metadata">
-          <label className="shape-editor-field">
-            Nome da forma
-            <input
+          <label className="shape-editor-field">{t("Nome da forma")}<input
               value={nome}
               maxLength={MAX_NOME_FORMA}
               onChange={(evento) => definirNome(evento.target.value)}
               required
             />
           </label>
-          <label className="shape-editor-field">
-            Pasta
-            <input
+          <label className="shape-editor-field">{t("Pasta")}<input
               value={pasta}
               maxLength={MAX_PASTA_FORMA}
-              placeholder={PASTA_PADRAO}
+              placeholder={t(PASTA_PADRAO)}
               onChange={(evento) => definirPasta(evento.target.value)}
             />
           </label>
@@ -495,15 +474,13 @@ export function CustomShapeEditor({
         <ShapeStyleFields gravar={gravarEstilo} {...{ estilo, definirEstilo, definirGravacao }} />
         {erro && (
           <p className="form-error" role="alert">
-            {erro}
+            {t(erro)}
           </p>
         )}
         <div className="dialog-actions shape-editor-actions">
-          <button type="button" onClick={fechar} disabled={salvando}>
-            Cancelar
-          </button>
+          <button type="button" onClick={fechar} disabled={salvando}>{t("Cancelar")}</button>
           <button type="submit" className="primary-button" disabled={salvando || !caminhoValido}>
-            {salvando ? 'Salvando…' : 'Salvar forma'}
+            {t(salvando ? 'Salvando…' : 'Salvar forma')}
           </button>
         </div>
       </form>

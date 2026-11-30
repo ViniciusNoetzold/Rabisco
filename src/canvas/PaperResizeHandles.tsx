@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { LIMITE_LADO, MENSAGEM_DIMENSOES, dimensoesValidas } from '../document/dimensoes';
+import { t } from '../i18n';
 import './paperResize.css';
 
 export interface TamanhoPapel {
@@ -236,8 +237,10 @@ export function PaperResizeHandles({
           key={borda}
           type="button"
           className={`paper-resize-handle paper-resize-handle--${borda}`}
-          aria-label={rotulo}
-          title={`${rotulo}. Arraste ou use as setas. Shift mantém a proporção.`}
+          aria-label={t(rotulo)}
+          title={t('{rotulo}. Arraste ou use as setas. Shift mantém a proporção.', {
+            rotulo: t(rotulo),
+          })}
           onPointerDown={(evento) => iniciar(evento, borda)}
           onPointerMove={mover}
           onPointerUp={terminar}

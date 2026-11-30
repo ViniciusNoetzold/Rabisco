@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useT } from '../../i18n';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useRecolhimento } from './ribbonRecolhimento';
 
 export type RunAction = (action: () => void | Promise<void> | undefined) => void;
@@ -51,6 +52,24 @@ export function RibbonGroup({
   useEffect(() => {
     if (!recolhido) setAberto(false);
   }, [recolhido]);
+
+  useLayoutEffect(() => {
+    const secao = grupo.current;
+    const painel = secao?.querySelector<HTMLElement>('.ribbon-painel-recolhido');
+    if (!aberto || !secao || !painel) return;
+    const caixa = secao.getBoundingClientRect();
+    painel.style.setProperty('--painel-topo', `${caixa.bottom}px`);
+    painel.style.setProperty('--painel-esquerda', `${caixa.left}px`);
+    // Com a faixa rolando no celular, o menu fixo fecharia longe do botão.
+    const faixa = secao.closest('.ribbon');
+    const fechar = () => setAberto(false);
+    faixa?.addEventListener('scroll', fechar, { passive: true });
+    window.addEventListener('resize', fechar);
+    return () => {
+      faixa?.removeEventListener('scroll', fechar);
+      window.removeEventListener('resize', fechar);
+    };
+  }, [aberto]);
 
   useEffect(() => {
     if (!aberto) return;
@@ -110,6 +129,13 @@ export function RibbonGroup({
           className={`ribbon-painel-recolhido ${className}`}
           role="group"
           aria-label={title}
+          onClick={(evento) => {
+            // No celular o menu cobre o papel: uma escolha feita nele já o fecha.
+            const botao = (evento.target as Element).closest('button');
+            if (!botao || botao.disabled || !matchMedia('(max-width: 780px)').matches) return;
+            if (botao.hasAttribute('aria-haspopup') || botao.hasAttribute('aria-expanded')) return;
+            setAberto(false);
+          }}
         >
           <div className="ribbon-group-content">{children}</div>
           <div className="ribbon-group-label">{title}</div>
@@ -124,6 +150,7 @@ export function RibbonGroup({
  * Só aparece se a espera passar de 200 ms, para não piscar em conexões rápidas.
  */
 export function CarregandoDiscreto() {
+  const t = useT();
   const [visivel, setVisivel] = useState(false);
   useEffect(() => {
     const espera = setTimeout(() => setVisivel(true), 200);
@@ -133,7 +160,7 @@ export function CarregandoDiscreto() {
   return (
     <div className="carregando-discreto" role="status">
       <span className="carregando-ponto" aria-hidden="true" />
-      Carregando…
+      {t('Carregando…')}
     </div>
   );
 }

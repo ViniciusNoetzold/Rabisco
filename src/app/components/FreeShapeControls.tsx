@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Point } from '../../layers/types';
 import {
@@ -253,10 +254,11 @@ export function useEdicaoPontos(inicial: () => ContornoEditor[], editando: boole
 export type EdicaoPontos = ReturnType<typeof useEdicaoPontos>;
 
 export function FreeShapeControls({ edicao }: { edicao: EdicaoPontos }) {
+  const t = useT();
   const { selecao, selecionar, contornos } = edicao;
   return (
     <div className="shape-editor-controls">
-      <div className="shape-editor-toolset" role="group" aria-label="Ferramentas de pontos">
+      <div className="shape-editor-toolset" role="group" aria-label={t("Ferramentas de pontos")}>
         {FERRAMENTAS.map(({ id, rotulo }) => (
           <button
             type="button"
@@ -264,21 +266,19 @@ export function FreeShapeControls({ edicao }: { edicao: EdicaoPontos }) {
             aria-pressed={edicao.ferramenta === id}
             onClick={() => edicao.definirFerramenta(id)}
           >
-            {rotulo}
+            {t(rotulo)}
           </button>
         ))}
       </div>
       <p className="shape-editor-hint">
         {edicao.ferramenta === 'adicionar' &&
-          'Clique na grade para adicionar um ponto ou arraste um ponto para criar uma curva.'}
+          t('Clique na grade para adicionar um ponto ou arraste um ponto para criar uma curva.')}
         {edicao.ferramenta === 'mover' &&
-          'Arraste um ponto para movê-lo. Com o ponto ativo, também é possível usar as setas do teclado na grade.'}
-        {edicao.ferramenta === 'remover' && 'Clique em um ponto para removê-lo do contorno.'}
+          t('Arraste um ponto para movê-lo. Com o ponto ativo, também é possível usar as setas do teclado na grade.')}
+        {edicao.ferramenta === 'remover' && t('Clique em um ponto para removê-lo do contorno.')}
       </p>
       {edicao.total >= MAXIMO_NOS && (
-        <p className="shape-editor-hint">
-          Limite de {MAXIMO_NOS} pontos para adicionar neste desenho.
-        </p>
+        <p className="shape-editor-hint">{t("Limite de")}{' '}{MAXIMO_NOS}{' '}{t("pontos para adicionar neste desenho.")}</p>
       )}
       <div className="shape-editor-checks">
         <label>
@@ -286,22 +286,16 @@ export function FreeShapeControls({ edicao }: { edicao: EdicaoPontos }) {
             type="checkbox"
             checked={edicao.encaixe}
             onChange={(evento) => edicao.definirEncaixe(evento.target.checked)}
-          />{' '}
-          Encaixe na grade
-        </label>
+          />{' '}{t("Encaixe na grade")}</label>
         <label>
           <input
             type="checkbox"
             checked={edicao.fechado}
             onChange={(evento) => edicao.fecharContorno(evento.target.checked)}
-          />{' '}
-          Fechar contorno
-        </label>
+          />{' '}{t("Fechar contorno")}</label>
       </div>
       {edicao.total > 0 && (
-        <label className="shape-editor-field">
-          Ponto ativo
-          <select
+        <label className="shape-editor-field">{t("Ponto ativo")}<select
             value={selecao ? `${selecao.contorno}:${selecao.no}` : ''}
             onChange={(evento) => {
               if (!evento.target.value) selecionar(null);
@@ -311,27 +305,21 @@ export function FreeShapeControls({ edicao }: { edicao: EdicaoPontos }) {
               }
             }}
           >
-            <option value="">Nenhum</option>
+            <option value="">{t("Nenhum")}</option>
             {contornos.map(({ nos }, contorno) =>
               nos.map((_, no) => (
                 <option key={`${contorno}:${no}`} value={`${contorno}:${no}`}>
-                  {contornos.length > 1 ? `Traçado ${contorno + 1} · ` : ''}Ponto {no + 1}
+                  {contornos.length > 1 ? `Traçado ${contorno + 1} · ` : ''}{t("Ponto")}{' '}{no + 1}
                 </option>
               )),
             )}
           </select>
         </label>
       )}
-      <div className="shape-editor-toolset" role="group" aria-label="Transformar contorno">
-        <button type="button" disabled={!edicao.total} onClick={() => edicao.espelhar('x')}>
-          Espelhar horizontal
-        </button>
-        <button type="button" disabled={!edicao.total} onClick={() => edicao.espelhar('y')}>
-          Espelhar vertical
-        </button>
-        <button type="button" disabled={!edicao.podeDesfazer} onClick={edicao.desfazer}>
-          Desfazer pontos
-        </button>
+      <div className="shape-editor-toolset" role="group" aria-label={t("Transformar contorno")}>
+        <button type="button" disabled={!edicao.total} onClick={() => edicao.espelhar('x')}>{t("Espelhar horizontal")}</button>
+        <button type="button" disabled={!edicao.total} onClick={() => edicao.espelhar('y')}>{t("Espelhar vertical")}</button>
+        <button type="button" disabled={!edicao.podeDesfazer} onClick={edicao.desfazer}>{t("Desfazer pontos")}</button>
       </div>
     </div>
   );

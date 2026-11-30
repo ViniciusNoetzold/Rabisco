@@ -3,6 +3,7 @@ import { clienteNoPapel } from './vistaAtual';
 import { useEditor } from '../app/store';
 import { configDaSimetria, linhasGuia } from '../brushes/simetria';
 import './simetria.css';
+import { t } from '../i18n';
 
 interface Props {
   largura: number;
@@ -78,7 +79,7 @@ export function GuiasSimetria({ largura, altura, zoom }: Props) {
         }}
         onPointerCancel={() => (arrasto.current = null)}
       >
-        <title>Centro da simetria: arraste para mudar (Shift prende no meio do papel)</title>
+        <title>{t('Centro da simetria: arraste para mudar (Shift prende no meio do papel)')}</title>
       </circle>
     </svg>
   );

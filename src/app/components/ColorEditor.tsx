@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { liveQuery } from 'dexie';
 import {
   useEffect,
@@ -93,6 +94,7 @@ interface ColorEditorProps {
 }
 
 export function ColorEditor({ cor, aoAplicar, fechar }: ColorEditorProps) {
+  const t = useT();
   const instrucoes = useId();
   const idValidacao = useId();
   const [hsl, definirHsl] = useState(() => rgbParaHsl(lerRgb(normalizarCorHex(cor) ?? '#000000')));
@@ -121,7 +123,7 @@ export function ColorEditor({ cor, aoAplicar, fechar }: ColorEditorProps) {
       ? ''
       : edicao.campo === 'hex'
         ? 'Use três ou seis dígitos hexadecimais.'
-        : `Use um número inteiro de 0 a ${CAMPOS[edicao.campo].maximo}.`;
+        : t('Use um número inteiro de 0 a {maximo}.', { maximo: CAMPOS[edicao.campo].maximo });
   const estiloEspectro = {
     '--matiz': hsl.h,
     '--saturacao': `${hsl.s}%`,
@@ -184,7 +186,7 @@ export function ColorEditor({ cor, aoAplicar, fechar }: ColorEditorProps) {
     const { nome, maximo } = CAMPOS[canal];
     return (
       <label className="field" key={canal}>
-        {nome}
+        {t(nome)}
         <input
           type="number"
           inputMode="numeric"
@@ -204,11 +206,11 @@ export function ColorEditor({ cor, aoAplicar, fechar }: ColorEditorProps) {
   return (
     <form className="color-editor" onSubmit={aplicar} noValidate>
       <div className="color-editor-main">
-        <section className="color-editor-picker" aria-label="Escolher no espectro">
+        <section className="color-editor-picker" aria-label={t("Escolher no espectro")}>
           <div
             className="color-spectrum"
             role="group"
-            aria-label="Espectro de saturação e luminosidade"
+            aria-label={t("Espectro de saturação e luminosidade")}
             aria-describedby={instrucoes}
             tabIndex={0}
             style={estiloEspectro}
@@ -239,13 +241,11 @@ export function ColorEditor({ cor, aoAplicar, fechar }: ColorEditorProps) {
           >
             <span className="color-spectrum-marker" />
           </div>
-          <span id={instrucoes} className="color-editor-assistive">
-            As setas ajustam a saturação na horizontal e a luminosidade na vertical.
-          </span>
+          <span id={instrucoes} className="color-editor-assistive">{t("As setas ajustam a saturação na horizontal e a luminosidade na vertical.")}</span>
           <input
             type="range"
             className="color-hue"
-            aria-label="Matiz no espectro"
+            aria-label={t("Matiz no espectro")}
             min={0}
             max={360}
             value={Math.round(hsl.h)}
@@ -262,9 +262,7 @@ export function ColorEditor({ cor, aoAplicar, fechar }: ColorEditorProps) {
         </section>
 
         <div className="color-editor-fields">
-          <label className="field color-hex-field">
-            Hexadecimal
-            <input
+          <label className="field color-hex-field">{t("Hexadecimal")}<input
               data-foco-inicial
               value={edicao?.campo === 'hex' ? edicao.valor : hex.toUpperCase()}
               maxLength={7}
@@ -276,7 +274,7 @@ export function ColorEditor({ cor, aoAplicar, fechar }: ColorEditorProps) {
               onChange={(evento) => editar('hex', evento.target.value)}
             />
           </label>
-          <div className="color-channel-fields" role="group" aria-label="RGB">
+          <div className="color-channel-fields" role="group" aria-label={t("RGB")}>
             {campoNumerico('r', rgb.r)}
             {campoNumerico('g', rgb.g)}
             {campoNumerico('b', rgb.b)}
@@ -284,7 +282,7 @@ export function ColorEditor({ cor, aoAplicar, fechar }: ColorEditorProps) {
           <div
             className="color-channel-fields"
             role="group"
-            aria-label="Matiz, saturação e luminosidade"
+            aria-label={t("Matiz, saturação e luminosidade")}
           >
             {campoNumerico('h', hsl.h)}
             {campoNumerico('s', hsl.s)}
@@ -292,18 +290,18 @@ export function ColorEditor({ cor, aoAplicar, fechar }: ColorEditorProps) {
           </div>
           {validacao && (
             <span id={idValidacao} className="color-editor-validation" role="status">
-              {validacao}
+              {validacao && t(validacao)}
             </span>
           )}
         </div>
       </div>
 
       <fieldset className="color-editor-custom">
-        <legend>Cores personalizadas</legend>
+        <legend>{t("Cores personalizadas")}</legend>
         <div className="color-editor-swatches">
           {Array.from({ length: VAGAS_DE_COR }, (_, indice) => {
             const salva = cores?.[indice] ?? null;
-            const rotulo = `Vaga ${indice + 1}${salva ? ` ${salva.toUpperCase()}` : ' vazia'}`;
+            const rotulo = `${t('Vaga {numero}', { numero: indice + 1 })} ${salva ? salva.toUpperCase() : t('vazia')}`;
             return (
               <button
                 key={indice}
@@ -324,24 +322,19 @@ export function ColorEditor({ cor, aoAplicar, fechar }: ColorEditorProps) {
             type="button"
             disabled={!cores || !valido || salvando}
             onClick={() => void salvar()}
-          >
-            Salvar na vaga {slot + 1}
+          >{t("Salvar na vaga")}{' '}{slot + 1}
           </button>
-          <span role="status">{aviso}</span>
+          <span role="status">{t(aviso)}</span>
         </div>
       </fieldset>
       {erro && (
         <p role="alert" className="form-error">
-          {erro}
+          {t(erro)}
         </p>
       )}
       <div className="dialog-actions">
-        <button type="button" onClick={fechar}>
-          Cancelar
-        </button>
-        <button type="submit" className="primary-button" disabled={!valido}>
-          Aplicar cor
-        </button>
+        <button type="button" onClick={fechar}>{t("Cancelar")}</button>
+        <button type="submit" className="primary-button" disabled={!valido}>{t("Aplicar cor")}</button>
       </div>
     </form>
   );

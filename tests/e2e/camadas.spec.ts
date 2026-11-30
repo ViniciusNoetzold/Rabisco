@@ -34,12 +34,12 @@ test('camadas: cria, pinta, oculta, mistura, desfaz e recupera depois de recarre
 }) => {
   await page.goto('/');
   await expect(page.getByText('Salvo neste dispositivo', { exact: true })).toBeVisible();
-  const lista = page.getByRole('listbox', { name: 'Lista de camadas' });
-  await expect(lista.getByRole('option')).toHaveCount(1);
+  const lista = page.getByRole('list', { name: 'Lista de camadas' });
+  await expect(lista.locator('li.camada-item')).toHaveCount(1);
 
   await page.getByRole('button', { name: '＋ Nova' }).click();
-  await expect(lista.getByRole('option')).toHaveCount(2);
-  await expect(lista.getByRole('option', { selected: true })).toContainText('Camada 1');
+  await expect(lista.locator('li.camada-item')).toHaveCount(2);
+  await expect(lista.locator('li.camada-item[data-selecionada]')).toContainText('Camada 1');
 
   await page.locator('.drawing-canvas').focus();
   await page.keyboard.press('b');
@@ -68,10 +68,10 @@ test('camadas: cria, pinta, oculta, mistura, desfaz e recupera depois de recarre
 
   // Desfazer a camada inteira: volta a uma camada e o traço some.
   for (let i = 0; i < 6; i++) await page.keyboard.press('Control+z');
-  await expect(lista.getByRole('option')).toHaveCount(1);
+  await expect(lista.locator('li.camada-item')).toHaveCount(1);
   await expect.poll(() => pixel(page, 200, 120)).toEqual(BRANCO);
   for (let i = 0; i < 6; i++) await page.keyboard.press('Control+y');
-  await expect(lista.getByRole('option')).toHaveCount(2);
+  await expect(lista.locator('li.camada-item')).toHaveCount(2);
   await expect.poll(() => pixel(page, 200, 120)).toEqual(pintado);
 
   // O autosave guarda as duas camadas e a estrutura.
@@ -79,13 +79,13 @@ test('camadas: cria, pinta, oculta, mistura, desfaz e recupera depois de recarre
   await expect(page.getByText('Salvando…', { exact: true })).toHaveCount(0);
   await page.reload();
   await expect(page.getByText('Salvo neste dispositivo', { exact: true })).toBeVisible();
-  await expect(lista.getByRole('option')).toHaveCount(2);
+  await expect(lista.locator('li.camada-item')).toHaveCount(2);
   await expect.poll(() => pixel(page, 200, 120)).toEqual(pintado);
   expect(await pixel(page, 600, 500)).toEqual(BRANCO);
 
   // Mesclar abaixo junta as camadas sem mudar o que se vê.
   await page.getByRole('button', { name: 'Mesclar', exact: true }).click();
-  await expect(lista.getByRole('option')).toHaveCount(1);
+  await expect(lista.locator('li.camada-item')).toHaveCount(1);
   await expect.poll(() => pixel(page, 200, 120)).toEqual(pintado);
 });
 
@@ -110,7 +110,7 @@ test('imagem arrastada flutua e vira camada nova ao confirmar; Mover (V) desloca
 }) => {
   await page.goto('/');
   await expect(page.getByText('Salvo neste dispositivo', { exact: true })).toBeVisible();
-  const lista = page.getByRole('listbox', { name: 'Lista de camadas' });
+  const lista = page.getByRole('list', { name: 'Lista de camadas' });
   await page.evaluate(() => {
     const tela = document.createElement('canvas');
     tela.width = 40;
@@ -133,8 +133,8 @@ test('imagem arrastada flutua e vira camada nova ao confirmar; Mover (V) desloca
   });
   await expect(page.locator('[data-colagem-pendente]')).toHaveCount(1);
   await page.keyboard.press('Enter');
-  await expect(lista.getByRole('option')).toHaveCount(2);
-  await expect(lista.getByRole('option', { selected: true })).toContainText('Foto da praia');
+  await expect(lista.locator('li.camada-item')).toHaveCount(2);
+  await expect(lista.locator('li.camada-item[data-selecionada]')).toContainText('Foto da praia');
   // A colagem entra a 24 px do canto: o pixel (30, 30) fica vermelho.
   await expect.poll(() => pixel(page, 30, 30)).toEqual([226, 75, 75, 255]);
 
@@ -241,14 +241,14 @@ test('formas em nova camada e grupos: agrupar, recolher, ocultar e desagrupar', 
 }) => {
   await page.goto('/');
   await expect(page.getByText('Salvo neste dispositivo', { exact: true })).toBeVisible();
-  const lista = page.getByRole('listbox', { name: 'Lista de camadas' });
+  const lista = page.getByRole('list', { name: 'Lista de camadas' });
   await page.getByRole('checkbox', { name: 'Formas em nova camada' }).check();
   await page.locator('.drawing-canvas').focus();
   await page.keyboard.press('r');
   await riscar(page, [100, 100], [200, 160]);
   await page.keyboard.press('Enter');
-  await expect(lista.getByRole('option')).toHaveCount(2);
-  await expect(lista.getByRole('option', { selected: true })).toContainText('Forma: Retângulo');
+  await expect(lista.locator('li.camada-item')).toHaveCount(2);
+  await expect(lista.locator('li.camada-item[data-selecionada]')).toContainText('Forma: Retângulo');
   const contorno = await pixel(page, 100, 130);
   expect(contorno).not.toEqual(BRANCO);
 
@@ -259,12 +259,12 @@ test('formas em nova camada e grupos: agrupar, recolher, ocultar e desagrupar', 
   await lista.getByRole('button', { name: 'Mostrar grupo Grupo 1' }).click();
   await expect.poll(() => pixel(page, 100, 130)).toEqual(contorno);
   await lista.getByRole('button', { name: 'Recolher Grupo 1' }).click();
-  await expect(lista.getByRole('option')).toHaveCount(1);
+  await expect(lista.locator('li.camada-item')).toHaveCount(1);
   await lista.getByRole('button', { name: 'Abrir Grupo 1' }).click();
-  await expect(lista.getByRole('option')).toHaveCount(2);
+  await expect(lista.locator('li.camada-item')).toHaveCount(2);
   await lista.getByRole('button', { name: 'Desagrupar Grupo 1' }).click();
   await expect(lista.getByText('Grupo 1')).toHaveCount(0);
-  await expect(lista.getByRole('option')).toHaveCount(2);
+  await expect(lista.locator('li.camada-item')).toHaveCount(2);
 });
 
 async function blocoVermelho(page: Page) {

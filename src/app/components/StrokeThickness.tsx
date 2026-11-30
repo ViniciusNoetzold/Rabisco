@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useState } from 'react';
 import { Icon } from './Primitives';
 import type { DensidadeSpray } from '../../brushes/catalogo';
@@ -7,12 +8,13 @@ import './brush-controls.css';
 const ESPESSURAS_PREDEFINIDAS = [1, 3, 5, 8] as const;
 const ESPESSURAS_BORRACHA = [4, 8, 16, 32] as const;
 const TAMANHOS_SPRAY = [
-  { nome: 'pequeno', abreviacao: 'P', valor: 16 },
-  { nome: 'médio', abreviacao: 'M', valor: 32 },
-  { nome: 'grande', abreviacao: 'G', valor: 64 },
+  { nome: 'pequeno', valor: 16 },
+  { nome: 'médio', valor: 32 },
+  { nome: 'grande', valor: 64 },
 ] as const;
 
 export function StrokeThickness({ borracha = false }: { borracha?: boolean }) {
+  const t = useT();
   const espessura = useEditor((estado) => (borracha ? estado.espessuraBorracha : estado.size));
   const set = useEditor((estado) => estado.set);
   const [rascunho, setRascunho] = useState<string | null>(null);
@@ -25,7 +27,7 @@ export function StrokeThickness({ borracha = false }: { borracha?: boolean }) {
       <div
         className="stroke-size-presets"
         role="group"
-        aria-label={borracha ? 'Espessuras da borracha' : 'Espessuras clássicas'}
+        aria-label={borracha ? t('Espessuras da borracha') : t('Espessuras clássicas')}
       >
         {tamanhos.map((tamanho) => (
           <button
@@ -33,7 +35,10 @@ export function StrokeThickness({ borracha = false }: { borracha?: boolean }) {
             type="button"
             className={espessura === tamanho ? 'selected' : ''}
             title={`${tamanho} px`}
-            aria-label={borracha ? `Borracha de ${tamanho} px` : `Usar espessura de ${tamanho} px`}
+            aria-label={t(
+              borracha ? 'Borracha de {tamanho} px' : 'Usar espessura de {tamanho} px',
+              { tamanho },
+            )}
             aria-pressed={espessura === tamanho}
             onClick={() => atualizar(tamanho)}
           >
@@ -52,7 +57,7 @@ export function StrokeThickness({ borracha = false }: { borracha?: boolean }) {
             max={ESPESSURA_MAXIMA}
             step={1}
             inputMode="numeric"
-            aria-label={borracha ? 'Espessura da borracha' : 'Espessura do traço'}
+            aria-label={borracha ? t('Espessura da borracha') : t('Espessura do traço')}
             value={rascunho ?? espessura}
             onFocus={(evento) => evento.currentTarget.select()}
             onChange={(evento) => {
@@ -81,6 +86,7 @@ export function StrokeThickness({ borracha = false }: { borracha?: boolean }) {
 
 /** No lápis e no pincel: liga e desliga as formas inteligentes direto no ribbon. */
 function AlternarFormasInteligentes() {
+  const t = useT();
   const ferramenta = useEditor((estado) => estado.tool);
   const ligadas = useEditor((estado) => estado.formasInteligentes);
   const set = useEditor((estado) => estado.set);
@@ -90,8 +96,8 @@ function AlternarFormasInteligentes() {
       type="button"
       className={`formas-inteligentes-botao ${ligadas ? 'selected' : ''}`}
       aria-pressed={ligadas}
-      aria-label="Formas inteligentes"
-      title="Formas inteligentes: termine o traço e segure parado para virar forma certinha"
+      aria-label={t('Formas inteligentes')}
+      title={t('Formas inteligentes: termine o traço e segure parado para virar forma certinha')}
       onClick={() => set({ formasInteligentes: !ligadas })}
     >
       <Icon name="layer-shape" />
@@ -100,6 +106,7 @@ function AlternarFormasInteligentes() {
 }
 
 export function SprayControls() {
+  const t = useT();
   const espessura = useEditor((estado) => estado.size);
   const densidade = useEditor((estado) => estado.densidadeSpray);
   const gotas = useEditor((estado) => estado.gotasSpray);
@@ -107,43 +114,43 @@ export function SprayControls() {
 
   return (
     <div className="spray-controls">
-      <div className="spray-size-presets" role="group" aria-label="Tamanhos do spray">
-        {TAMANHOS_SPRAY.map(({ nome, abreviacao, valor }) => (
+      <div className="spray-size-presets" role="group" aria-label={t('Tamanhos do spray')}>
+        {TAMANHOS_SPRAY.map(({ nome, valor }) => (
           <button
             type="button"
             key={valor}
             className={espessura === valor ? 'selected' : ''}
-            title={`Spray ${nome} (${valor} px)`}
-            aria-label={`Spray ${nome} (${valor} px)`}
+            title={t('Spray {nome} ({valor} px)', { nome: t(nome), valor })}
+            aria-label={t('Spray {nome} ({valor} px)', { nome: t(nome), valor })}
             aria-pressed={espessura === valor}
             onClick={() => set({ size: valor })}
           >
-            {abreviacao}
+            {t(nome).charAt(0).toUpperCase()}
           </button>
         ))}
       </div>
       <label className="spray-density">
-        Densidade
+        {t('Densidade')}
         <select
-          aria-label="Densidade do spray"
+          aria-label={t('Densidade do spray')}
           value={densidade}
           onChange={(evento) => set({ densidadeSpray: evento.target.value as DensidadeSpray })}
         >
-          <option value="baixa">Baixa</option>
-          <option value="media">Média</option>
-          <option value="alta">Alta</option>
+          <option value="baixa">{t('Baixa')}</option>
+          <option value="media">{t('Média')}</option>
+          <option value="alta">{t('Alta')}</option>
         </select>
       </label>
       <label className="spray-density">
-        Gotas
+        {t('Gotas')}
         <select
-          aria-label="Gotas do spray"
-          title="Finas: 1 px, como no paint clássico. Médias: 2 px."
+          aria-label={t('Gotas do spray')}
+          title={t('Finas: 1 px, como no paint clássico. Médias: 2 px.')}
           value={gotas}
           onChange={(evento) => set({ gotasSpray: evento.target.value === '2' ? 2 : 1 })}
         >
-          <option value="1">Finas</option>
-          <option value="2">Médias</option>
+          <option value="1">{t('Finas')}</option>
+          <option value="2">{t('Médias')}</option>
         </select>
       </label>
     </div>
@@ -152,18 +159,19 @@ export function SprayControls() {
 
 /** Força do dedo (borrar), ao lado da galeria de pincéis. */
 export function DedoControles() {
+  const t = useT();
   const forca = useEditor((estado) => estado.forcaDedo);
   const set = useEditor((estado) => estado.set);
   return (
-    <label className="dedo-controles" title="Quanto o dedo arrasta a cor">
-      <span>Força</span>
+    <label className="dedo-controles" title={t('Quanto o dedo arrasta a cor')}>
+      <span>{t('Força')}</span>
       <input
         type="range"
         min="5"
         max="100"
         step="5"
         value={forca}
-        aria-label="Força do dedo"
+        aria-label={t('Força do dedo')}
         onChange={(evento) => set({ forcaDedo: Number(evento.currentTarget.value) })}
       />
       <span aria-hidden="true">{forca}%</span>

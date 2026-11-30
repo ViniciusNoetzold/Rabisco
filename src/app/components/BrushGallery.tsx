@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { PINCEIS } from '../../brushes/catalogo';
@@ -11,6 +12,7 @@ const ESPACO_DA_TELA = 8;
 const SELETOR_OPCOES = '[role="menuitemradio"]';
 
 export function BrushGallery({ carregando }: { carregando: boolean }) {
+  const t = useT();
   const pincel = useEditor((estado) => estado.pincel);
   const ferramentaAtiva = useEditor((estado) => estado.tool === 'brush');
   const selecionar = useEditor((estado) => estado.setPincel);
@@ -20,7 +22,7 @@ export function BrushGallery({ carregando }: { carregando: boolean }) {
   const primeiroFoco = useRef(0);
   const menuId = useId();
   const indiceAtual = PINCEIS.findIndex(({ id }) => id === pincel);
-  const nomeAtual = PINCEIS[indiceAtual]?.nome ?? 'Pincel redondo';
+  const nomeAtual = t(PINCEIS[indiceAtual]?.nome ?? 'Pincel redondo');
 
   useLayoutEffect(() => {
     if (!aberto || !gatilho.current || !menu.current) return;
@@ -120,11 +122,11 @@ export function BrushGallery({ carregando }: { carregando: boolean }) {
         className={`ribbon-large brush-choice brush-gallery-trigger ${ferramentaAtiva ? 'selected' : ''}`}
         ref={gatilho}
         disabled={carregando}
-        aria-label="Galeria de pincéis"
+        aria-label={t("Galeria de pincéis")}
         aria-haspopup="menu"
         aria-expanded={aberto}
         aria-controls={aberto ? menuId : undefined}
-        title={`Galeria de pincéis. Atual: ${nomeAtual}`}
+        title={t('Galeria de pincéis. Atual: {nome}', { nome: nomeAtual })}
         onClick={() => (aberto ? fechar() : abrir())}
         onKeyDown={(evento) => {
           if (evento.key !== 'ArrowDown' && evento.key !== 'ArrowUp') return;
@@ -134,7 +136,7 @@ export function BrushGallery({ carregando }: { carregando: boolean }) {
       >
         <Icon name="paint-brush" className="large-icon" />
         <span className="brush-gallery-caption">
-          <span>{pincel === 'spray' ? 'Spray' : nomeAtual}</span>
+          <span>{pincel === 'spray' ? t("Spray") : nomeAtual}</span>
           <span className="chevron" aria-hidden="true" />
         </span>
       </button>
@@ -145,7 +147,7 @@ export function BrushGallery({ carregando }: { carregando: boolean }) {
             id={menuId}
             className="brush-gallery-menu"
             role="menu"
-            aria-label="Pincéis"
+            aria-label={t("Pincéis")}
             onKeyDown={navegar}
           >
             {PINCEIS.map(({ id, nome }) => (
@@ -161,7 +163,7 @@ export function BrushGallery({ carregando }: { carregando: boolean }) {
                 }}
               >
                 <BrushStrokeSample tipo={id} cor="#315d7e" espessura={id === 'spray' ? 17 : 12} />
-                <span>{nome}</span>
+                <span>{t(nome)}</span>
               </button>
             ))}
           </div>,

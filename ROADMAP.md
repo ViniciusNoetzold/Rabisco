@@ -15,11 +15,12 @@ Cada etapa deve ser utilizável, documentada e validada antes de iniciar a segui
 | 0.8    | Agente “Desenhe pra mim” com planos por descrição, revisão, execução visível, continuidade por texto e desfazer                                               | Implementada (0.8.1)               |
 | 0.9    | Tutor Rabi, perguntas com captura confirmada, lições locais e guias para traçar por cima                                                                      | Implementada (0.9.0)               |
 | 0.9.2  | Instalação PWA, editor offline e atualização após fechar as janelas anteriores                                                                               | Implementada                      |
-| 1.0    | i18n, acessibilidade ampliada, testes visuais, performance e documentação final; Tauri depois da versão web                                                    | Em fechamento                     |
+| 1.0    | i18n (pt-BR, en, es), acessibilidade ampliada, uso no celular, testes visuais e documentação final                                                         | Publicada (1.0.0)                  |
+| Depois | Aplicativo desktop com Tauri                                                                                                                                  | Planejada                          |
 
 O [plano da 0.9](prompts/PROMPT_0.9.md) registra as decisões do Tutor Rabi. O [ponto de retomada](prompts/CONTINUAR_0.9.md) indica por onde continuar.
 
-O [fechamento da 1.0](prompts/PROMPT_1.0.md) prioriza a instalação pela web, conforme a escolha da pessoa responsável. A 0.9.2 entrega essa distribuição. Os demais critérios ainda precisam ser concluídos antes de anunciar uma versão estável.
+O [fechamento da 1.0](prompts/PROMPT_1.0.md) priorizou a instalação pela web, conforme a escolha da pessoa responsável. A 1.0.0 conclui a versão web com idiomas, acessibilidade e uso no celular. Ficam para validação manual o uso em aparelhos reais e os pedidos de IA com contas reais. A distribuição desktop com Tauri vem depois.
 
 ## Próximos critérios de validação
 
@@ -30,6 +31,4 @@ O [fechamento da 1.0](prompts/PROMPT_1.0.md) prioriza a instalação pela web, c
 - Medir desempenho do compositor com 20 camadas em 4000 × 4000; manter tarefas pesadas fora da thread de interface.
 - Completar testes de camadas, ASCII, provedores simulados e agente com dez comandos conforme as etapas correspondentes.
 
-## Decisões pendentes da pessoa responsável
-
-- Licença do código-fonte do projeto.
+O código original é distribuído sob a [licença MIT](LICENSE), confirmada pela pessoa responsável em 30/11/2026.

@@ -14,7 +14,7 @@ function pixel(page: Page) {
 test('cria, edita, oculta e reabre uma camada de ajuste', async ({ page }) => {
   await page.goto('/');
   await expect(
-    page.getByRole('listbox', { name: 'Lista de camadas' }).getByRole('option'),
+    page.getByRole('list', { name: 'Lista de camadas' }).locator('li.camada-item'),
   ).toHaveCount(1);
   await page.getByRole('button', { name: 'Nova camada de ajuste', exact: true }).click();
   const nova = page.getByRole('dialog', { name: 'Nova camada de ajuste' });

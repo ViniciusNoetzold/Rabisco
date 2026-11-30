@@ -8,6 +8,7 @@ import {
   type PropsViewportVisual,
 } from './viewportVisual';
 import './viewportVisual.css';
+import { useT } from '../i18n';
 
 interface PropsMiniatura extends PropsViewportVisual {
   revisao: unknown;
@@ -47,6 +48,7 @@ export function Miniatura({
   revisao,
   fechar,
 }: PropsMiniatura) {
+  const t = useT();
   const miniatura = useRef<HTMLCanvasElement>(null);
   const arraste = useRef<ArrasteMiniatura | null>(null);
   const atualizar = useRef<(() => void) | null>(null);
@@ -174,13 +176,13 @@ export function Miniatura({
   }
 
   return (
-    <section className="canvas-overview" aria-label="Miniatura do desenho">
+    <section className="canvas-overview" aria-label={t('Miniatura do desenho')}>
       <div className="canvas-overview-title">
-        <strong>Miniatura</strong>
+        <strong>{t('Miniatura')}</strong>
         <button
           type="button"
-          aria-label="Fechar miniatura"
-          title="Fechar miniatura"
+          aria-label={t('Fechar miniatura')}
+          title={t('Fechar miniatura')}
           onClick={fechar}
         >
           ×
@@ -189,8 +191,8 @@ export function Miniatura({
       <canvas
         ref={miniatura}
         tabIndex={0}
-        aria-label="Navegar pela miniatura do desenho"
-        title="Arraste ou use as setas para navegar"
+        aria-label={t('Navegar pela miniatura do desenho')}
+        title={t('Arraste ou use as setas para navegar')}
         onPointerDown={pressionar}
         onPointerMove={mover}
         onPointerUp={liberar}

@@ -31,9 +31,9 @@ async function riscar(page: Page, de: [number, number], ate: [number, number]) {
 async function montarDesenho(page: Page) {
   await page.goto('/');
   await expect(page.getByText('Salvo neste dispositivo', { exact: true })).toBeVisible();
-  const lista = page.getByRole('listbox', { name: 'Lista de camadas' });
+  const lista = page.getByRole('list', { name: 'Lista de camadas' });
   await page.getByRole('button', { name: '＋ Nova' }).click();
-  await lista.getByRole('option', { selected: true }).dblclick();
+  await lista.locator('li.camada-item[data-selecionada]').dblclick();
   await page.getByRole('textbox', { name: 'Nome da camada' }).fill('Azul');
   await page.keyboard.press('Enter');
   await page.locator('.drawing-canvas').focus();
@@ -43,7 +43,7 @@ async function montarDesenho(page: Page) {
   await page.getByRole('combobox', { name: 'Modo de mesclagem' }).selectOption('multiplicar');
 
   await page.getByRole('button', { name: '＋ Nova' }).click();
-  await lista.getByRole('option', { selected: true }).dblclick();
+  await lista.locator('li.camada-item[data-selecionada]').dblclick();
   await page.getByRole('textbox', { name: 'Nome da camada' }).fill('Vermelho');
   await page.keyboard.press('Enter');
   await page.locator('.drawing-canvas').focus();
@@ -82,7 +82,7 @@ async function abrir(page: Page, arquivo: { nome: string; dados: Buffer }) {
     .getByRole('button', { name: 'Criar desenho', exact: true })
     .click();
   await expect(
-    page.getByRole('listbox', { name: 'Lista de camadas' }).getByRole('option'),
+    page.getByRole('list', { name: 'Lista de camadas' }).locator('li.camada-item'),
   ).toHaveCount(1);
   await page.getByLabel('Abrir arquivo de imagem', { exact: true }).setInputFiles({
     name: arquivo.nome,
@@ -105,11 +105,11 @@ for (const [formato, extensao, comMascara] of [
     expect(arquivo.nome).toBe(`Colagem de teste.${extensao}`);
     await abrir(page, arquivo);
 
-    const lista = page.getByRole('listbox', { name: 'Lista de camadas' });
-    await expect(lista.getByRole('option')).toHaveCount(3);
-    await expect(lista.getByRole('option').nth(0)).toContainText('Vermelho');
-    await expect(lista.getByRole('option').nth(1)).toContainText('Azul');
-    await lista.getByRole('option').nth(1).click();
+    const lista = page.getByRole('list', { name: 'Lista de camadas' });
+    await expect(lista.locator('li.camada-item')).toHaveCount(3);
+    await expect(lista.locator('li.camada-item').nth(0)).toContainText('Vermelho');
+    await expect(lista.locator('li.camada-item').nth(1)).toContainText('Azul');
+    await lista.locator('li.camada-item').nth(1).click();
     await expect(page.getByRole('combobox', { name: 'Modo de mesclagem' })).toHaveValue(
       'multiplicar',
     );
@@ -176,7 +176,7 @@ test('recusa um .rabisco com manifest quebrado e mantém o desenho atual', async
   });
   await expect(page.getByRole('status').filter({ hasText: 'manifest.json' })).toBeVisible();
   await expect(
-    page.getByRole('listbox', { name: 'Lista de camadas' }).getByRole('option'),
+    page.getByRole('list', { name: 'Lista de camadas' }).locator('li.camada-item'),
   ).toHaveCount(1);
 });
 
@@ -196,7 +196,7 @@ test('Ctrl+S salva .rabisco e o arquivo aparece em Recentes para reabrir', async
   const menu = page.getByRole('menu', { name: 'Arquivo' });
   await menu.getByRole('menuitem', { name: 'Sem título.rabisco' }).click();
   await expect(
-    page.getByRole('listbox', { name: 'Lista de camadas' }).getByRole('option'),
+    page.getByRole('list', { name: 'Lista de camadas' }).locator('li.camada-item'),
   ).toHaveCount(3);
   await expect.poll(() => pixel(page, 200, 120)).toEqual(amostras.azul);
 

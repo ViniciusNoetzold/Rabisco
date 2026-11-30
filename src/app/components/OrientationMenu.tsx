@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { OrientacaoImagem } from '../../commands/comandos';
@@ -32,6 +33,7 @@ export function OrientationMenu({
   aplicar(orientacao: OrientacaoImagem): void;
   desabilitado: boolean;
 }) {
+  const t = useT();
   const idMenu = useId();
   const botao = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -119,7 +121,7 @@ export function OrientationMenu({
         }}
       >
         <Icon name="arrow-return" />
-        Girar <span className="chevron" aria-hidden="true" />
+        {t('Girar')} <span className="chevron" aria-hidden="true" />
       </button>
       {posicao &&
         createPortal(
@@ -129,7 +131,7 @@ export function OrientationMenu({
             ref={menu}
             style={posicao}
             role="menu"
-            aria-label="Girar ou inverter"
+            aria-label={t('Girar ou inverter')}
             onKeyDown={navegar}
           >
             {opcoes.map(({ id, rotulo, icone }) => (
@@ -147,7 +149,7 @@ export function OrientationMenu({
                   name={icone}
                   className={id === 'vertical' ? 'orientation-icon-vertical' : undefined}
                 />
-                {rotulo}
+                {t(rotulo)}
               </button>
             ))}
           </div>,

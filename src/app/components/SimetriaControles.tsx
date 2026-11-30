@@ -1,3 +1,4 @@
+import { t, useT } from '../../i18n';
 import { EIXOS_MAXIMOS, EIXOS_MINIMOS, type ModoSimetria } from '../../brushes/simetria';
 import { useEditor } from '../store';
 
@@ -18,14 +19,16 @@ export function alternarSimetria(): string {
   if (estado.simetria !== 'nenhuma') {
     ultimoModo = estado.simetria;
     estado.set({ simetria: 'nenhuma' });
-    return 'Simetria desligada';
+    return t('Simetria desligada');
   }
   estado.set({ simetria: ultimoModo });
-  return `Simetria: ${MODOS_SIMETRIA.find(([modo]) => modo === ultimoModo)![1].toLowerCase()}`;
+  const nome = MODOS_SIMETRIA.find(([modo]) => modo === ultimoModo)![1];
+  return t('Simetria: {modo}', { modo: t(nome).toLowerCase() });
 }
 
 /** Grupo "Simetria" da aba Exibir: modo, fatias, mandala, guias e centro. */
 export function SimetriaControles() {
+  const t = useT();
   const simetria = useEditor((e) => e.simetria);
   const eixos = useEditor((e) => e.eixosSimetria);
   const espelhar = useEditor((e) => e.espelharFatias);
@@ -35,10 +38,10 @@ export function SimetriaControles() {
   const radial = simetria === 'radial';
   return (
     <div className="simetria-controles">
-      <label title="Os traços de lápis, pincéis e borrachas se repetem em espelho (Shift+S)">
-        <span>Modo</span>
+      <label title={t('Os traços de lápis, pincéis e borrachas se repetem em espelho (Shift+S)')}>
+        <span>{t('Modo')}</span>
         <select
-          aria-label="Modo de simetria"
+          aria-label={t('Modo de simetria')}
           value={simetria}
           onChange={(evento) => {
             const modo = evento.target.value as ModoSimetria;
@@ -48,17 +51,17 @@ export function SimetriaControles() {
         >
           {MODOS_SIMETRIA.map(([modo, nome]) => (
             <option key={modo} value={modo}>
-              {nome}
+              {t(nome)}
             </option>
           ))}
         </select>
       </label>
       <div className="simetria-opcoes">
-        <label title="Quantas fatias a mandala tem">
-          <span>Fatias</span>
+        <label title={t('Quantas fatias a mandala tem')}>
+          <span>{t('Fatias')}</span>
           <input
             type="number"
-            aria-label="Fatias da simetria radial"
+            aria-label={t('Fatias da simetria radial')}
             min={EIXOS_MINIMOS}
             max={EIXOS_MAXIMOS}
             value={eixos}
@@ -70,14 +73,14 @@ export function SimetriaControles() {
             }}
           />
         </label>
-        <label title="Cada fatia também é espelhada, como num caleidoscópio">
+        <label title={t('Cada fatia também é espelhada, como num caleidoscópio')}>
           <input
             type="checkbox"
             checked={espelhar}
             disabled={!radial}
             onChange={(evento) => set({ espelharFatias: evento.target.checked })}
           />
-          Caleidoscópio
+          {t('Caleidoscópio')}
         </label>
       </div>
       <div className="simetria-opcoes">
@@ -87,15 +90,15 @@ export function SimetriaControles() {
             checked={guias}
             onChange={(evento) => set({ guiasSimetria: evento.target.checked })}
           />
-          Linhas-guia
+          {t('Linhas-guia')}
         </label>
         <button
           type="button"
           disabled={simetria === 'nenhuma' || centro === null}
-          title="Volta o centro da simetria para o meio do papel"
+          title={t('Volta o centro da simetria para o meio do papel')}
           onClick={() => set({ centroSimetria: null })}
         >
-          Centralizar no papel
+          {t('Centralizar no papel')}
         </button>
       </div>
     </div>

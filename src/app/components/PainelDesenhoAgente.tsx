@@ -11,6 +11,7 @@ import { MODELOS_EXTERNOS_DESENHO, type ProvedorDesenho } from '../../agente/pro
 import type { DocumentInfo, EditorApi, SessaoDesenhoAgente } from '../../canvas/editorTypes';
 import { Icon } from './Primitives';
 import './painel-desenho.css';
+import { t, useIdioma } from '../../i18n';
 
 const INTERVALO_ENTRE_ETAPAS = 420;
 const LIMITE_TEMPO_GERACAO = 60_000;
@@ -98,6 +99,7 @@ export function PainelDesenhoAgente({
   modalAberto,
   fechar,
 }: Props) {
+  useIdioma();
   const idTitulo = useId();
   const idFormulario = useId();
   const idEnvio = useId();
@@ -133,18 +135,19 @@ export function PainelDesenhoAgente({
   const gratuito = provedor === 'openrouter' && modelo === MODELO_DESENHO;
   const destinatario = {
     openrouter: gratuito
-      ? 'O OpenRouter e o provedor escolhido por ele recebem'
-      : 'O OpenRouter e o Google Gemini recebem',
-    nvidia: 'A NVIDIA recebe',
-    groq: 'A Groq recebe',
+      ? t('O OpenRouter e o provedor escolhido por ele recebem')
+      : t('O OpenRouter e o Google Gemini recebem'),
+    nvidia: t('A NVIDIA recebe'),
+    groq: t('A Groq recebe'),
   }[provedor];
   const condicaoDeUso = {
     openrouter: gratuito
-      ? 'A geração é gratuita e está sujeita aos limites do OpenRouter.'
-      : 'A geração pode usar seus créditos do OpenRouter.',
-    nvidia:
+      ? t('A geração é gratuita e está sujeita aos limites do OpenRouter.')
+      : t('A geração pode usar seus créditos do OpenRouter.'),
+    nvidia: t(
       'Sua chave e o pedido passam pela Cloudflare para a NVIDIA. O uso segue os limites da sua conta na NVIDIA.',
-    groq: 'O plano gratuito da Groq tem limites de uso.',
+    ),
+    groq: t('O plano gratuito da Groq tem limites de uso.'),
   }[provedor];
   const fase = execucao ? 'execucao' : previa ? 'previa' : 'descricao';
   const anterior = ultimoPlano.current;
@@ -217,7 +220,7 @@ export function PainelDesenhoAgente({
       } catch (falha) {
         definirExecucao({ ...execucao, estado: 'interrompida' });
         definirErro(
-          falha instanceof Error ? falha.message : 'Não foi possível desenhar esta etapa.',
+          falha instanceof Error ? falha.message : t('Não foi possível desenhar esta etapa.'),
         );
       }
     }, INTERVALO_ENTRE_ETAPAS);
@@ -267,7 +270,7 @@ export function PainelDesenhoAgente({
     try {
       await iniciarAutenticacaoOpenRouter();
     } catch (falha) {
-      definirErro(falha instanceof Error ? falha.message : 'Conecte novamente ao OpenRouter.');
+      definirErro(falha instanceof Error ? falha.message : t('Conecte novamente ao OpenRouter.'));
       definirAutenticando(false);
     }
   }
@@ -323,7 +326,9 @@ export function PainelDesenhoAgente({
       });
     } catch (falha) {
       if (pedido.current !== emAndamento) return;
-      definirErro(falha instanceof Error ? falha.message : 'Não foi possível gerar a sequência.');
+      definirErro(
+        falha instanceof Error ? falha.message : t('Não foi possível gerar a sequência.'),
+      );
     } finally {
       if (pedido.current === emAndamento) {
         pedido.current = null;
@@ -348,18 +353,20 @@ export function PainelDesenhoAgente({
       definirPrevia(null);
       definirExecucao({ origem, planos, sessao, demo, feitas: 0, estado: 'executando' });
     } catch (falha) {
-      definirErro(falha instanceof Error ? falha.message : 'Não foi possível iniciar o desenho.');
+      definirErro(
+        falha instanceof Error ? falha.message : t('Não foi possível iniciar o desenho.'),
+      );
     }
   }
 
   const aviso =
     erro ||
     (execucao
-      ? MENSAGENS[execucao.estado]
+      ? t(MENSAGENS[execucao.estado])
       : {
           ociosa: '',
-          gerando: 'Gerando sequência…',
-          cancelada: 'Geração cancelada.',
+          gerando: t('Gerando sequência…'),
+          cancelada: t('Geração cancelada.'),
         }[estadoGeracao]);
 
   return (
@@ -367,9 +374,9 @@ export function PainelDesenhoAgente({
       <header className="painel-desenho-cabecalho">
         <h2 id={idTitulo} ref={titulo} tabIndex={-1}>
           <Icon name="pencil" />
-          Desenhe pra mim
+          {t('Desenhe pra mim')}
         </h2>
-        <button type="button" aria-label="Fechar Desenhe pra mim" onClick={fechar}>
+        <button type="button" aria-label={t('Fechar Desenhe pra mim')} onClick={fechar}>
           ×
         </button>
       </header>
@@ -378,10 +385,10 @@ export function PainelDesenhoAgente({
         {fase === 'descricao' ? (
           <form id={idFormulario} className="painel-desenho-formulario" onSubmit={gerar}>
             <p className="painel-desenho-envio" id={idEnvio}>
-              {destinatario} a descrição, as dimensões do papel e as instruções de desenho.{' '}
+              {destinatario} {t('a descrição, as dimensões do papel e as instruções de desenho.')}{' '}
               {complementar &&
                 podeComplementar &&
-                'O envio inclui as sequências anteriores do desenho. '}
+                `${t('O envio inclui as sequências anteriores do desenho.')} `}
               {condicaoDeUso}
               {gratuito && (
                 <small>
@@ -390,14 +397,14 @@ export function PainelDesenhoAgente({
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Como funciona a opção gratuita
+                    {t('Como funciona a opção gratuita')}
                   </a>
                 </small>
               )}
             </p>
             <fieldset disabled={gerando || autenticando}>
               <label>
-                Provedor
+                {t('Provedor')}
                 <select
                   value={provedor}
                   onChange={(evento) => {
@@ -414,7 +421,7 @@ export function PainelDesenhoAgente({
                 </select>
               </label>
               <label>
-                Modelo
+                {t('Modelo')}
                 <select
                   value={modelo}
                   onChange={(evento) => {
@@ -431,30 +438,30 @@ export function PainelDesenhoAgente({
               </label>
               {podeComplementar && (
                 <label>
-                  Sequência
+                  {t('Sequência')}
                   <select
                     value={complementar ? 'complementar' : 'nova'}
                     onChange={(evento) =>
                       definirComplementar(evento.target.value === 'complementar')
                     }
                   >
-                    <option value="nova">Nova sequência</option>
-                    <option value="complementar">Complementar sequência anterior</option>
+                    <option value="nova">{t('Nova sequência')}</option>
+                    <option value="complementar">{t('Complementar sequência anterior')}</option>
                   </select>
                 </label>
               )}
               <label>
                 {complementar && podeComplementar
-                  ? 'O que você quer acrescentar?'
-                  : 'Descreva o desenho'}
+                  ? t('O que você quer acrescentar?')
+                  : t('Descreva o desenho')}
                 <textarea
                   rows={3}
                   value={descricao}
                   maxLength={LIMITE_DESCRICAO_DESENHO}
                   placeholder={
                     complementar && podeComplementar
-                      ? 'Um caminho até a porta'
-                      : 'Uma casinha com um jardim'
+                      ? t('Um caminho até a porta')
+                      : t('Uma casinha com um jardim')
                   }
                   onChange={(evento) => definirDescricao(evento.target.value)}
                   required
@@ -473,12 +480,12 @@ export function PainelDesenhoAgente({
                 </label>
                 {chave && (
                   <button type="button" onClick={() => definirChave(provedor, '')}>
-                    Remover chave
+                    {t('Remover chave')}
                   </button>
                 )}
                 {!chave && provedor === 'openrouter' && (
                   <button type="button" onClick={conectar} disabled={info.saving !== 'saved'}>
-                    {autenticando ? 'Conectando…' : 'Conectar ao OpenRouter'}
+                    {autenticando ? t('Conectando…') : t('Conectar ao OpenRouter')}
                   </button>
                 )}
                 {!chave && provedor !== 'openrouter' && (
@@ -486,14 +493,16 @@ export function PainelDesenhoAgente({
                     Obter chave {nomeProvedor}
                   </a>
                 )}
-                <small>A chave fica na memória desta aba.</small>
+                <small>{t('A chave fica na memória desta aba.')}</small>
                 {!chave && provedor === 'openrouter' && (
                   <small>
                     {info.saving === 'error'
-                      ? 'A recuperação local está indisponível. Use uma chave para conectar sem sair do editor.'
+                      ? t(
+                          'A recuperação local está indisponível. Use uma chave para conectar sem sair do editor.',
+                        )
                       : info.saving === 'saved'
-                        ? 'A autorização reabre o editor com o desenho da recuperação local.'
-                        : 'Aguarde o desenho ser salvo para autorizar pelo OpenRouter.'}
+                        ? t('A autorização reabre o editor com o desenho da recuperação local.')
+                        : t('Aguarde o desenho ser salvo para autorizar pelo OpenRouter.')}
                   </small>
                 )}
               </div>
@@ -504,26 +513,31 @@ export function PainelDesenhoAgente({
             <div className="painel-desenho-resumo">
               <h3 ref={proximaSecao} tabIndex={-1}>
                 {execucao?.demo
-                  ? 'Casinha com sol'
+                  ? t('Casinha com sol')
                   : fase === 'previa'
-                    ? 'Sequência proposta'
-                    : 'Sequência de desenho'}
+                    ? t('Sequência proposta')
+                    : t('Sequência de desenho')}
               </h3>
               {execucao ? (
                 <>
-                  <progress aria-label="Progresso do desenho" value={feitas} max={rotulos.length} />
-                  <span>
-                    {feitas} de {rotulos.length} etapas
-                  </span>
+                  <progress
+                    aria-label={t('Progresso do desenho')}
+                    value={feitas}
+                    max={rotulos.length}
+                  />
+                  <span>{t('{feitas} de {total} etapas', { feitas, total: rotulos.length })}</span>
                 </>
               ) : (
                 <p>
-                  {rotulos.length === 1 ? '1 etapa' : `${rotulos.length} etapas`}. O desenho ganha
-                  uma camada própria.
+                  {rotulos.length === 1
+                    ? t('1 etapa. O desenho ganha uma camada própria.')
+                    : t('{total} etapas. O desenho ganha uma camada própria.', {
+                        total: rotulos.length,
+                      })}
                 </p>
               )}
             </div>
-            <ol ref={lista} aria-label="Etapas do desenho" className="painel-desenho-etapas">
+            <ol ref={lista} aria-label={t('Etapas do desenho')} className="painel-desenho-etapas">
               {rotulos.map((rotulo, indice) => (
                 <li
                   key={`${indice}-${rotulo}`}
@@ -531,7 +545,7 @@ export function PainelDesenhoAgente({
                   data-feita={indice < feitas ? '' : undefined}
                 >
                   {rotulo}
-                  {indice < feitas && <span className="visually-hidden"> (concluída)</span>}
+                  {indice < feitas && <span className="visually-hidden"> {t('(concluída)')}</span>}
                 </li>
               ))}
             </ol>
@@ -541,7 +555,7 @@ export function PainelDesenhoAgente({
 
       <footer className="painel-desenho-rodape">
         <p role="status" data-erro={erro ? '' : undefined}>
-          {aviso}
+          {aviso && t(aviso)}
         </p>
         <div className="painel-desenho-acoes">
           {fase === 'descricao' &&
@@ -553,7 +567,7 @@ export function PainelDesenhoAgente({
                   cancelarPedido();
                 }}
               >
-                Cancelar geração
+                {t('Cancelar geração')}
               </button>
             ) : (
               <>
@@ -563,24 +577,24 @@ export function PainelDesenhoAgente({
                   aria-describedby={idEnvio}
                   disabled={modalAberto || autenticando || !descricao.trim() || !chave.trim()}
                 >
-                  Enviar e gerar sequência
+                  {t('Enviar e gerar sequência')}
                 </button>
                 <button
                   type="button"
                   disabled={modalAberto || autenticando}
                   onClick={() => iniciar(true)}
                 >
-                  Iniciar demonstração
+                  {t('Iniciar demonstração')}
                 </button>
               </>
             ))}
           {previa && (
             <>
               <button type="button" onClick={() => iniciar(false)} disabled={modalAberto}>
-                Aplicar sequência
+                {t('Aplicar sequência')}
               </button>
               <button type="button" onClick={() => voltar()}>
-                Voltar à descrição
+                {t('Voltar à descrição')}
               </button>
             </>
           )}
@@ -599,7 +613,7 @@ export function PainelDesenhoAgente({
                 type="button"
                 onClick={() => definirExecucao({ ...execucao, estado: 'cancelada' })}
               >
-                Cancelar
+                {t('Cancelar')}
               </button>
             </>
           )}
@@ -607,15 +621,15 @@ export function PainelDesenhoAgente({
             <>
               {execucao.demo && (
                 <button type="button" disabled={modalAberto} onClick={() => iniciar(true)}>
-                  Iniciar de novo
+                  {t('Iniciar de novo')}
                 </button>
               )}
               <button type="button" onClick={() => voltar(false)}>
-                Voltar à descrição
+                {t('Voltar à descrição')}
               </button>
               {execucao.estado === 'concluida' && podeComplementar && (
                 <button type="button" onClick={() => voltar(true)}>
-                  Complementar desenho
+                  {t('Complementar desenho')}
                 </button>
               )}
             </>

@@ -10,6 +10,7 @@ import {
 } from '../../ia-local/worker';
 import type { Point } from '../../layers/types';
 import './ia-local-dialog.css';
+import { t, useIdioma } from '../../i18n';
 
 const INSTRUCOES: Record<OperacaoIALocal, string> = {
   fundo:
@@ -30,6 +31,7 @@ interface Props {
 }
 
 export function DialogIALocal({ editor, fonte, operacao, fechar }: Props) {
+  useIdioma();
   const titulo = useId();
   const janela = useRef<HTMLDialogElement>(null);
   const previa = useRef<HTMLCanvasElement>(null);
@@ -135,10 +137,10 @@ export function DialogIALocal({ editor, fonte, operacao, fechar }: Props) {
     } catch (erro) {
       definirMensagem(
         controle.signal.aborted
-          ? 'Processamento cancelado.'
+          ? t('Processamento cancelado.')
           : erro instanceof Error
             ? erro.message
-            : 'Não foi possível processar o desenho.',
+            : t('Não foi possível processar o desenho.'),
       );
     } finally {
       processo.current = null;
@@ -158,12 +160,14 @@ export function DialogIALocal({ editor, fonte, operacao, fechar }: Props) {
       else
         definirMensagem(
           resultado.tipo === 'mascara'
-            ? 'Não foi possível selecionar este ponto. Tente clicar em outra parte do objeto.'
-            : 'Não foi possível aplicar a imagem. Reabra a ferramenta para trabalhar com o papel atual.',
+            ? t('Não foi possível selecionar este ponto. Tente clicar em outra parte do objeto.')
+            : t(
+                'Não foi possível aplicar a imagem. Reabra a ferramenta para trabalhar com o papel atual.',
+              ),
         );
     } catch (erro) {
       definirMensagem(
-        erro instanceof Error ? erro.message : 'Não foi possível aplicar o resultado.',
+        erro instanceof Error ? erro.message : t('Não foi possível aplicar o resultado.'),
       );
     }
   }
@@ -183,16 +187,21 @@ export function DialogIALocal({ editor, fonte, operacao, fechar }: Props) {
         <div className="title-bar-text" id={titulo}>
           {OPERACOES_IA_LOCAL[operacao]}
         </div>
-        <button type="button" className="dialog-close" aria-label="Fechar janela" onClick={fechar}>
+        <button
+          type="button"
+          className="dialog-close"
+          aria-label={t('Fechar janela')}
+          onClick={fechar}
+        >
           ×
         </button>
       </div>
       <div className="window-body dialog-body corpo-ia-local">
-        <p>{INSTRUCOES[operacao]}</p>
+        <p>{t(INSTRUCOES[operacao])}</p>
         <div className="quadro-ia-local">
           <canvas
             ref={previa}
-            aria-label="Prévia do papel"
+            aria-label={t('Prévia do papel')}
             className={operacao === 'selecao' ? 'escolher-ponto-ia' : undefined}
             role={operacao === 'selecao' ? 'button' : 'img'}
             tabIndex={operacao === 'selecao' ? 0 : undefined}
@@ -244,22 +253,22 @@ export function DialogIALocal({ editor, fonte, operacao, fechar }: Props) {
         </div>
         <div className="status-ia-local" role="status">
           {limite
-            ? 'A ampliação 3× ultrapassa o limite de 8.192 px por lado ou 40 milhões de pixels.'
+            ? t('A ampliação 3× ultrapassa o limite de 8.192 px por lado ou 40 milhões de pixels.')
             : faltaSelecao
-              ? 'Selecione o objeto no papel e reabra a ferramenta.'
-              : andamento || mensagem}
+              ? t('Selecione o objeto no papel e reabra a ferramenta.')
+              : t(andamento || mensagem)}
         </div>
         <div className="dialog-actions">
           <button type="button" onClick={fechar}>
-            Fechar
+            {t('Fechar')}
           </button>
           {processando ? (
             <button type="button" onClick={() => processo.current?.abort()}>
-              Cancelar processamento
+              {t('Cancelar processamento')}
             </button>
           ) : resultado ? (
             <button type="button" className="primary-button" onClick={aplicar}>
-              {resultado.tipo === 'mascara' ? 'Aplicar seleção' : 'Aplicar em nova camada'}
+              {resultado.tipo === 'mascara' ? t('Aplicar seleção') : t('Aplicar em nova camada')}
             </button>
           ) : operacao !== 'selecao' ? (
             <button
@@ -268,7 +277,7 @@ export function DialogIALocal({ editor, fonte, operacao, fechar }: Props) {
               disabled={limite || faltaSelecao}
               onClick={() => void calcular()}
             >
-              Processar no aparelho
+              {t('Processar no aparelho')}
             </button>
           ) : null}
         </div>

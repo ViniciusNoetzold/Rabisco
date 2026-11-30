@@ -7,6 +7,7 @@ import { CHAVE_ANONIMA_HORDE, criarClienteHorde, type PedidoHorde } from '../../
 import { gerarImagemNvidia } from '../../ia/nvidia';
 import type { PixelBuffer } from '../../layers/types';
 import './ia-dialog.css';
+import { t, useIdioma } from '../../i18n';
 
 const CHAVE_LOCAL = 'rabisco.ia.horde.chave';
 const TAMANHOS = {
@@ -54,15 +55,15 @@ async function codificarFonte(canvas: HTMLCanvasElement): Promise<string> {
 function mensagemDeErro(erro: unknown, provedor: ProvedorImagem = 'horde'): string {
   if (erro instanceof TypeError) {
     return provedor === 'nvidia'
-      ? 'Não foi possível conectar à NVIDIA. Confira a conexão.'
-      : 'Não foi possível conectar ao AI Horde. Confira a conexão.';
+      ? t('Não foi possível conectar à NVIDIA. Confira a conexão.')
+      : t('Não foi possível conectar ao AI Horde. Confira a conexão.');
   }
   if (erro instanceof DOMException && erro.name === 'TimeoutError') {
     return provedor === 'nvidia'
-      ? 'A NVIDIA demorou para responder. Tente novamente.'
-      : 'O AI Horde demorou para responder. Tente de novo quando a conexão estiver estável.';
+      ? t('A NVIDIA demorou para responder. Tente novamente.')
+      : t('O AI Horde demorou para responder. Tente de novo quando a conexão estiver estável.');
   }
-  return erro instanceof Error ? erro.message : 'Não foi possível concluir o pedido.';
+  return erro instanceof Error ? erro.message : t('Não foi possível concluir o pedido.');
 }
 
 interface Props {
@@ -92,6 +93,7 @@ export function DialogIA({
   avisar,
   definirOcupada,
 }: Props) {
+  useIdioma();
   const titulo = useId();
   const ajudaEstilo = useId();
   const janela = useRef<HTMLDialogElement>(null);
@@ -228,8 +230,8 @@ export function DialogIA({
         if (conclusao.tipo === 'cancelado') {
           definirMensagem(
             conclusao.confirmado
-              ? 'Pedido cancelado.'
-              : 'Acompanhamento encerrado. O AI Horde pode continuar processando o pedido.',
+              ? t('Pedido cancelado.')
+              : t('Acompanhamento encerrado. O AI Horde pode continuar processando o pedido.'),
           );
           return;
         }
@@ -264,7 +266,7 @@ export function DialogIA({
         pixels: { width: largura, height: altura, data: pixels },
         imagem: resultado.imagem,
         origem: {
-          provedor: nvidia ? 'NVIDIA' : 'AI Horde',
+          provedor: nvidia ? 'NVIDIA' : t('AI Horde'),
           prompt,
           semente: resultado.semente,
           modelo: resultado.modelo,
@@ -276,7 +278,7 @@ export function DialogIA({
     } catch (erro) {
       if (pedidoAtual.current === controle) {
         definirMensagem(
-          controle.signal.aborted ? 'Pedido cancelado.' : mensagemDeErro(erro, provedor),
+          controle.signal.aborted ? t('Pedido cancelado.') : mensagemDeErro(erro, provedor),
         );
       }
     } finally {
@@ -339,7 +341,12 @@ export function DialogIA({
         <div className="title-bar-text" id={titulo}>
           Gerar ou transformar com IA
         </div>
-        <button type="button" className="dialog-close" aria-label="Fechar janela" onClick={fechar}>
+        <button
+          type="button"
+          className="dialog-close"
+          aria-label={t('Fechar janela')}
+          onClick={fechar}
+        >
           ×
         </button>
       </div>
@@ -352,7 +359,7 @@ export function DialogIA({
       >
         <fieldset className="campos-ia" disabled={ocupado || Boolean(imagemPronta)}>
           <label>
-            Provedor
+            {t('Provedor')}
             <select
               value={provedor}
               disabled={testando}
@@ -361,12 +368,12 @@ export function DialogIA({
                 definirMensagem('');
               }}
             >
-              <option value="horde">AI Horde</option>
+              <option value="horde">{t('AI Horde')}</option>
               <option value="nvidia">NVIDIA</option>
             </select>
           </label>
           <label>
-            Modo
+            {t('Modo')}
             <select
               value={operacao}
               disabled={nvidia}
@@ -374,12 +381,12 @@ export function DialogIA({
                 definirOperacaoHorde(evento.target.value as MetadadosIA['operacao'])
               }
             >
-              <option value="gerar">Gerar do texto</option>
-              {!nvidia && <option value="editar">Transformar desenho</option>}
+              <option value="gerar">{t('Gerar do texto')}</option>
+              {!nvidia && <option value="editar">{t('Transformar desenho')}</option>}
             </select>
           </label>
           <label className="largura-ia">
-            Tamanho da imagem
+            {t('Tamanho da imagem')}
             {nvidia ? (
               <input readOnly value="Quadrado · 1.024 × 1.024 px (1:1)" />
             ) : (
@@ -387,14 +394,14 @@ export function DialogIA({
                 value={tamanho}
                 onChange={(evento) => definirTamanho(evento.target.value as keyof typeof TAMANHOS)}
               >
-                <option value="quadrado">Quadrado · 512 × 512</option>
-                <option value="paisagem">Paisagem · 512 × 384</option>
-                <option value="retrato">Retrato · 384 × 512</option>
+                <option value="quadrado">{t('Quadrado · 512 × 512')}</option>
+                <option value="paisagem">{t('Paisagem · 512 × 384')}</option>
+                <option value="retrato">{t('Retrato · 384 × 512')}</option>
               </select>
             )}
           </label>
           <label className="largura-ia">
-            Descrição
+            {t('Descrição')}
             <textarea
               value={descricao}
               onChange={(evento) => definirDescricao(evento.target.value)}
@@ -404,7 +411,7 @@ export function DialogIA({
             />
           </label>
           <label>
-            Estilo
+            {t('Estilo')}
             <select
               value={estilos[operacao]}
               aria-describedby={ajudaEstilo}
@@ -422,7 +429,7 @@ export function DialogIA({
           </label>
           {operacao === 'editar' && (
             <label>
-              Força da transformação
+              {t('Força da transformação')}
               <input
                 type="range"
                 min={10}
@@ -435,7 +442,7 @@ export function DialogIA({
           )}
           {!nvidia && (
             <label>
-              Semente (opcional)
+              {t('Semente (opcional)')}
               <input
                 type="number"
                 min={0}
@@ -447,8 +454,9 @@ export function DialogIA({
             </label>
           )}
           <p className="largura-ia" id={ajudaEstilo}>
-            O estilo acrescenta instruções à descrição enviada. Em Livre, vale só o que você
-            escreveu.
+            {t(
+              'O estilo acrescenta instruções à descrição enviada. Em Livre, vale só o que você escreveu.',
+            )}
           </p>
         </fieldset>
         {nvidia ? (
@@ -466,7 +474,7 @@ export function DialogIA({
               </label>
               {chaveNvidia && (
                 <button type="button" onClick={() => definirChaveNvidia('')}>
-                  Remover chave
+                  {t('Remover chave')}
                 </button>
               )}
             </fieldset>
@@ -483,10 +491,10 @@ export function DialogIA({
           </div>
         ) : (
           <details className="config-ia">
-            <summary>Configurar AI Horde</summary>
+            <summary>{t('Configurar AI Horde')}</summary>
             <fieldset disabled={testando || ocupado || Boolean(imagemPronta)}>
               <label>
-                Chave de API (opcional)
+                {t('Chave de API (opcional)')}
                 <input
                   type="password"
                   autoComplete="off"
@@ -500,35 +508,37 @@ export function DialogIA({
                   checked={guardar}
                   onChange={(evento) => atualizarChave(chave, evento.target.checked)}
                 />
-                Guardar a chave neste navegador
+                {t('Guardar a chave neste navegador')}
               </label>
               <button type="button" onClick={() => void testarChave()} disabled={!chave.trim()}>
-                Testar chave
+                {t('Testar chave')}
               </button>
             </fieldset>
             <p>
               <a href="https://aihorde.net/register" target="_blank" rel="noreferrer">
-                Obter uma chave no AI Horde
+                {t('Obter uma chave no AI Horde')}
               </a>
             </p>
-            {mensagemChave && <p role="status">{mensagemChave}</p>}
+            {mensagemChave && <p role="status">{t(mensagemChave)}</p>}
           </details>
         )}
         <p className="envio-ia">
           {nvidia ? (
-            'FLUX.1 Schnell gera uma imagem a partir da descrição e do estilo. Sua chave e o pedido passam pela Cloudflare para a NVIDIA. O uso segue os limites da sua conta na NVIDIA.'
+            t(
+              'FLUX.1 Schnell gera uma imagem a partir da descrição e do estilo. Sua chave e o pedido passam pela Cloudflare para a NVIDIA. O uso segue os limites da sua conta na NVIDIA.',
+            )
           ) : (
             <>
               {operacao === 'editar'
-                ? 'Envia a descrição e uma cópia da seleção ou do papel visível ao AI Horde.'
-                : 'Envia a descrição e as opções ao AI Horde.'}{' '}
-              O serviço usa computadores voluntários.
-              {anonimo && ' A fila sem conta tem menor prioridade.'}
+                ? t('Envia a descrição e uma cópia da seleção ou do papel visível ao AI Horde.')
+                : t('Envia a descrição e as opções ao AI Horde.')}{' '}
+              {t('O serviço usa computadores voluntários.')}
+              {anonimo && ` ${t('A fila sem conta tem menor prioridade.')}`}
               {anonimo &&
                 operacao === 'gerar' &&
-                ' O provedor compartilha a imagem e a descrição das gerações anônimas por texto.'}{' '}
+                ` ${t('O provedor compartilha a imagem e a descrição das gerações anônimas por texto.')}`}{' '}
               <a href="https://aihorde.net/terms/" target="_blank" rel="noreferrer">
-                Termos do AI Horde
+                {t('Termos do AI Horde')}
               </a>
             </>
           )}
@@ -536,18 +546,19 @@ export function DialogIA({
         {(andamento || mensagem) && (
           <div className="andamento-ia" role="status">
             {typeof andamento === 'string'
-              ? ROTULOS_PEDIDO[andamento]
+              ? t(ROTULOS_PEDIDO[andamento])
               : andamento
-                ? ROTULOS[andamento.fase]
-                : mensagem}
+                ? t(ROTULOS[andamento.fase])
+                : t(mensagem)}
             {typeof andamento === 'object' && andamento && (
               <>
-                {andamento.posicao !== undefined && ` Posição aproximada ${andamento.posicao}.`}
+                {andamento.posicao !== undefined &&
+                  ` ${t('Posição aproximada {posicao}.', { posicao: andamento.posicao })}`}
                 {andamento.segundos !== undefined &&
                   andamento.segundos > 0 &&
-                  ` Estimativa de ${Math.ceil(andamento.segundos)} segundos.`}
-                {andamento.semComputador && ' Aguardando um computador compatível.'}
-                {andamento.avisos?.map((aviso) => <div key={aviso}>{aviso}</div>)}
+                  ` ${t('Estimativa de {segundos} segundos.', { segundos: Math.ceil(andamento.segundos) })}`}
+                {andamento.semComputador && ` ${t('Aguardando um computador compatível.')}`}
+                {andamento.avisos?.map((aviso) => <div key={aviso}>{t(aviso)}</div>)}
               </>
             )}
           </div>
@@ -557,15 +568,15 @@ export function DialogIA({
             ref={previa}
             alt={
               imagemPronta.origem.provedor === 'NVIDIA'
-                ? 'Prévia do resultado da NVIDIA'
-                : 'Prévia do resultado do AI Horde'
+                ? t('Prévia do resultado da NVIDIA')
+                : t('Prévia do resultado do AI Horde')
             }
             style={{ display: 'block', maxWidth: '100%', maxHeight: 160, margin: '0 auto' }}
           />
         )}
         <div className="dialog-actions">
           <button type="button" onClick={fechar}>
-            {ocupado ? 'Continuar desenhando' : 'Fechar'}
+            {ocupado ? t('Continuar desenhando') : t('Fechar')}
           </button>
           {imagemPronta ? (
             <>
@@ -576,10 +587,10 @@ export function DialogIA({
                   definirMensagem('Imagem descartada.');
                 }}
               >
-                Descartar imagem
+                {t('Descartar imagem')}
               </button>
               <button type="button" className="primary-button" onClick={inserir}>
-                Inserir em nova camada
+                {t('Inserir em nova camada')}
               </button>
             </>
           ) : ocupado ? (
@@ -591,7 +602,7 @@ export function DialogIA({
                 cancelar();
               }}
             >
-              Cancelar pedido
+              {t('Cancelar pedido')}
             </button>
           ) : (
             <button
@@ -599,7 +610,7 @@ export function DialogIA({
               className="primary-button"
               disabled={!descricao.trim() || testando || (nvidia && !chaveNvidia.trim())}
             >
-              {nvidia ? 'Enviar à NVIDIA' : 'Enviar ao AI Horde'}
+              {nvidia ? t('Enviar à NVIDIA') : t('Enviar ao AI Horde')}
             </button>
           )}
         </div>
