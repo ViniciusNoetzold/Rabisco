@@ -12,7 +12,7 @@ Execute `npm install`, `npm test`, `npm run build:cloudflare` e os testes de nav
 
 ## Próxima etapa
 
-Planejar a 0.9, **Tutor Rabi**, com dicas, lições e modo de traçar por cima. Antes de integrar visão, definir prévia e consentimento para cada captura enviada, destino, tamanho e política de dados. As credenciais seguem em memória. Ampliar o contrato de comandos somente depois de definir limites e desfazer de cada operação.
+A 0.9 integra o **Tutor Rabi**, com dicas, lições e modo de traçar por cima. O [ponto de continuação da 0.9](CONTINUAR_0.9.md) registra a próxima etapa.
 
 ## Em outro computador
 

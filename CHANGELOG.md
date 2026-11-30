@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 0.9.0 — 2026-11-30 — Tutor Rabi
+
+- **IA › Tutor Rabi** oferece lições locais de formas, perspectiva e luz e sombra e explicações de ferramentas. **Traçar por cima** adiciona um guia leve e bloqueado, com uma camada de prática acima. Um desfazer remove as duas camadas.
+- O painel responde perguntas pelo OpenRouter e aceita uma captura reduzida do papel, mostrada antes da confirmação de envio. Respostas podem propor um guia, aplicado somente por ação da pessoa. A geração gratuita é a opção inicial e o Gemini com créditos é opcional.
+- Tutor e agente compartilham a chave em memória. O retorno de autenticação reabre o painel de origem. [Plano da 0.9](prompts/PROMPT_0.9.md)
+- Passaram 377 testes unitários, 22 cenários de regressão no Edge e a compilação de produção. O fluxo do tutor foi conferido com respostas simuladas, incluindo envio explícito de imagem, cancelamento, respostas inválidas e troca de documento. Desfazer os guias restaurou os pixels originais. Ao refazer, a maior diferença medida nas bordas suavizadas foi de um nível por canal de cor.
+
 ## 0.8.1 — 2026-11-30 — Modelo gratuito para desenhar
 
 - **Desenhe pra mim** usa **Gratuito (OpenRouter)** como opção inicial. O roteador escolhe entre modelos gratuitos com suporte ao formato solicitado. O seletor permite escolher Gemini 3.1 Flash-Lite com créditos. A escolha é mantida no painel para os próximos pedidos. [Roteador gratuito](https://openrouter.ai/docs/guides/routing/routers/free-router)

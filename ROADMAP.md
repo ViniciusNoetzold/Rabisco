@@ -13,10 +13,10 @@ Cada etapa deve ser utilizável, documentada e validada antes de iniciar a segui
 | 0.6    | AI Horde anônimo ou com chave própria, fila cancelável e geração e transformação em nova camada                                                             | Implementada (0.6.0)               |
 | 0.7    | Modelos locais sob demanda, seleção inteligente, remoção de fundo, apagar objeto e ampliação 3×                                                               | Implementada (0.7.0)               |
 | 0.8    | Agente “Desenhe pra mim” com planos por descrição, revisão, execução visível, continuidade por texto e desfazer                                               | Implementada (0.8.1)               |
-| 0.9    | Tutor Rabi, lições e modo de traçar por cima                                                                                                                  | Planejada                          |
+| 0.9    | Tutor Rabi, perguntas com captura confirmada, lições locais e guias para traçar por cima                                                                      | Implementada (0.9.0)               |
 | 1.0    | PWA, Tauri, i18n, acessibilidade ampliada, testes visuais, performance e documentação final                                                                   | Planejada                          |
 
-O [plano da 0.8](prompts/PROMPT_0.8.md) registra o contrato dos comandos e as etapas do agente. O [ponto de retomada](prompts/CONTINUAR_0.8.md) indica por onde continuar.
+O [plano da 0.9](prompts/PROMPT_0.9.md) registra as decisões do Tutor Rabi. O [ponto de retomada](prompts/CONTINUAR_0.9.md) indica por onde continuar.
 
 ## Próximos critérios de validação
 

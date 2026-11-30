@@ -1,0 +1,28 @@
+# Continuar depois da 0.9
+
+A versão 0.9 inclui **Tutor Rabi** na aba IA. Há lições locais de formas, perspectiva e luz e sombra, explicações de ferramentas, perguntas por texto e dicas com uma captura reduzida do papel confirmada pela pessoa. Os guias são adicionados com uma camada de prática e podem ser desfeitos juntos. [Plano](PROMPT_0.9.md) · [Guia de uso](../docs/guia-de-uso.md)
+
+O tutor e o agente compartilham a chave OpenRouter em memória. O modelo inicial é gratuito e há uma opção Gemini com créditos. O callback OAuth reabre o painel que iniciou a conexão. Testes de geração e visão usam respostas simuladas. A verificação com o serviço real exige a conta da pessoa e sua ação de envio.
+
+Cada push para `main` inicia o deploy do Cloudflare Pages. [Editor publicado](https://rabisco-editor.pages.dev/) · [Configuração do deploy](../docs/deploy-cloudflare.md)
+
+## Verificação da 0.9
+
+Passaram 377 testes unitários, 22 cenários de regressão no Edge e a compilação de produção do Cloudflare. A verificação do tutor usa respostas simuladas e inclui lições, pintura na prática, guia bloqueado, desfazer/refazer, perguntas com e sem imagem, confirmação de envio, cancelamento e troca de documento. O retorno OAuth foi conferido no modo estrito do React e o painel em 390 × 844 px.
+
+Desfazer um guia recuperou o papel original byte a byte. Ao refazer, as camadas, a opacidade e o bloqueio foram recuperados. A maior diferença de pixels medida foi de um nível por canal nas bordas suavizadas, compatível com arredondamento do Canvas. Guias usam o orçamento de histórico de 96 MiB, incluindo duas camadas novas.
+
+## Próxima etapa
+
+Planejar a 1.0 com PWA, distribuição desktop Tauri, internacionalização, acessibilidade e validação de desempenho. Definir primeiro os critérios de instalação e atualização, os idiomas iniciais e os sistemas de desktop. Conferir as licenças e a documentação atuais antes de adicionar dependências.
+
+## Em outro computador
+
+```powershell
+git clone https://github.com/ViniciusNoetzold/Rabisco.git
+cd Rabisco
+npm install
+npm run dev
+```
+
+Valide mudanças com `npm test`, `npm run build:cloudflare` e os testes de navegador pertinentes. O script de publicação preserva os modelos e divide o LaMa conforme o limite de tamanho do Pages.

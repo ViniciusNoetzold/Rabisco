@@ -41,6 +41,8 @@ interface RibbonProps {
   iaOcupada: boolean;
   idPainelDesenho?: string;
   onAlternarDesenho(): void;
+  idPainelRabi?: string;
+  onAlternarRabi(): void;
   onColar(): void;
   onColarDe(): void;
   alternarTelaInteira(): void;
@@ -64,6 +66,8 @@ export function Ribbon({
   iaOcupada,
   idPainelDesenho,
   onAlternarDesenho,
+  idPainelRabi,
+  onAlternarRabi,
   onColar,
   onColarDe,
   alternarTelaInteira,
@@ -101,7 +105,7 @@ export function Ribbon({
       >
         {tab === 'IA' ? (
           <>
-            <RibbonGroup title="Imagem com IA">
+            <RibbonGroup title="Imagem com IA" chave="imagem-ia" prioridade={0} icone="picture">
               <button
                 type="button"
                 className="ribbon-large"
@@ -129,6 +133,19 @@ export function Ribbon({
               >
                 <Icon name="pencil" className="large-icon" />
                 <span>Desenhe pra mim</span>
+              </button>
+            </RibbonGroup>
+            <RibbonGroup title="Aprender" chave="tutor-rabi" prioridade={2} icone="information">
+              <button
+                type="button"
+                className="ribbon-large"
+                aria-expanded={Boolean(idPainelRabi)}
+                aria-controls={idPainelRabi}
+                onClick={onAlternarRabi}
+                disabled={carregando}
+              >
+                <Icon name="information" className="large-icon" />
+                <span>Tutor Rabi</span>
               </button>
             </RibbonGroup>
             <RibbonGroup title="IA local" chave="ia-local" prioridade={1} icone="picture">

@@ -11,7 +11,7 @@ export const LIMITE_DESCRICAO_DESENHO = 2000;
 const LIMITE_BYTES_PEDIDO = 128 * 1024;
 const LIMITE_BYTES_RESPOSTA = 128 * 1024;
 const LIMITE_TOKENS_RESPOSTA = 8192;
-const ENDPOINT_DESENHO = 'https://openrouter.ai/api/v1/chat/completions';
+const ENDPOINT_CHAT_OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
 
 function objetoEstrito(properties: Record<string, object>) {
   return {
@@ -30,35 +30,43 @@ const camposComuns = {
   cor: { type: 'string', description: 'Cor no formato hexadecimal #RRGGBB.' },
   espessura: { type: 'integer', description: 'Espessura de 1 a 32 pixels.' },
 };
+const esquemaPassos = {
+  type: 'array',
+  items: {
+    anyOf: [
+      objetoEstrito({
+        ...camposComuns,
+        tipo: { type: 'string', enum: ['forma'] },
+        forma: { type: 'string', enum: ['linha', 'retangulo', 'elipse'] },
+        inicio: ponto,
+        fim: ponto,
+        preenchida: { type: 'boolean' },
+      }),
+      objetoEstrito({
+        ...camposComuns,
+        tipo: { type: 'string', enum: ['traco'] },
+        pontos: { type: 'array', items: ponto, description: 'De 1 a 64 pontos ordenados.' },
+      }),
+    ],
+  },
+};
+
+export function esquemaPlanoDesenho(limitePassos = 24) {
+  return objetoEstrito({
+    versao: { type: 'integer', minimum: 1, maximum: 1 },
+    passos: {
+      ...esquemaPassos,
+      description: `Sequência com 1 a ${limitePassos} passos de desenho.`,
+    },
+  });
+}
+
 const formatoPlano = {
   type: 'json_schema',
   json_schema: {
     name: 'plano_rabisco',
     strict: true,
-    schema: objetoEstrito({
-      versao: { type: 'integer', minimum: 1, maximum: 1 },
-      passos: {
-        type: 'array',
-        description: 'Sequência com 1 a 24 passos de desenho.',
-        items: {
-          anyOf: [
-            objetoEstrito({
-              ...camposComuns,
-              tipo: { type: 'string', enum: ['forma'] },
-              forma: { type: 'string', enum: ['linha', 'retangulo', 'elipse'] },
-              inicio: ponto,
-              fim: ponto,
-              preenchida: { type: 'boolean' },
-            }),
-            objetoEstrito({
-              ...camposComuns,
-              tipo: { type: 'string', enum: ['traco'] },
-              pontos: { type: 'array', items: ponto, description: 'De 1 a 64 pontos ordenados.' },
-            }),
-          ],
-        },
-      },
-    }),
+    schema: esquemaPlanoDesenho(),
   },
 };
 
@@ -81,12 +89,48 @@ interface PedidoDesenho {
   anterior?: readonly unknown[];
 }
 
-interface RespostaDesenho {
+export interface RespostaChatOpenRouter {
   error?: unknown;
   choices?: Array<{
     finish_reason?: unknown;
     message?: { content?: unknown; refusal?: unknown };
   }>;
+}
+
+export function preferenciasModeloOpenRouter(modelo: ModeloDesenho) {
+  if (typeof modelo !== 'string' || !Object.hasOwn(MODELOS_DESENHO, modelo)) {
+    throw new Error('Escolha uma das opções de modelo do Rabisco.');
+  }
+  return {
+    require_parameters: true,
+    data_collection: 'deny',
+    ...(modelo === MODELO_GEMINI ? { only: ['google-ai-studio', 'google-vertex'] } : {}),
+  };
+}
+
+export function validarChaveOpenRouter(entrada: string): string {
+  const chave = entrada.trim();
+  if (!/^[!-~]{1,512}$/.test(chave)) {
+    throw new Error('Informe uma chave de API válida do OpenRouter.');
+  }
+  return chave;
+}
+
+export function enviarChatOpenRouter(
+  chave: string,
+  body: string,
+  signal: AbortSignal,
+): Promise<Response> {
+  return fetch(ENDPOINT_CHAT_OPENROUTER, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
+    body,
+    credentials: 'omit',
+    cache: 'no-store',
+    redirect: 'error',
+    referrerPolicy: 'no-referrer',
+    signal,
+  });
 }
 
 /** Limita bytes do corpo durante a leitura, inclusive quando não há Content-Length. */
@@ -149,15 +193,10 @@ export async function gerarPlanoDesenho(
     throw new Error(`Descreva o desenho em até ${LIMITE_DESCRICAO_DESENHO} caracteres.`);
   }
   const { largura, altura, anterior, modelo = MODELO_DESENHO } = pedido;
-  if (typeof modelo !== 'string' || !Object.hasOwn(MODELOS_DESENHO, modelo)) {
-    throw new Error('Escolha uma das opções de modelo do Rabisco.');
-  }
+  const provider = preferenciasModeloOpenRouter(modelo);
   const papel = { width: largura, height: altura };
   validarPapelPlanoDesenho(papel);
-  const chave = pedido.chave.trim();
-  if (!/^[!-~]{1,512}$/.test(chave)) {
-    throw new Error('Informe uma chave de API válida do OpenRouter.');
-  }
+  const chave = validarChaveOpenRouter(pedido.chave);
   if (anterior !== undefined) {
     if (!Array.isArray(anterior) || anterior.length === 0) {
       throw new Error('O contexto do desenho está inválido. Gere uma nova sequência.');
@@ -172,11 +211,7 @@ export async function gerarPlanoDesenho(
       { role: 'user', content: conteudoPedido },
     ],
     response_format: formatoPlano,
-    provider: {
-      require_parameters: true,
-      data_collection: 'deny',
-      ...(modelo === MODELO_GEMINI ? { only: ['google-ai-studio', 'google-vertex'] } : {}),
-    },
+    provider,
     stream: false,
     max_tokens: LIMITE_TOKENS_RESPOSTA,
   });
@@ -186,16 +221,7 @@ export async function gerarPlanoDesenho(
 
   let resposta: Response;
   try {
-    resposta = await fetch(ENDPOINT_DESENHO, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
-      body,
-      credentials: 'omit',
-      cache: 'no-store',
-      redirect: 'error',
-      referrerPolicy: 'no-referrer',
-      signal: sinal,
-    });
+    resposta = await enviarChatOpenRouter(chave, body, sinal);
   } catch {
     verificarCancelamento(sinal);
     throw new Error(
@@ -205,9 +231,12 @@ export async function gerarPlanoDesenho(
   verificarCancelamento(sinal);
   if (!resposta.ok) throw falhaHttp(resposta.status);
 
-  let dados: RespostaDesenho | null;
+  let dados: RespostaChatOpenRouter | null;
   try {
-    dados = (await lerJsonOpenRouter(resposta, LIMITE_BYTES_RESPOSTA)) as RespostaDesenho | null;
+    dados = (await lerJsonOpenRouter(
+      resposta,
+      LIMITE_BYTES_RESPOSTA,
+    )) as RespostaChatOpenRouter | null;
   } catch {
     verificarCancelamento(sinal);
     throw new Error('O OpenRouter devolveu uma resposta inválida ou grande demais.');

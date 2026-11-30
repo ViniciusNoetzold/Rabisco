@@ -53,6 +53,7 @@ import type {
   EditorApi,
   FonteAscii,
   FonteIALocal,
+  FonteRabi,
   OperacaoImagemIALocal,
   SessaoDesenhoAgente,
 } from './editorTypes';
@@ -881,6 +882,51 @@ export class EditorController implements EditorApi, NucleoEditor {
 
   contextoIA(): string {
     return `${this.doc.id}:${this.geracaoDoPapel}`;
+  }
+
+  capturarPapelRabi(): FonteRabi | null {
+    if (!this.disponivel() || this.colagem.ativa || this.ferramentas.ativa.temPendente?.()) {
+      return null;
+    }
+    const fonte = this.compostoConfirmado();
+    const escala = Math.min(1, 512 / Math.max(this.doc.width, this.doc.height));
+    const tela = document.createElement('canvas');
+    tela.width = Math.max(1, Math.round(this.doc.width * escala));
+    tela.height = Math.max(1, Math.round(this.doc.height * escala));
+    tela.getContext('2d')!.drawImage(fonte, 0, 0, tela.width, tela.height);
+    return { tela, contexto: this.contextoIA(), revisao: this.revisaoAtual() };
+  }
+
+  aplicarGuiaRabi(entrada: unknown, origem?: Pick<FonteRabi, 'contexto' | 'revisao'>): boolean {
+    if (
+      !this.disponivel() ||
+      this.colagem.ativa ||
+      this.ferramentas.ativa.temPendente?.() ||
+      this.calculoFiltro ||
+      this.resultadoFiltro ||
+      (origem && (origem.contexto !== this.contextoIA() || origem.revisao !== this.revisaoAtual()))
+    )
+      return false;
+
+    const passos = validarPlanoDesenho(entrada, this.doc, 2);
+    const guia = novoId('camada');
+    const pratica = novoId('camada');
+    return this.executar({
+      tipo: 'Lote',
+      rotulo: 'Guia do Rabi',
+      comandos: [
+        {
+          tipo: 'NovaCamada',
+          id: guia,
+          nome: 'Guia do Rabi',
+          acimaDe: this.doc.layers.at(-1)?.id,
+          propriedades: { grupo: '' },
+        },
+        ...passos.map(({ comando }) => comando),
+        { tipo: 'AlterarCamada', id: guia, propriedades: { opacity: 0.28, locked: true } },
+        { tipo: 'NovaCamada', id: pratica, nome: 'Prática com Rabi', acimaDe: guia },
+      ],
+    });
   }
 
   iniciarDesenhoAgente(entrada: unknown): SessaoDesenhoAgente | null {

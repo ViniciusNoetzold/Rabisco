@@ -22,7 +22,7 @@ function base64url(bytes: Uint8Array): string {
     .replace(/=+$/, '');
 }
 
-export async function iniciarAutenticacaoOpenRouter(): Promise<void> {
+export async function iniciarAutenticacaoOpenRouter(painel?: 'rabi'): Promise<void> {
   const { href, origin, pathname } = window.location;
   const origem = new URL(href);
   if (origem.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(origem.hostname)) {
@@ -39,6 +39,7 @@ export async function iniciarAutenticacaoOpenRouter(): Promise<void> {
     const callback = new URL(origin);
     callback.pathname = pathname;
     callback.searchParams.set(PARAMETRO_CALLBACK, 'openrouter');
+    if (painel) callback.searchParams.set('rabisco_painel', painel);
     const url = new URL('https://openrouter.ai/auth');
     url.search = new URLSearchParams({
       callback_url: callback.href,
@@ -64,6 +65,7 @@ export async function receberAutenticacaoOpenRouter(): Promise<string | null> {
   const negado = url.searchParams.has('error');
   for (const campo of [
     PARAMETRO_CALLBACK,
+    'rabisco_painel',
     'code',
     'state',
     'error',

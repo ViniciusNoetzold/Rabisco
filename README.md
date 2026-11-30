@@ -9,7 +9,7 @@
 Um editor de desenho no navegador com a simplicidade e a cara do paint da era Windows 7,
 mais camadas, colagens, filtros e geração de imagens com IA em uma nova camada.
 
-![Versão](https://img.shields.io/badge/versão-0.8.1-3083c5)
+![Versão](https://img.shields.io/badge/versão-0.9.0-3083c5)
 ![Testes](https://img.shields.io/badge/testes-Vitest_e_Playwright-70a54a)
 ![Local-first](https://img.shields.io/badge/arquivos-guardados_no_dispositivo-f6c94d)
 ![Idioma](https://img.shields.io/badge/interface-português_do_Brasil-e24b4b)
@@ -177,7 +177,7 @@ Use `Ctrl+F` para repetir o último filtro. A lista completa está em **Uma ajud
 | 0.6    | **AI Horde** sem cadastro ou com chave própria, fila cancelável e geração e transformação em nova camada            |    ✅    |
 | 0.7    | IA local no navegador: remover fundo, seleção por clique, apagar objeto e ampliar 3×                                    |    ✅    |
 | 0.8    | **"Desenhe pra mim"** com planos por descrição, revisão das etapas, execução visível, pausa e desfazer                 |    ✅    |
-| 0.9    | **Rabi**, o tutor que olha seu desenho, dá dicas e propõe lições                                                        |    🔜    |
+| 0.9    | **Rabi**, com perguntas, dicas sobre o desenho, lições locais e guias para traçar por cima                              |    ✅    |
 | 1.0    | Instalável (PWA e desktop com Tauri), outros idiomas, acessibilidade                                                    |    🔜    |
 
 **Para não nos perdermos:** a ideia original e os pilares estão em [docs/IDEIA.md](docs/IDEIA.md), as ferramentas e bibliotecas pesquisadas (com licença e versão em que entram) em [docs/FERRAMENTAS.md](docs/FERRAMENTAS.md), e tudo o que falta para o sistema ficar completo em [docs/MELHORIAS.md](docs/MELHORIAS.md).

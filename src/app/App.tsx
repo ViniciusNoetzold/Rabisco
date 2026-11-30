@@ -64,6 +64,9 @@ const PainelDesenhoAgente = lazy(() =>
     default: PainelDesenhoAgente,
   })),
 );
+const PainelRabi = lazy(() =>
+  import('./components/PainelRabi').then(({ PainelRabi }) => ({ default: PainelRabi })),
+);
 
 function editandoTexto(alvo: EventTarget | null) {
   return (
@@ -95,11 +98,15 @@ export default function App() {
   const [dialog, setDialog] = useState<EditorDialogKind>(null);
   const [painelIA, definirPainelIA] = useState<'fechado' | 'aberto' | 'oculto'>('fechado');
   const [iaOcupada, definirIaOcupada] = useState(false);
-  const [painelDesenho, definirPainelDesenho] = useState(false);
-  const painelDesenhoVisivel = painelDesenho && !telaInteira;
+  const [painelAssistente, definirPainelAssistente] = useState<'desenho' | 'rabi' | null>(null);
+  const painelDesenhoVisivel = painelAssistente === 'desenho' && !telaInteira;
+  const painelRabiVisivel = painelAssistente === 'rabi' && !telaInteira;
   const [chaveOpenRouter, definirChaveOpenRouter] = useState('');
   const ultimoPlanoDesenho = useRef<PlanoDesenhoAplicado>(null);
   const retornoOpenRouter = useRef<Promise<string | null> | null>(null);
+  const retornarAoRabi = useRef(
+    new URL(location.href).searchParams.get('rabisco_painel') === 'rabi',
+  );
   const [painelIALocal, definirPainelIALocal] = useState<{
     operacao: OperacaoIALocal;
     fonte: FonteIALocal;
@@ -159,13 +166,15 @@ export default function App() {
         retornoOpenRouter.current = null;
         if (chave) {
           definirChaveOpenRouter(chave);
-          definirPainelDesenho(true);
+          if (retornarAoRabi.current) setTab('IA');
+          definirPainelAssistente(retornarAoRabi.current ? 'rabi' : 'desenho');
         }
       },
       (erro: unknown) => {
         if (!ativo) return;
         retornoOpenRouter.current = null;
-        definirPainelDesenho(true);
+        if (retornarAoRabi.current) setTab('IA');
+        definirPainelAssistente(retornarAoRabi.current ? 'rabi' : 'desenho');
         notify(erro instanceof Error ? erro.message : 'Conecte novamente ao OpenRouter.');
       },
     );
@@ -543,7 +552,13 @@ export default function App() {
         }
         iaOcupada={iaOcupada}
         idPainelDesenho={painelDesenhoVisivel ? 'painel-desenhe' : undefined}
-        onAlternarDesenho={() => definirPainelDesenho((aberto) => !aberto)}
+        onAlternarDesenho={() =>
+          definirPainelAssistente((atual) => (atual === 'desenho' ? null : 'desenho'))
+        }
+        idPainelRabi={painelRabiVisivel ? 'painel-rabi' : undefined}
+        onAlternarRabi={() =>
+          definirPainelAssistente((atual) => (atual === 'rabi' ? null : 'rabi'))
+        }
         onConverterAscii={() =>
           run(() => {
             const fonte = editor.current?.obterFonteAscii();
@@ -556,7 +571,11 @@ export default function App() {
         run={run}
       />
 
-      <div className="workbench" data-painel-desenho={painelDesenhoVisivel ? '' : undefined}>
+      <div
+        className="workbench"
+        data-painel-desenho={painelDesenhoVisivel ? '' : undefined}
+        data-painel-rabi={painelRabiVisivel ? '' : undefined}
+      >
         <div className="document-area">
           <div className="document-toolbar">
             <span>
@@ -607,7 +626,24 @@ export default function App() {
               definirChave={definirChaveOpenRouter}
               ultimoPlano={ultimoPlanoDesenho}
               modalAberto={modalAberto}
-              fechar={() => definirPainelDesenho(false)}
+              fechar={() => definirPainelAssistente(null)}
+            />
+          </Suspense>
+        )}
+        {painelRabiVisivel && (
+          <Suspense fallback={<CarregandoDiscreto />}>
+            <PainelRabi
+              id="painel-rabi"
+              editor={editor}
+              info={info}
+              chave={chaveOpenRouter}
+              definirChave={definirChaveOpenRouter}
+              modalAberto={modalAberto}
+              iniciarEmPerguntar={retornarAoRabi.current}
+              fechar={() => {
+                retornarAoRabi.current = false;
+                definirPainelAssistente(null);
+              }}
             />
           </Suspense>
         )}

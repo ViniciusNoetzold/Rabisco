@@ -144,9 +144,9 @@ function areaDoPasso(comando: PassoDesenho['comando']) {
   return area;
 }
 
-export function validarPapelPlanoDesenho(papel: Papel): number {
+export function validarPapelPlanoDesenho(papel: Papel, camadasNovas: 1 | 2 = 1): number {
   validarDimensoes(papel.width, papel.height);
-  const bytesCamada = papel.width * papel.height * 4;
+  const bytesCamada = papel.width * papel.height * 4 * camadasNovas;
   if (bytesCamada > LIMITE_BYTES_HISTORICO) {
     throw new Error('A camada de desenho excede o limite de 96 MiB do histórico. Diminua o papel.');
   }
@@ -154,8 +154,12 @@ export function validarPapelPlanoDesenho(papel: Papel): number {
 }
 
 /** Valida o plano inteiro antes de entregar qualquer comando ao editor. */
-export function validarPlanoDesenho(entrada: unknown, papel: Papel): PassoDesenho[] {
-  let bytesHistorico = validarPapelPlanoDesenho(papel);
+export function validarPlanoDesenho(
+  entrada: unknown,
+  papel: Papel,
+  camadasNovas: 1 | 2 = 1,
+): PassoDesenho[] {
+  let bytesHistorico = validarPapelPlanoDesenho(papel, camadasNovas);
   if (!objetoJson(entrada) || !temCampos(entrada, ['versao', 'passos']) || entrada.versao !== 1) {
     throw new Error('Use um plano de desenho da versão 1 com os campos versão e passos.');
   }

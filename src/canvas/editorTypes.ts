@@ -31,6 +31,12 @@ export interface FonteIALocal {
 
 export type OperacaoImagemIALocal = 'fundo' | 'objeto' | 'ampliar';
 
+export interface FonteRabi {
+  tela: HTMLCanvasElement;
+  contexto: string;
+  revisao: number;
+}
+
 export interface SessaoDesenhoAgente {
   readonly camada: string;
   readonly rotulos: readonly string[];
@@ -92,6 +98,8 @@ export interface EditorApi {
   contextoIA(): string;
   revisaoAtual(): number;
   iniciarDesenhoAgente(entrada: unknown): SessaoDesenhoAgente | null;
+  capturarPapelRabi(): FonteRabi | null;
+  aplicarGuiaRabi(entrada: unknown, origem?: Pick<FonteRabi, 'contexto' | 'revisao'>): boolean;
   prepararFonteIA(maxLado?: number): HTMLCanvasElement | null;
   adicionarImagemIA(imagem: PixelBuffer, origem: MetadadosIA, contexto: string): boolean;
   obterFonteIALocal(): FonteIALocal | null;

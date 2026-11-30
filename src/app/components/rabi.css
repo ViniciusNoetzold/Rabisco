@@ -1,0 +1,298 @@
+.workbench[data-painel-rabi] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto clamp(264px, 25vw, 356px);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.painel-rabi {
+  grid-column: 3;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: #f5f8fb;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.rabi-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 12px;
+  background: #e8f2f9;
+}
+
+.rabi-cabecalho h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rabi-cabecalho button {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.rabi-abas {
+  display: flex;
+  gap: 3px;
+  padding: 2px 9px 0;
+  border-bottom: 1px solid var(--line);
+  background: #e8f2f9;
+}
+
+.rabi-abas button {
+  padding: 4px 8px;
+  border-radius: 4px 4px 0 0;
+  font-size: 12px;
+}
+
+.rabi-abas button[aria-selected='true'] {
+  background: #f5f8fb;
+  border-color: #84abc5;
+  border-bottom-color: #f5f8fb;
+  font-weight: 600;
+}
+
+.rabi-abas button:focus-visible,
+.rabi-cabecalho h2:focus-visible,
+.rabi-formulario textarea:focus-visible,
+.rabi-ferramentas summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.rabi-corpo {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.rabi-licao,
+.rabi-formulario,
+.rabi-ferramentas {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+.rabi-licao > button {
+  justify-self: start;
+}
+
+.rabi-licao label,
+.rabi-formulario label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.rabi-licao p,
+.rabi-formulario p,
+.rabi-ferramentas p,
+.rabi-conversa p {
+  margin: 0;
+}
+
+.rabi-licao select,
+.rabi-formulario :is(textarea, input, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.rabi-formulario textarea {
+  min-height: 58px;
+  resize: vertical;
+}
+
+.rabi-etapa {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  padding: 10px;
+  background: #fff7e6;
+  border: 1px solid #ead4a4;
+  border-radius: 4px;
+}
+
+.rabi-etapa h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.rabi-etapa-contagem {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  color: #6d572b;
+  font-size: 12px;
+}
+
+.rabi-etapa .rabi-feita {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+  font-weight: 400;
+}
+
+.rabi-acoes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.painel-rabi :is(.rabi-acoes button, .rabi-ferramenta, .rabi-destaque) {
+  min-height: 26px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.painel-rabi .rabi-destaque:not(:disabled) {
+  border-color: #6091b3;
+}
+
+.rabi-ferramenta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.rabi-ferramentas details {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+
+.rabi-ferramentas summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.rabi-ferramentas p {
+  margin: 6px 0;
+}
+
+.rabi-formulario fieldset {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+}
+
+.rabi-formulario small {
+  color: #486477;
+  font-size: 11px;
+}
+
+.rabi-aviso-envio {
+  border-left: 2px solid #aac6d8;
+  padding-left: 8px;
+  color: #344f62;
+  font-size: 12px;
+}
+
+.rabi-previa {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+  min-width: 0;
+  margin: 0;
+}
+
+.rabi-previa img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 160px;
+  border: 1px solid var(--line);
+  background: white;
+}
+
+.rabi-previa figcaption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 11px;
+}
+
+.rabi-conversa article {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rabi-conversa strong {
+  display: block;
+}
+
+.rabi-conversa .rabi-pergunta {
+  border-left: 2px solid #aac6d8;
+  padding-left: 8px;
+  color: #344f62;
+}
+
+.rabi-conversa ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.rabi-conversa button {
+  justify-self: start;
+}
+
+.rabi-mensagem {
+  margin: 0;
+  padding: 7px 12px;
+  border-top: 1px solid var(--line);
+  background: #eef4f9;
+}
+
+.rabi-mensagem:empty {
+  padding: 0;
+  border: 0;
+}
+
+.rabi-chat-mensagem:empty {
+  position: absolute;
+}
+
+@media (max-width: 960px) {
+  .workbench[data-painel-rabi] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) min(58%, clamp(168px, 42dvh, 320px));
+  }
+
+  .painel-rabi {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}

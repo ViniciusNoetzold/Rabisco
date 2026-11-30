@@ -41,6 +41,14 @@ Tudo o que dá para fazer hoje, ferramenta por ferramenta. Visão geral e instal
 - **Matiz, saturação e luminosidade** controla as cores e o brilho. **Preto e branco** permite misturar os canais. **Sépia**, **Limiar** e **Posterizar** convertem as cores com a intensidade, o limite ou a quantidade de níveis escolhidos.
 - Em **Desfoque**, ajuste o raio do gaussiano ou o raio e o ângulo do desfoque de movimento. Em **Detalhes**, use **Nitidez**, **Adicionar ruído**, **Reduzir ruído (mediana)**, **Detectar bordas (Sobel)** ou **Relevo**. Os pixels vizinhos ajudam no cálculo das bordas sem ampliar a seleção.
 
+## Tutor Rabi (0.9)
+
+Abra **IA › Tutor Rabi**. Em **Lições**, escolha formas, perspectiva ou luz e sombra. Siga as instruções e marque os passos conforme pratica. **Traçar por cima** adiciona uma camada de guia com opacidade de 28% e uma camada de prática acima, pronta para desenhar. O guia fica bloqueado. Use o olho no painel Camadas para escondê-lo ou `Ctrl+Z` para desfazer sua inserção junto com a camada de prática.
+
+Em **Ferramentas**, consulte as explicações locais do editor. Em **Perguntar**, escreva sua dúvida e conecte uma conta OpenRouter ou informe a chave. A escolha inicial é **Gratuito (OpenRouter)**. O painel informa os destinatários e os dados antes de enviar.
+
+**Olhar meu desenho** prepara uma captura de até 512 px por lado. Confira a imagem e use **Enviar pergunta e imagem** para incluí-la no pedido. Remova a captura para enviar apenas texto. O histórico da conversa é mantido durante o uso do painel. Se o tutor propuser um guia, confirme sua adição para praticar no papel. [Plano da 0.9](../prompts/PROMPT_0.9.md)
+
 ## Desenhe pra mim (0.8)
 
 Abra **IA › Desenhe pra mim** e descreva o que quer desenhar. Conecte sua conta do OpenRouter ou informe uma chave própria. A chave fica em memória durante a sessão. O modelo inicial é **Gratuito (OpenRouter)**, sujeito à disponibilidade e à cota do serviço. Você também pode escolher **Gemini 3.1 Flash-Lite (créditos)**. A autorização permite configurar limites para a chave. [Modelos gratuitos](https://openrouter.ai/collections/free-models) · [Conta e créditos](https://openrouter.ai/settings/credits)
