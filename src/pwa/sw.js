@@ -75,7 +75,9 @@ self.addEventListener('fetch', (evento) => {
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
   if (requisicao.mode === 'navigate') {
-    evento.respondWith(abrirEditor(requisicao));
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      evento.respondWith(abrirEditor(requisicao));
+    }
     return;
   }
 

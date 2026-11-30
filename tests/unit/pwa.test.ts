@@ -217,9 +217,12 @@ describe('PWA do Rabisco', () => {
     const api = new Request(`${ORIGEM}/api/ia/nvidia/chat`, { method: 'POST' });
     const navegarApi = new Request(`${ORIGEM}/api/ia/nvidia/chat`);
     Object.defineProperty(navegarApi, 'mode', { value: 'navigate' });
+    const abrirAvisos = new Request(`${ORIGEM}/THIRD_PARTY_NOTICES.txt`);
+    Object.defineProperty(abrirAvisos, 'mode', { value: 'navigate' });
     const provedor = new Request('https://openrouter.ai/api/v1/models');
     await expect(worker.disparar('fetch', api)).resolves.toBeUndefined();
     await expect(worker.disparar('fetch', navegarApi)).resolves.toBeUndefined();
+    await expect(worker.disparar('fetch', abrirAvisos)).resolves.toBeUndefined();
     await expect(worker.disparar('fetch', provedor)).resolves.toBeUndefined();
     expect(worker.requisicaoRede).toHaveBeenCalledOnce();
   });
