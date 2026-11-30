@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import type { DocumentInfo, EditorApi } from '../../canvas/CanvasSurface';
 import { useEditor } from '../store';
+import { VERSAO_RABISCO } from '../versao';
 import { FileMenu } from './FileMenu';
 import { Icon, Logo, type RunAction } from './Primitives';
 import { hints, nomeDaFerramenta } from './editorUi';
@@ -112,7 +113,7 @@ export function EditorChrome({
         <button className="learn-link" onClick={() => onDialog('help')}>
           <span className="little-spark">✧</span> Uma ajudinha?
         </button>
-        <span className="version-label">Versão 0.7.0</span>
+        <span className="version-label">Versão {VERSAO_RABISCO}</span>
       </nav>
     </>
   );

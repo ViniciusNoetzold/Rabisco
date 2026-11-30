@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { EditorApi } from '../../canvas/editorTypes';
 import { LIMITE_PROMPT_IA, type MetadadosIA } from '../../document/metadadosIA';
+import { ESTILOS_IA, montarPromptIA, type EstiloIA } from '../../ia/estilos';
 import { processarPedidoIA, type AndamentoIA } from '../../ia/fila';
 import { CHAVE_ANONIMA_HORDE, criarClienteHorde, type PedidoHorde } from '../../ia/horde';
 import type { PixelBuffer } from '../../layers/types';
@@ -60,16 +61,23 @@ interface ImagemPronta {
   editor: EditorApi;
   contexto: string;
   pixels: PixelBuffer;
+  imagem: Blob;
   origem: MetadadosIA;
 }
 
 export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Props) {
   const titulo = useId();
+  const ajudaEstilo = useId();
   const janela = useRef<HTMLDialogElement>(null);
+  const previa = useRef<HTMLImageElement>(null);
   const pedidoAtual = useRef<AbortController | null>(null);
   const testeAtual = useRef<AbortController | null>(null);
   const [descricao, definirDescricao] = useState('');
   const [operacao, definirOperacao] = useState<MetadadosIA['operacao']>('gerar');
+  const [estilos, definirEstilos] = useState<Record<MetadadosIA['operacao'], EstiloIA>>({
+    gerar: 'ilustracao',
+    editar: 'livre',
+  });
   const [tamanho, definirTamanho] = useState<keyof typeof TAMANHOS>('quadrado');
   const [forca, definirForca] = useState(55);
   const [semente, definirSemente] = useState('');
@@ -91,6 +99,17 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
     dialogo.showModal();
     return () => dialogo.close();
   }, [aberto]);
+
+  useLayoutEffect(() => {
+    const elemento = previa.current;
+    if (!aberto || !elemento || !imagemPronta) return;
+    const url = URL.createObjectURL(imagemPronta.imagem);
+    elemento.src = url;
+    return () => {
+      elemento.removeAttribute('src');
+      URL.revokeObjectURL(url);
+    };
+  }, [aberto, imagemPronta]);
 
   useEffect(
     () => () => {
@@ -135,14 +154,14 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
 
   async function enviar() {
     const destino = editor.current;
-    const prompt = descricao.trim();
-    if (!destino || !prompt || pedidoAtual.current || imagemPronta) return;
+    if (!destino || !descricao.trim() || pedidoAtual.current || imagemPronta) return;
     const controle = new AbortController();
     pedidoAtual.current = controle;
     definirOcupada(true);
     definirMensagem('');
     definirAndamento('preparando');
     try {
+      const prompt = montarPromptIA(descricao, estilos[operacao]);
       const contexto = destino.contextoIA();
       const [width, height] = TAMANHOS[tamanho];
       const pedido: PedidoHorde = {
@@ -191,6 +210,7 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
         editor: destino,
         contexto,
         pixels: { width: largura, height: altura, data: pixels },
+        imagem: resultado.imagem,
         origem: {
           provedor: 'AI Horde',
           prompt,
@@ -295,6 +315,23 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
               required
             />
           </label>
+          <label>
+            Estilo
+            <select
+              value={estilos[operacao]}
+              aria-describedby={ajudaEstilo}
+              onChange={(evento) => {
+                const estilo = evento.target.value as EstiloIA;
+                definirEstilos((atuais) => ({ ...atuais, [operacao]: estilo }));
+              }}
+            >
+              {Object.entries(ESTILOS_IA).map(([id, { rotulo }]) => (
+                <option key={id} value={id}>
+                  {rotulo}
+                </option>
+              ))}
+            </select>
+          </label>
           {operacao === 'editar' && (
             <label>
               Força da transformação
@@ -319,6 +356,10 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
               onChange={(evento) => definirSemente(evento.target.value)}
             />
           </label>
+          <p className="largura-ia" id={ajudaEstilo}>
+            O estilo acrescenta instruções à descrição enviada. Em Livre, vale só o que você
+            escreveu.
+          </p>
         </fieldset>
         <details className="config-ia">
           <summary>Configurar AI Horde</summary>
@@ -384,6 +425,13 @@ export function DialogIA({ aberto, editor, fechar, avisar, definirOcupada }: Pro
               </>
             )}
           </div>
+        )}
+        {imagemPronta && (
+          <img
+            ref={previa}
+            alt="Prévia do resultado do AI Horde"
+            style={{ display: 'block', maxWidth: '100%', maxHeight: 160, margin: '0 auto' }}
+          />
         )}
         <div className="dialog-actions">
           <button type="button" onClick={fechar}>

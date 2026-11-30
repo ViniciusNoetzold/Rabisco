@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { VERSAO_RABISCO } from '../../src/app/versao';
 import {
   CHAVE_ANONIMA_HORDE,
   criarClienteHorde,
@@ -35,7 +36,9 @@ describe('cliente do AI Horde', () => {
     expect(url).toBe(`${api}/generate/async`);
     expect(opcoes).toMatchObject({ method: 'POST', credentials: 'omit', redirect: 'error' });
     expect(cabecalhos.get('apikey')).toBe(CHAVE_ANONIMA_HORDE);
-    expect(cabecalhos.get('Client-Agent')).toMatch(/^Rabisco:0\.6\.0:https:\/\/github\.com\//);
+    expect(cabecalhos.get('Client-Agent')).toBe(
+      `Rabisco:${VERSAO_RABISCO}:https://github.com/ViniciusNoetzold/Rabisco`,
+    );
     expect(cabecalhos.get('Content-Type')).toBe('application/json');
     expect(JSON.parse(String(opcoes?.body))).toEqual({
       prompt: pedido.prompt,

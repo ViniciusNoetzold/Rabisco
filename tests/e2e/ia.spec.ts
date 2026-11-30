@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
+import { montarPromptIA } from '../../src/ia/estilos';
 
 const CHAVE_ANONIMA = '0000000000';
 const ID_PEDIDO = 'pedido-de-teste';
@@ -110,12 +111,19 @@ test('gera imagem sem conta, registra uma camada reversível e grava origem no .
   const dialogo = await abrirIA(page);
   await expect(dialogo.getByText(/A fila sem conta tem menor prioridade/)).toBeVisible();
   const prompt = 'Uma lua azul no céu';
+  const promptEnviado = montarPromptIA(prompt, 'ilustracao');
+  await expect(dialogo.getByRole('combobox', { name: 'Estilo', exact: true })).toHaveValue(
+    'ilustracao',
+  );
   await dialogo.getByLabel('Descrição', { exact: true }).fill(prompt);
   expect(fila.envios).toEqual([]);
   await dialogo.getByRole('button', { name: 'Enviar ao AI Horde', exact: true }).click();
   await expect(dialogo.getByText('Imagem pronta para inserir.', { exact: true })).toBeVisible({
     timeout: 15_000,
   });
+  await expect(
+    dialogo.getByRole('img', { name: 'Prévia do resultado do AI Horde' }),
+  ).toHaveJSProperty('naturalWidth', 64);
   await expect(camadas(page).getByRole('option')).toHaveCount(1);
   await dialogo.getByRole('button', { name: 'Inserir em nova camada', exact: true }).click();
   await expect(dialogo.getByRole('status')).toHaveText('Imagem adicionada em uma nova camada.', {
@@ -124,7 +132,10 @@ test('gera imagem sem conta, registra uma camada reversível e grava origem no .
   await dialogo.getByRole('button', { name: 'Fechar', exact: true }).click();
 
   expect(fila.envios).toHaveLength(1);
-  expect(fila.envios[0]).toMatchObject({ chave: CHAVE_ANONIMA, corpo: { prompt, shared: false } });
+  expect(fila.envios[0]).toMatchObject({
+    chave: CHAVE_ANONIMA,
+    corpo: { prompt: promptEnviado, shared: false },
+  });
   expect(fila.envios[0].corpo.source_image).toBeUndefined();
   expect(fila.consultados).toBe(1);
   expect(fila.resultados).toBe(1);
@@ -155,7 +166,7 @@ test('gera imagem sem conta, registra uma camada reversível e grava origem no .
           origemIA: {
             provedor: 'AI Horde',
             operacao: 'gerar',
-            prompt,
+            prompt: promptEnviado,
             semente: 42,
             modelo: 'Modelo de teste',
           },
@@ -203,6 +214,7 @@ test('testa chave própria e envia somente o recorte selecionado como WebP ao tr
   expect(fila.chavesTestadas).toEqual(['chave-ficticia']);
   expect(await page.evaluate(() => localStorage.getItem('rabisco.ia.horde.chave'))).toBeNull();
   await dialogo.getByRole('combobox', { name: 'Modo', exact: true }).selectOption('editar');
+  await expect(dialogo.getByRole('combobox', { name: 'Estilo', exact: true })).toHaveValue('livre');
   await dialogo.getByLabel('Descrição', { exact: true }).fill('Colorir com azul');
   await dialogo.getByRole('button', { name: 'Enviar ao AI Horde', exact: true }).click();
   await expect(dialogo.getByText('Imagem pronta para inserir.', { exact: true })).toBeVisible({
@@ -217,6 +229,7 @@ test('testa chave própria e envia somente o recorte selecionado como WebP ao tr
   const { corpo, chave } = fila.envios[0];
   expect(chave).toBe('chave-ficticia');
   expect(corpo).toMatchObject({
+    prompt: 'Colorir com azul',
     source_processing: 'img2img',
     params: { denoising_strength: 0.55 },
   });

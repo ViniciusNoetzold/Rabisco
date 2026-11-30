@@ -28,6 +28,7 @@ import type { FonteAscii, FonteIALocal } from '../canvas/editorTypes';
 import type { ArteAscii } from '../estilos/ascii';
 import { FiltroDialog } from './components/FiltroDialog';
 import type { OperacaoIALocal } from '../ia-local/worker';
+import type { PlanoDesenhoAplicado } from './components/PainelDesenhoAgente';
 
 const CustomShapeEditor = lazy(() =>
   import('./components/CustomShapeEditor').then(({ CustomShapeEditor: defaultExport }) => ({
@@ -96,6 +97,9 @@ export default function App() {
   const [iaOcupada, definirIaOcupada] = useState(false);
   const [painelDesenho, definirPainelDesenho] = useState(false);
   const painelDesenhoVisivel = painelDesenho && !telaInteira;
+  const [chaveOpenRouter, definirChaveOpenRouter] = useState('');
+  const ultimoPlanoDesenho = useRef<PlanoDesenhoAplicado>(null);
+  const retornoOpenRouter = useRef<Promise<string | null> | null>(null);
   const [painelIALocal, definirPainelIALocal] = useState<{
     operacao: OperacaoIALocal;
     fonte: FonteIALocal;
@@ -140,6 +144,35 @@ export default function App() {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setMessage(''), 5500);
   }, []);
+  useEffect(() => {
+    if (!retornoOpenRouter.current && !new URL(location.href).searchParams.has('rabisco_auth')) {
+      return;
+    }
+    // Uma única troca do código também quando o React monta efeitos duas vezes no modo estrito.
+    retornoOpenRouter.current ??= import('../agente/autenticacao').then((modulo) =>
+      modulo.receberAutenticacaoOpenRouter(),
+    );
+    let ativo = true;
+    void retornoOpenRouter.current.then(
+      (chave) => {
+        if (!ativo) return;
+        retornoOpenRouter.current = null;
+        if (chave) {
+          definirChaveOpenRouter(chave);
+          definirPainelDesenho(true);
+        }
+      },
+      (erro: unknown) => {
+        if (!ativo) return;
+        retornoOpenRouter.current = null;
+        definirPainelDesenho(true);
+        notify(erro instanceof Error ? erro.message : 'Conecte novamente ao OpenRouter.');
+      },
+    );
+    return () => {
+      ativo = false;
+    };
+  }, [notify]);
   const run = useCallback(
     (action: () => void | Promise<void> | undefined) => {
       try {
@@ -569,6 +602,10 @@ export default function App() {
             <PainelDesenhoAgente
               id="painel-desenhe"
               editor={editor}
+              info={info}
+              chave={chaveOpenRouter}
+              definirChave={definirChaveOpenRouter}
+              ultimoPlano={ultimoPlanoDesenho}
               modalAberto={modalAberto}
               fechar={() => definirPainelDesenho(false)}
             />

@@ -4,7 +4,7 @@ A versão 0.7 inclui remoção de fundo, seleção inteligente, remoção de obj
 
 ## Continuar a 0.8
 
-O [plano da 0.8](PROMPT_0.8.md) registra o contrato e as etapas do agente **Desenhe pra mim**. A demonstração local na aba **IA** executa dez passos em uma camada própria. Continue pela integração de geração por texto, com revisão da sequência antes de aplicar e testes com respostas simuladas.
+O [plano da 0.8](PROMPT_0.8.md) registra o contrato do agente **Desenhe pra mim**. A geração por descrição, a revisão da sequência e a continuação por texto estão integradas. O [ponto de continuação da 0.8](CONTINUAR_0.8.md) registra a próxima etapa.
 
 ## Em outro computador
 

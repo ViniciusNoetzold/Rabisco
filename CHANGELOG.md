@@ -1,6 +1,12 @@
 # Histórico de alterações
 
-## Prévia da 0.8 — Desenhe pra mim
+## 0.8.0 — 2026-11-30 — Desenhe pra mim
+
+- **Desenhe pra mim** recebe uma descrição, gera uma sequência pelo OpenRouter e mostra as etapas para revisar antes de aplicar. A execução usa formas e traços do Rabisco, numa camada própria, com pausa, cancelamento e desfazer. É possível pedir uma nova sequência para complementar o plano anterior.
+- A conexão aceita uma chave própria em memória ou OAuth PKCE. O envio informa o destinatário e inclui a descrição, o tamanho do papel e, na continuação, o plano anterior. As operações de IA local continuam disponíveis na aba IA.
+- **Gerar ou transformar imagem** oferece Ilustração, Desenho a lápis, Aquarela, Pixel art, Fotografia e Livre. A geração começa em Ilustração e mostra a imagem pronta antes de inserir. Transformar começa em Livre.
+- A versão visível e a identificação enviada ao AI Horde acompanham o número do pacote.
+- Validação com 340 testes unitários, 22 cenários de regressão no Edge e build de produção para Cloudflare. A verificação do agente no navegador cobriu revisão antes de aplicar, complementos sucessivos, cancelamento, resposta inválida, troca de documento, desfazer e tela móvel. A geração e o retorno OAuth foram testados com respostas simuladas.
 
 - A aba **IA** tem uma demonstração local que desenha uma casinha com sol em dez passos. É possível pausar, continuar, cancelar e desfazer cada passo pelo histórico. A cena entra numa camada própria. [Plano e próximos passos](prompts/PROMPT_0.8.md)
 

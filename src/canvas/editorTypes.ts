@@ -32,6 +32,7 @@ export interface FonteIALocal {
 export type OperacaoImagemIALocal = 'fundo' | 'objeto' | 'ampliar';
 
 export interface SessaoDesenhoAgente {
+  readonly camada: string;
   readonly rotulos: readonly string[];
   /** Aplica um passo no documento de origem. Devolve false se a sessão perdeu o alvo. */
   executarProximo(): boolean;
@@ -89,6 +90,7 @@ export interface EditorApi {
   adicionarMascara(id: string): boolean;
   importarComoCamada(pixels: PixelBuffer, nome: string): boolean;
   contextoIA(): string;
+  revisaoAtual(): number;
   iniciarDesenhoAgente(entrada: unknown): SessaoDesenhoAgente | null;
   prepararFonteIA(maxLado?: number): HTMLCanvasElement | null;
   adicionarImagemIA(imagem: PixelBuffer, origem: MetadadosIA, contexto: string): boolean;

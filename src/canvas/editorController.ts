@@ -901,6 +901,7 @@ export class EditorController implements EditorApi, NucleoEditor {
     let interrompida = false;
 
     return {
+      camada,
       rotulos: passos.map(({ rotulo }) => rotulo),
       executarProximo: () => {
         const passo = passos[indice];
@@ -929,7 +930,9 @@ export class EditorController implements EditorApi, NucleoEditor {
           });
         }
         interrompida = !this.executar({ tipo: 'Lote', rotulo: passo.rotulo, comandos });
-        if (interrompida) return false;
+        if (interrompida) {
+          throw new Error('Esta etapa não alterou o desenho. Gere outra sequência para continuar.');
+        }
         indice++;
         revisao = this.revisaoAtual();
         alvo = this.doc.alvoAtivo();

@@ -1,13 +1,14 @@
 # Rabisco 0.8 — Desenhe pra mim
 
-A pessoa descreve uma cena, revisa a sequência proposta e decide quando desenhar. O Rabisco usa suas ferramentas no papel, um passo por vez, em uma camada nova. A primeira entrega exercita esse fluxo com a cena local **Casinha com sol**.
+A pessoa descreve uma cena, revisa a sequência proposta e decide quando desenhar. O Rabisco usa suas ferramentas no papel, um passo por vez, em uma camada nova. A versão 0.8 inclui a geração por descrição, a continuação por texto e a cena local **Casinha com sol**.
 
 ## Decisões
 
 - A demonstração roda no navegador. Ela usa o mesmo contrato que será aplicado às propostas de um provedor.
-- O primeiro provedor proposto é o OpenRouter, com autenticação OAuth PKCE S256 e a chave da pessoa em memória. Em 30/11/2026, o catálogo do OpenRouter listava saída estruturada no `google/gemini-3.1-flash-lite`. As rotas de autenticação e geração aceitaram a origem do editor no preflight CORS. Confira disponibilidade, custo e política de dados ao integrar. [Autenticação](https://openrouter.ai/docs/guides/overview/auth/oauth) · [Saída estruturada](https://openrouter.ai/docs/guides/features/structured-outputs) · [Modelo](https://openrouter.ai/google/gemini-3.1-flash-lite)
+- O provedor é o OpenRouter, com autenticação OAuth PKCE S256 ou chave própria em memória. A autorização sugere limite de US$ 1 e validade de um dia, editáveis no serviço. O modelo é `google/gemini-3.1-flash-lite`, com saída estruturada e roteamento para Google AI Studio ou Google Vertex. [Autenticação](https://openrouter.ai/docs/guides/overview/auth/oauth) · [Saída estruturada](https://openrouter.ai/docs/guides/features/structured-outputs) · [Modelo](https://openrouter.ai/google/gemini-3.1-flash-lite)
 - A primeira conexão externa envia somente a descrição digitada, as dimensões do papel e o esquema de comandos. Identifique o OpenRouter e o provedor do modelo, mostre eventuais custos e peça a ação **Enviar e gerar sequência**. Mostre a lista recebida e peça uma ação separada para aplicá-la. [Roteamento de provedores](https://openrouter.ai/docs/guides/routing/provider-selection)
 - A captura reduzida do papel exige prévia do conteúdo, identificação do destinatário e consentimento específico por envio. Refinamento com geração de imagem segue o fluxo de confirmação de **Gerar ou transformar imagem**.
+- Pedidos e respostas têm limite de 128 KiB. O pedido limita a resposta a 8.192 tokens e aguarda até 60 segundos. Na continuação, envia as sequências anteriores concluídas na ordem em que foram aplicadas. Uma edição posterior invalida a continuação para que o contexto corresponda ao papel.
 
 ## Contrato de desenho
 

@@ -9,7 +9,7 @@
 Um editor de desenho no navegador com a simplicidade e a cara do paint da era Windows 7,
 mais camadas, colagens, filtros e geração de imagens com IA em uma nova camada.
 
-![Versão](https://img.shields.io/badge/versão-0.7.0-3083c5)
+![Versão](https://img.shields.io/badge/versão-0.8.0-3083c5)
 ![Testes](https://img.shields.io/badge/testes-Vitest_e_Playwright-70a54a)
 ![Local-first](https://img.shields.io/badge/arquivos-guardados_no_dispositivo-f6c94d)
 ![Idioma](https://img.shields.io/badge/interface-português_do_Brasil-e24b4b)
@@ -176,7 +176,7 @@ Use `Ctrl+F` para repetir o último filtro. A lista completa está em **Uma ajud
 | 0.5    | Filtros, **ASCII**, pixel art, dithering, meio-tom, camadas de ajuste e melhorias de desenho                             |    ✅    |
 | 0.6    | **AI Horde** sem cadastro ou com chave própria, fila cancelável e geração e transformação em nova camada            |    ✅    |
 | 0.7    | IA local no navegador: remover fundo, seleção por clique, apagar objeto e ampliar 3×                                    |    ✅    |
-| 0.8    | **"Desenhe pra mim"**: a IA usa as próprias ferramentas do Rabisco, passo a passo, na sua frente                        |    🔜    |
+| 0.8    | **"Desenhe pra mim"** com planos por descrição, revisão das etapas, execução visível, pausa e desfazer                 |    ✅    |
 | 0.9    | **Rabi**, o tutor que olha seu desenho, dá dicas e propõe lições                                                        |    🔜    |
 | 1.0    | Instalável (PWA e desktop com Tauri), outros idiomas, acessibilidade                                                    |    🔜    |
 
@@ -224,7 +224,7 @@ docs/           Ideia, ferramentas, melhorias, guia de uso, desempenho e imagens
 prompts/        Prompts de cada etapa e o ponto de continuação
 ```
 
-Toda edição vira um **comando JSON** (por exemplo `{ "tipo": "NovaCamada", ... }`). É isso que dá o desfazer preciso, e é a mesma porta que a IA da versão 0.8 vai usar para desenhar com as ferramentas do app.
+Toda edição vira um **comando JSON** (por exemplo `{ "tipo": "NovaCamada", ... }`). É isso que dá o desfazer preciso e permite ao **Desenhe pra mim** desenhar com as ferramentas do app, passo a passo.
 
 Feito com **TypeScript, React, Vite, Zustand, Immer, Dexie e 7.css**.
 

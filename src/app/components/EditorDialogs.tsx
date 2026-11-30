@@ -9,6 +9,7 @@ import { Logo } from './Primitives';
 import { ColorEditor } from './ColorEditor';
 import { ImprimirDesenho, SalvarComo } from './ExportDialogs';
 import { ATALHOS } from './atalhos';
+import { VERSAO_RABISCO } from '../versao';
 
 export type EditorDialogKind =
   | 'new'
@@ -258,7 +259,8 @@ export function EditorDialogs({
             <Logo large />
             <p className="about-tagline">Um pequeno ateliê. Infinitas possibilidades.</p>
             <p>
-              Versão 0.7.0 · Feito para desenhar com calma, curiosidade e um pouco de nostalgia.
+              Versão {VERSAO_RABISCO} · Feito para desenhar com calma, curiosidade e um pouco de
+              nostalgia.
             </p>
             <div className="about-credits">
               <h3>Feito com ferramentas abertas</h3>

@@ -1,8 +1,10 @@
+import { VERSAO_RABISCO } from '../app/versao';
+
 export const DESTINO_HORDE = 'https://aihorde.net';
 export const CHAVE_ANONIMA_HORDE = '0000000000';
 
 const API = `${DESTINO_HORDE}/api/v2`;
-const CLIENTE = 'Rabisco:0.6.0:https://github.com/ViniciusNoetzold/Rabisco';
+const CLIENTE = `Rabisco:${VERSAO_RABISCO}:https://github.com/ViniciusNoetzold/Rabisco`;
 const MAXIMO_FONTE = 5 * 1024 * 1024;
 const MAXIMO_RESULTADO = 10 * 1024 * 1024;
 

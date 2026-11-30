@@ -41,9 +41,13 @@ Tudo o que dá para fazer hoje, ferramenta por ferramenta. Visão geral e instal
 - **Matiz, saturação e luminosidade** controla as cores e o brilho. **Preto e branco** permite misturar os canais. **Sépia**, **Limiar** e **Posterizar** convertem as cores com a intensidade, o limite ou a quantidade de níveis escolhidos.
 - Em **Desfoque**, ajuste o raio do gaussiano ou o raio e o ângulo do desfoque de movimento. Em **Detalhes**, use **Nitidez**, **Adicionar ruído**, **Reduzir ruído (mediana)**, **Detectar bordas (Sobel)** ou **Relevo**. Os pixels vizinhos ajudam no cálculo das bordas sem ampliar a seleção.
 
-## Desenhe pra mim (prévia da 0.8)
+## Desenhe pra mim (0.8)
 
-Abra **IA › Desenhe pra mim** e inicie **Casinha com sol**. A demonstração desenha dez passos numa camada nova, com controles de pausa e continuação. Se cancelar, os passos já concluídos ficam no papel. Use `Ctrl+Z` para voltar um passo de cada vez. A cena roda no aparelho. [Plano da 0.8](../prompts/PROMPT_0.8.md)
+Abra **IA › Desenhe pra mim** e descreva o que quer desenhar. Conecte sua conta do OpenRouter ou informe uma chave própria. A chave fica em memória durante a sessão. O OpenRouter usa créditos e a autorização permite configurar limites para a chave. [Conta e créditos](https://openrouter.ai/settings/credits)
+
+Clique em **Enviar e gerar sequência**. O pedido envia sua descrição e o tamanho do papel ao OpenRouter e ao provedor Google. O painel mostra as etapas propostas para revisar. Clique em **Aplicar sequência** para desenhar numa camada própria. Cada etapa usa formas e traços editáveis com as ferramentas do Rabisco. Use **Pausar**, **Continuar**, **Cancelar** e `Ctrl+Z` para controlar a execução e desfazer etapas.
+
+Depois de concluir, você pode pedir uma sequência para complementar o plano anterior. Nesse modo, o plano anterior também é enviado como contexto. Ao trocar de documento ou editar durante um pedido, gere uma nova sequência sobre o estado atual. **Casinha com sol** continua disponível como demonstração local. [Plano da 0.8](../prompts/PROMPT_0.8.md)
 
 ## IA local (0.7)
 
@@ -57,10 +61,10 @@ Quando você confirma um resultado de pixels, as camadas originais ficam no docu
 
 ## IA (0.6)
 
-1. Abra **IA › Gerar ou transformar imagem**. Escolha **Gerar do texto** e escreva uma descrição, como “um jardim de cactos desenhado em aquarela”. Escolha o tamanho. A semente é opcional.
+1. Abra **IA › Gerar ou transformar imagem**. Escolha **Gerar do texto**, escreva uma descrição e selecione o **Estilo**. O padrão é **Ilustração**. Há também **Desenho a lápis**, **Aquarela**, **Pixel art**, **Fotografia** e **Livre (texto original)**. Escolha o tamanho. A semente é opcional.
 2. Use **Transformar desenho** para partir da seleção ou do composto visível do papel. A referência é reduzida para até 512 px no lado maior. Ajuste **Força da transformação** e confira os dados que o AI Horde receberá.
 3. Clique em **Enviar ao AI Horde**. A janela acompanha a fila. Use **Continuar desenhando** para escondê-la. Para interromper, reabra a aba IA e clique em **Cancelar pedido**.
-4. Quando aparecer **Imagem pronta para inserir**, clique em **Inserir em nova camada**. `Ctrl+Z` desfaz a inserção. A descrição, a operação, o modelo e a semente disponível acompanham a camada no `.rabisco` v4. O editor lê arquivos `.rabisco` v1 a v3.
+4. Quando aparecer **Imagem pronta para inserir**, confira a prévia e clique em **Inserir em nova camada**. `Ctrl+Z` desfaz a inserção. A descrição com o estilo enviado, a operação, o modelo e a semente disponível acompanham a camada no `.rabisco` v4. O editor lê arquivos `.rabisco` v1 a v3.
 5. Para usar sua conta, abra **Configurar AI Horde**, cole a chave e clique em **Testar chave**. O saldo de kudos aparece quando o provedor o informa. Marque **Guardar a chave neste navegador** para conservar a chave entre sessões. [Obter uma chave](https://aihorde.net/register)
 
 O AI Horde recebe os pedidos por internet e usa computadores voluntários. A geração anônima por texto está sujeita ao compartilhamento da imagem e da descrição conforme os termos do serviço. [Como funciona a fila](https://aihorde.net/docs/image/learn/concepts_horde/) · [Termos do AI Horde](https://aihorde.net/terms/)
