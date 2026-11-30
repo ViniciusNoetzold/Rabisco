@@ -18,7 +18,7 @@ Cada etapa deve ser utilizável, documentada e validada antes de iniciar a segui
 | 1.0    | i18n (pt-BR, en, es), acessibilidade ampliada, uso no celular, testes visuais e documentação final                                                         | Publicada (1.0.0)                  |
 | Depois | Aplicativo desktop com Tauri                                                                                                                                  | Planejada                          |
 
-O [plano da 0.9](prompts/PROMPT_0.9.md) registra as decisões do Tutor Rabi. O [ponto de retomada](prompts/CONTINUAR_0.9.md) indica por onde continuar.
+O [plano da 1.0](prompts/PROMPT_1.0.md) registra os critérios da versão web. O [ponto de retomada](prompts/CONTINUAR_1.0.md) indica por onde continuar.
 
 O [fechamento da 1.0](prompts/PROMPT_1.0.md) priorizou a instalação pela web, conforme a escolha da pessoa responsável. A 1.0.0 conclui a versão web com idiomas, acessibilidade e uso no celular. Ficam para validação manual o uso em aparelhos reais e os pedidos de IA com contas reais. A distribuição desktop com Tauri vem depois.
 

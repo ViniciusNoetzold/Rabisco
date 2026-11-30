@@ -186,7 +186,7 @@ Use `Ctrl+F` para repetir o último filtro. A lista completa está em **Uma ajud
 
 **Para não nos perdermos:** a ideia original e os pilares estão em [docs/IDEIA.md](docs/IDEIA.md), as ferramentas e bibliotecas pesquisadas (com licença e versão em que entram) em [docs/FERRAMENTAS.md](docs/FERRAMENTAS.md), e tudo o que falta para o sistema ficar completo em [docs/MELHORIAS.md](docs/MELHORIAS.md).
 
-Veja o [roteiro do projeto](ROADMAP.md), o [changelog](CHANGELOG.md) e o [ponto de retomada](prompts/CONTINUAR_0.9.md).
+Veja o [roteiro do projeto](ROADMAP.md), o [changelog](CHANGELOG.md) e o [ponto de retomada](prompts/CONTINUAR_1.0.md).
 
 ## 🧪 Testes e desempenho
 
