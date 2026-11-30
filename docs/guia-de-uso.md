@@ -41,6 +41,10 @@ Tudo o que dá para fazer hoje, ferramenta por ferramenta. Visão geral e instal
 - **Matiz, saturação e luminosidade** controla as cores e o brilho. **Preto e branco** permite misturar os canais. **Sépia**, **Limiar** e **Posterizar** convertem as cores com a intensidade, o limite ou a quantidade de níveis escolhidos.
 - Em **Desfoque**, ajuste o raio do gaussiano ou o raio e o ângulo do desfoque de movimento. Em **Detalhes**, use **Nitidez**, **Adicionar ruído**, **Reduzir ruído (mediana)**, **Detectar bordas (Sobel)** ou **Relevo**. Os pixels vizinhos ajudam no cálculo das bordas sem ampliar a seleção.
 
+## Desenhe pra mim (prévia da 0.8)
+
+Abra **IA › Desenhe pra mim** e inicie **Casinha com sol**. A demonstração desenha dez passos numa camada nova, com controles de pausa e continuação. Se cancelar, os passos já concluídos ficam no papel. Use `Ctrl+Z` para voltar um passo de cada vez. A cena roda no aparelho. [Plano da 0.8](../prompts/PROMPT_0.8.md)
+
 ## IA local (0.7)
 
 - **Remover fundo** mostra as áreas transparentes na prévia. Clique em **Processar no aparelho** e depois em **Aplicar em nova camada**. As camadas originais ficam ocultas e podem ser recuperadas com `Ctrl+Z` ou mostradas pelo olho no painel **Camadas**.

@@ -1,4 +1,5 @@
 import { planoDeDistribuicao, type EixoDistribuicao } from '../document/distribuir';
+import { validarPlanoDesenho } from '../agente/plano';
 import { useEditor } from '../app/store';
 import { caixaGirada } from './vista';
 import { clienteNoPapel } from './vistaAtual';
@@ -53,6 +54,7 @@ import type {
   FonteAscii,
   FonteIALocal,
   OperacaoImagemIALocal,
+  SessaoDesenhoAgente,
 } from './editorTypes';
 import { medicaoAtiva, medirOperacao, registrarDuracao } from './medicao';
 import { ZOOM_MIN } from './zoom';
@@ -879,6 +881,61 @@ export class EditorController implements EditorApi, NucleoEditor {
 
   contextoIA(): string {
     return `${this.doc.id}:${this.geracaoDoPapel}`;
+  }
+
+  iniciarDesenhoAgente(entrada: unknown): SessaoDesenhoAgente | null {
+    const prontoParaDesenhar = () =>
+      this.disponivel() &&
+      !this.colagem.ativa &&
+      !this.ferramentas.ativa.temPendente?.() &&
+      !this.calculoFiltro &&
+      !this.resultadoFiltro;
+    if (!prontoParaDesenhar()) return null;
+
+    const passos = validarPlanoDesenho(entrada, this.doc);
+    const contexto = this.contextoIA();
+    const camada = novoId('camada');
+    let alvo = this.doc.alvoAtivo();
+    let revisao = this.revisaoAtual();
+    let indice = 0;
+    let interrompida = false;
+
+    return {
+      rotulos: passos.map(({ rotulo }) => rotulo),
+      executarProximo: () => {
+        const passo = passos[indice];
+        const atual = this.doc.alvoAtivo();
+        if (
+          !passo ||
+          interrompida ||
+          !prontoParaDesenhar() ||
+          this.contextoIA() !== contexto ||
+          this.revisaoAtual() !== revisao ||
+          chaveDoAlvo(atual) !== chaveDoAlvo(alvo)
+        ) {
+          interrompida = true;
+          return false;
+        }
+
+        const comandos: Comando[] = [passo.comando];
+        if (indice === 0) {
+          comandos.unshift({
+            tipo: 'NovaCamada',
+            id: camada,
+            nome: 'Desenhe pra mim',
+            acimaDe: this.doc.layers.at(-1)?.id,
+            // A camada do agente fica acima do desenho, inclusive quando a última está em grupo.
+            propriedades: { grupo: '' },
+          });
+        }
+        interrompida = !this.executar({ tipo: 'Lote', rotulo: passo.rotulo, comandos });
+        if (interrompida) return false;
+        indice++;
+        revisao = this.revisaoAtual();
+        alvo = this.doc.alvoAtivo();
+        return true;
+      },
+    };
   }
 
   /** Copia o composto confirmado quando um movimento pendente oculta uma camada. */

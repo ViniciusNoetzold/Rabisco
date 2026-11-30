@@ -12,11 +12,11 @@ Cada etapa deve ser utilizável, documentada e validada antes de iniciar a segui
 | 0.5    | Filtros, ASCII, pixel art, dithering, meio-tom, camadas de ajuste e melhorias de desenho (prompt em prompts/PROMPT_0.5.md)                                      | Concluída (0.5.0)                  |
 | 0.6    | AI Horde anônimo ou com chave própria, fila cancelável e geração e transformação em nova camada                                                             | Implementada (0.6.0)               |
 | 0.7    | Modelos locais sob demanda, seleção inteligente, remoção de fundo, apagar objeto e ampliação 3×                                                               | Implementada (0.7.0)               |
-| 0.8    | Agente “Desenhe pra mim” usando comandos tipados, com execução visível e desfazer                                                                             | Planejada                          |
+| 0.8    | Agente “Desenhe pra mim” usando comandos tipados, com execução visível e desfazer                                                                             | Demonstração local disponível      |
 | 0.9    | Tutor Rabi, lições e modo de traçar por cima                                                                                                                  | Planejada                          |
 | 1.0    | PWA, Tauri, i18n, acessibilidade ampliada, testes visuais, performance e documentação final                                                                   | Planejada                          |
 
-O [plano da 0.7](prompts/PROMPT_0.7.md) registra as decisões de IA local. O [ponto de retomada](prompts/CONTINUAR_0.7.md) indica a próxima etapa.
+O [plano da 0.8](prompts/PROMPT_0.8.md) registra o contrato dos comandos e as etapas do agente. O [ponto de retomada](prompts/CONTINUAR_0.7.md) indica por onde continuar.
 
 ## Próximos critérios de validação
 

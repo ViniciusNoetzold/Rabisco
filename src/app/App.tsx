@@ -58,6 +58,11 @@ const DialogIA = lazy(() =>
 const DialogIALocal = lazy(() =>
   import('./components/DialogIALocal').then(({ DialogIALocal }) => ({ default: DialogIALocal })),
 );
+const PainelDesenhoAgente = lazy(() =>
+  import('./components/PainelDesenhoAgente').then(({ PainelDesenhoAgente }) => ({
+    default: PainelDesenhoAgente,
+  })),
+);
 
 function editandoTexto(alvo: EventTarget | null) {
   return (
@@ -89,6 +94,8 @@ export default function App() {
   const [dialog, setDialog] = useState<EditorDialogKind>(null);
   const [painelIA, definirPainelIA] = useState<'fechado' | 'aberto' | 'oculto'>('fechado');
   const [iaOcupada, definirIaOcupada] = useState(false);
+  const [painelDesenho, definirPainelDesenho] = useState(false);
+  const painelDesenhoVisivel = painelDesenho && !telaInteira;
   const [painelIALocal, definirPainelIALocal] = useState<{
     operacao: OperacaoIALocal;
     fonte: FonteIALocal;
@@ -502,6 +509,8 @@ export default function App() {
           })
         }
         iaOcupada={iaOcupada}
+        idPainelDesenho={painelDesenhoVisivel ? 'painel-desenhe' : undefined}
+        onAlternarDesenho={() => definirPainelDesenho((aberto) => !aberto)}
         onConverterAscii={() =>
           run(() => {
             const fonte = editor.current?.obterFonteAscii();
@@ -514,7 +523,7 @@ export default function App() {
         run={run}
       />
 
-      <div className="workbench">
+      <div className="workbench" data-painel-desenho={painelDesenhoVisivel ? '' : undefined}>
         <div className="document-area">
           <div className="document-toolbar">
             <span>
@@ -555,6 +564,16 @@ export default function App() {
             if (camada?.ascii) setAsciiDialog({ tipo: 'editar', id, arte: camada.ascii.arte });
           }}
         />
+        {painelDesenhoVisivel && (
+          <Suspense fallback={<CarregandoDiscreto />}>
+            <PainelDesenhoAgente
+              id="painel-desenhe"
+              editor={editor}
+              modalAberto={modalAberto}
+              fechar={() => definirPainelDesenho(false)}
+            />
+          </Suspense>
+        )}
       </div>
       <EditorStatus ref={cursorStatus} info={info} editor={editor} />
       <input

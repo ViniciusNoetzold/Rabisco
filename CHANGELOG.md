@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## Prévia da 0.8 — Desenhe pra mim
+
+- A aba **IA** tem uma demonstração local que desenha uma casinha com sol em dez passos. É possível pausar, continuar, cancelar e desfazer cada passo pelo histórico. A cena entra numa camada própria. [Plano e próximos passos](prompts/PROMPT_0.8.md)
+
 ## 0.7.0 — 2026-11-28 — IA local
 
 - **Remover fundo** usa U²-Net lite para aplicar transparência na resolução original. **Seleção inteligente** usa SlimSAM e um clique na prévia do papel para criar um contorno editável pelas ferramentas de seleção.

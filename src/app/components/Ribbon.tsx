@@ -39,6 +39,8 @@ interface RibbonProps {
   onAbrirIA(): void;
   onAbrirIALocal(operacao: OperacaoIALocal): void;
   iaOcupada: boolean;
+  idPainelDesenho?: string;
+  onAlternarDesenho(): void;
   onColar(): void;
   onColarDe(): void;
   alternarTelaInteira(): void;
@@ -60,6 +62,8 @@ export function Ribbon({
   onAbrirIA,
   onAbrirIALocal,
   iaOcupada,
+  idPainelDesenho,
+  onAlternarDesenho,
   onColar,
   onColarDe,
   alternarTelaInteira,
@@ -108,6 +112,24 @@ export function Ribbon({
                 <span>Gerar ou transformar imagem</span>
               </button>
               {iaOcupada && <span role="status">Pedido em andamento…</span>}
+            </RibbonGroup>
+            <RibbonGroup
+              title="Desenho guiado"
+              chave="desenho-guiado"
+              prioridade={2}
+              icone="pencil"
+            >
+              <button
+                type="button"
+                className="ribbon-large"
+                aria-expanded={Boolean(idPainelDesenho)}
+                aria-controls={idPainelDesenho}
+                onClick={onAlternarDesenho}
+                disabled={carregando}
+              >
+                <Icon name="pencil" className="large-icon" />
+                <span>Desenhe pra mim</span>
+              </button>
             </RibbonGroup>
             <RibbonGroup title="IA local" chave="ia-local" prioridade={1} icone="picture">
               {(Object.keys(OPERACOES_IA_LOCAL) as OperacaoIALocal[]).map((operacao) => (
