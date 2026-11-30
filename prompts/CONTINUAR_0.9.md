@@ -16,9 +16,15 @@ Passaram 377 testes unitários, 22 cenários de regressão no Edge e a compilaç
 
 Desfazer um guia recuperou o papel original byte a byte. Ao refazer, as camadas, a opacidade e o bloqueio foram recuperados. A maior diferença de pixels medida foi de um nível por canal nas bordas suavizadas, compatível com arredondamento do Canvas. Guias usam o orçamento de histórico de 96 MiB, incluindo duas camadas novas.
 
+## Verificação da instalação web na 0.9.2
+
+A compilação do Cloudflare e os 419 testes unitários passaram. Na prévia de produção, o Edge emitiu o convite nativo e retornou zero erros em `Page.getAppManifest` e `Page.getInstallabilityErrors`. Sem rede, o editor abriu numa nova aba, recuperou os pixels com o mesmo SHA-256 e exibiu **Converter em ASCII** em **Filtros**.
+
+No ensaio de atualização entre duas compilações, o service worker novo ficou em espera enquanto a versão anterior tinha uma janela aberta. A ativação ocorreu após liberar a última janela. Ao abrir o editor novamente, a versão nova recuperou o desenho com o mesmo SHA-256 dos pixels.
+
 ## Próxima etapa
 
-Planejar a 1.0 com PWA, distribuição desktop Tauri, internacionalização, acessibilidade e validação de desempenho. Definir primeiro os critérios de instalação e atualização, os idiomas iniciais e os sistemas de desktop. Conferir as licenças e a documentação atuais antes de adicionar dependências.
+O [plano de fechamento da 1.0](PROMPT_1.0.md) prioriza a instalação web, conforme a escolha da pessoa responsável. A 0.9.2 integra a PWA. Confira a instalação e a reabertura offline também no endereço HTTPS após o deploy. Continue pela validação ampla de arquivos e recuperação, acessibilidade, internacionalização e medição do candidato. A distribuição Tauri segue depois da instalação web.
 
 ## Em outro computador
 

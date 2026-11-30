@@ -9,7 +9,7 @@
 Um editor de desenho no navegador com a simplicidade e a cara do paint da era Windows 7,
 mais camadas, colagens, filtros e geração de imagens com IA em uma nova camada.
 
-![Versão](https://img.shields.io/badge/versão-0.9.1-3083c5)
+![Versão](https://img.shields.io/badge/versão-0.9.2-3083c5)
 ![Testes](https://img.shields.io/badge/testes-Vitest_e_Playwright-70a54a)
 ![Local-first](https://img.shields.io/badge/arquivos-guardados_no_dispositivo-f6c94d)
 ![Idioma](https://img.shields.io/badge/interface-português_do_Brasil-e24b4b)
@@ -19,6 +19,8 @@ mais camadas, colagens, filtros e geração de imagens com IA em uma nova camada
 </div>
 
 ---
+
+Abra o [Rabisco na web](https://rabisco-editor.pages.dev/). No Chrome ou Edge, use o ícone de instalação na barra de endereço ou **Instalar Rabisco**, quando disponível. Ele abre em uma janela própria e pode iniciar offline depois do primeiro carregamento. [Como instalar e atualizar](docs/guia-de-uso.md#instalar-pela-web)
 
 ## ✨ O que já dá para fazer
 
@@ -178,11 +180,12 @@ Use `Ctrl+F` para repetir o último filtro. A lista completa está em **Uma ajud
 | 0.7    | IA local no navegador: remover fundo, seleção por clique, apagar objeto e ampliar 3×                                    |    ✅    |
 | 0.8    | **"Desenhe pra mim"** com planos por descrição, revisão das etapas, execução visível, pausa e desfazer                 |    ✅    |
 | 0.9    | **Rabi**, com perguntas, dicas sobre o desenho, lições locais e guias para traçar por cima                              |    ✅    |
-| 1.0    | Instalável (PWA e desktop com Tauri), outros idiomas, acessibilidade                                                    |    🔜    |
+| 0.9.2  | Instalação pela web, editor offline e atualização após fechar as janelas anteriores                                  |    ✅    |
+| 1.0    | Fechamento da versão web: outros idiomas, acessibilidade e validação ampla; desktop com Tauri depois                  |    🔜    |
 
 **Para não nos perdermos:** a ideia original e os pilares estão em [docs/IDEIA.md](docs/IDEIA.md), as ferramentas e bibliotecas pesquisadas (com licença e versão em que entram) em [docs/FERRAMENTAS.md](docs/FERRAMENTAS.md), e tudo o que falta para o sistema ficar completo em [docs/MELHORIAS.md](docs/MELHORIAS.md).
 
-Veja o [roteiro do projeto](ROADMAP.md), o [changelog](CHANGELOG.md) e o [ponto de retomada depois da 0.7](prompts/CONTINUAR_0.7.md).
+Veja o [roteiro do projeto](ROADMAP.md), o [changelog](CHANGELOG.md) e o [ponto de retomada](prompts/CONTINUAR_0.9.md).
 
 ## 🧪 Testes e desempenho
 

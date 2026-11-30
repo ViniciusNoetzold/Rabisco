@@ -14,9 +14,12 @@ Cada etapa deve ser utilizável, documentada e validada antes de iniciar a segui
 | 0.7    | Modelos locais sob demanda, seleção inteligente, remoção de fundo, apagar objeto e ampliação 3×                                                               | Implementada (0.7.0)               |
 | 0.8    | Agente “Desenhe pra mim” com planos por descrição, revisão, execução visível, continuidade por texto e desfazer                                               | Implementada (0.8.1)               |
 | 0.9    | Tutor Rabi, perguntas com captura confirmada, lições locais e guias para traçar por cima                                                                      | Implementada (0.9.0)               |
-| 1.0    | PWA, Tauri, i18n, acessibilidade ampliada, testes visuais, performance e documentação final                                                                   | Planejada                          |
+| 0.9.2  | Instalação PWA, editor offline e atualização após fechar as janelas anteriores                                                                               | Implementada                      |
+| 1.0    | i18n, acessibilidade ampliada, testes visuais, performance e documentação final; Tauri depois da versão web                                                    | Em fechamento                     |
 
 O [plano da 0.9](prompts/PROMPT_0.9.md) registra as decisões do Tutor Rabi. O [ponto de retomada](prompts/CONTINUAR_0.9.md) indica por onde continuar.
+
+O [fechamento da 1.0](prompts/PROMPT_1.0.md) prioriza a instalação pela web, conforme a escolha da pessoa responsável. A 0.9.2 entrega essa distribuição. Os demais critérios ainda precisam ser concluídos antes de anunciar uma versão estável.
 
 ## Próximos critérios de validação
 

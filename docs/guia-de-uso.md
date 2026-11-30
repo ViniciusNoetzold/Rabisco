@@ -2,6 +2,14 @@
 
 Tudo o que dá para fazer hoje, ferramenta por ferramenta. Visão geral e instalação no [README](../README.md).
 
+## Instalar pela web
+
+Abra o [Rabisco publicado](https://rabisco-editor.pages.dev/) em um navegador compatível. Use o ícone de instalação na barra de endereço ou **Instalar Rabisco**, quando o navegador oferecer a opção. O aplicativo abre em uma janela própria.
+
+Na primeira visita, mantenha o editor aberto e conectado enquanto o navegador baixa os arquivos. Depois dessa preparação, o Rabisco pode abrir offline e recuperar o último desenho salvo neste navegador. Os modelos de IA local precisam ser carregados online antes de serem reutilizados offline. Os serviços de IA na nuvem usam internet e podem exigir uma chave.
+
+Para receber uma atualização, feche todas as abas e janelas do Rabisco e abra novamente.
+
 ## Camadas e colagem (0.3)
 
 - O painel **Camadas** fica em Meu ateliê, com a camada de cima primeiro. Clique para ativar, use o olho para mostrar ou ocultar (Alt+clique mostra só ela), o cadeado para bloquear e um duplo clique (ou F2) para renomear. Arraste uma camada para reordenar.
@@ -157,7 +165,7 @@ Use `npm run perf` para medir o custo dos eventos, da pintura e dos comandos no 
 - O autosave guarda o último documento neste navegador, em blocos de 256 × 256 px: grava só o que mudou, 800 ms depois da última edição, e na hora quando a aba é ocultada ou fechada. Limpar os dados do site também remove desenho, formas próprias e cores personalizadas.
 - A primeira pincelada depois de criar ou abrir um papel grande tem um atraso único (127 ms em 4000 × 4000), e o balde no papel inteiro leva cerca de 1 s em 4000 × 4000. Os dois estão registrados como pendências em [docs/desempenho.md](docs/desempenho.md).
 - A leitura e a escrita diretas na área de transferência do sistema exigem HTTPS ou localhost e permissão do navegador. Na prévia HTTP da rede, use `Ctrl+V`, **Colar de…** ou arraste o arquivo. O botão **Colar** também usa a cópia interna.
-- Instalação PWA, camadas múltiplas, IA, efeitos e Tauri estão no roteiro. A área de texto é editável até a confirmação, quando vira pixels no papel.
+- A área de texto é editável até a confirmação, quando vira pixels no papel.
 
 ## Roteiro manual da 0.3 (10 minutos)
 

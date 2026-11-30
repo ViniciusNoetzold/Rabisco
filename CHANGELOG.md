@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## 0.9.2 — 2026-11-30 — Instalação web
+
+- O Rabisco oferece instalação como aplicativo web em navegadores compatíveis. O manifesto e os ícones permitem abrir o editor em uma janela própria.
+- O editor guarda seus recursos para abrir offline quando o primeiro carregamento online termina. Modelos locais e WebAssembly são aproveitados sob demanda. As chamadas de IA na nuvem seguem por rede e ficam fora do cache.
+- A atualização do service worker aguarda o encerramento das janelas anteriores. [Critérios para a 1.0](prompts/PROMPT_1.0.md)
+- Passaram 419 testes unitários e o build do Cloudflare. No Edge, as verificações do manifesto e de instalação passaram, e o navegador ofereceu a instalação. O editor reabriu offline com o mesmo SHA-256 dos pixels salvos e mostrou **Converter em ASCII** no menu **Filtros**.
+- No ensaio com duas compilações, a nova versão aguardou enquanto a anterior estava aberta. Depois que a última janela foi liberada, o editor abriu na nova versão com o SHA-256 do desenho preservado.
+
 ## 0.9.1 — 2026-11-30 — NVIDIA e Groq
 
 - **Gerar ou transformar imagem** oferece NVIDIA com FLUX.1 Schnell, prévia JPEG de 1.024 × 1.024 e inserção reversível em nova camada.

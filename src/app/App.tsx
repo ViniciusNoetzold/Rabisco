@@ -29,6 +29,7 @@ import type { ArteAscii } from '../estilos/ascii';
 import { FiltroDialog } from './components/FiltroDialog';
 import type { OperacaoIALocal } from '../ia-local/worker';
 import type { PlanoDesenhoAplicado } from './components/PainelDesenhoAgente';
+import { registrarPwaRabisco } from '../pwa/instalacao';
 
 const CustomShapeEditor = lazy(() =>
   import('./components/CustomShapeEditor').then(({ CustomShapeEditor: defaultExport }) => ({
@@ -80,6 +81,7 @@ type PainelDeFormas =
   | { tipo: 'editar'; forma: FormaPropria };
 
 export default function App() {
+  useEffect(registrarPwaRabisco, []);
   const telaDoApp = useRef<HTMLElement>(null);
   const {
     ativa: telaInteira,

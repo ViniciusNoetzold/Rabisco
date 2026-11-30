@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import type { DocumentInfo, EditorApi } from '../../canvas/CanvasSurface';
 import { useEditor } from '../store';
 import { VERSAO_RABISCO } from '../versao';
+import { BotaoInstalarRabisco } from './BotaoInstalarRabisco';
 import { FileMenu } from './FileMenu';
 import { Icon, Logo, type RunAction } from './Primitives';
 import { hints, nomeDaFerramenta } from './editorUi';
@@ -64,6 +65,7 @@ export function EditorChrome({
           {info.name}
           <span> — Rabisco</span>
         </span>
+        <BotaoInstalarRabisco run={run} />
         <span className="edition-badge">Seu pequeno ateliê digital</span>
         <button
           className="about-top"

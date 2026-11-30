@@ -1,0 +1,17 @@
+.botao-instalar-rabisco {
+  flex: none;
+  min-height: 26px;
+  padding: 2px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.botao-instalar-rabisco + .edition-badge {
+  display: none;
+}
+
+@media (max-width: 420px) {
+  .botao-instalar-rabisco span {
+    display: none;
+  }
+}

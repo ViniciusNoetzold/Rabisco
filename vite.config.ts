@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 import type { Plugin, PreviewServer, ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import { atenderProxyIA } from './scripts/proxy-ia.mjs';
+import { gerarPwa } from './scripts/pwa.mjs';
 
 function conectarProxyIA(servidor: ViteDevServer | PreviewServer) {
   servidor.middlewares.use(async (pedido, resposta, proximo) => {
@@ -66,8 +67,19 @@ function proxyIA(): Plugin {
   };
 }
 
+function pwaRabisco(): Plugin {
+  return {
+    name: 'rabisco-pwa',
+    apply: 'build',
+    async writeBundle({ dir }) {
+      if (!dir) throw new Error('O build do Rabisco precisa de um diretório para gerar o PWA.');
+      await gerarPwa(dir);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), proxyIA()],
+  plugins: [react(), proxyIA(), pwaRabisco()],
   build: {
     rollupOptions: {
       output: {

@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Rabisco",
+  "short_name": "Rabisco",
+  "description": "Desenhe, pinte e crie no seu dispositivo.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#c9e5f5",
+  "background_color": "#c9e5f5",
+  "icons": [
+    { "src": "/icons/rabisco-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/rabisco-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
