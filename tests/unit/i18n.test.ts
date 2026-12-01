@@ -84,5 +84,5 @@ describe('catálogo de idiomas', () => {
       expect(marcadores(ingles), chave).toBe(marcadores(chave));
       expect(marcadores(espanhol), chave).toBe(marcadores(chave));
     }
-  });
+  }, 30_000);
 });

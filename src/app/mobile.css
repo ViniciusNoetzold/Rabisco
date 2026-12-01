@@ -75,6 +75,14 @@
     box-shadow: -8px 0 24px #1c34492e;
     overscroll-behavior: contain;
   }
+  /* Na gaveta, camadas vêm logo abaixo do título: é o que mais se procura no celular. */
+  .studio-panel > .panel-heading {
+    order: -2;
+  }
+  .studio-panel > .camadas-painel {
+    order: -1;
+    flex-shrink: 0;
+  }
   .studio-panel-fundo {
     display: block;
     position: fixed;

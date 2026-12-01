@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 1.0.1 — 2026-12-01 — Idiomas sob demanda
+
+- O catálogo de inglês e espanhol é baixado só quando a pessoa usa um desses idiomas. O pacote principal caiu de 512 kB para 396 kB (131 kB compactado), e o editor em português não carrega traduções. Com outro idioma salvo, a interface espera o catálogo antes de abrir, sem passar pelo português. O service worker guarda o catálogo para uso offline.
+- Na gaveta do celular, as camadas aparecem logo abaixo do título, antes dos controles de traço.
+- Um novo cenário E2E troca para inglês e espanhol, reabre o editor no idioma salvo e confere que os pixels do desenho não mudam.
+
 ## 1.0.0 — 2026-11-30 — Versão web estável
 
 - A interface fala português, inglês e espanhol. **Exibir › Preferências** troca o idioma sem recriar o documento: nomes de arquivos, camadas e pixels ficam como estão. Painéis, camadas, IA, Tutor Rabi, lições, atalhos e avisos foram traduzidos, e um teste impede textos novos sem tradução.

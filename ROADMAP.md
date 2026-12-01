@@ -15,7 +15,7 @@ Cada etapa deve ser utilizável, documentada e validada antes de iniciar a segui
 | 0.8    | Agente “Desenhe pra mim” com planos por descrição, revisão, execução visível, continuidade por texto e desfazer                                               | Implementada (0.8.1)               |
 | 0.9    | Tutor Rabi, perguntas com captura confirmada, lições locais e guias para traçar por cima                                                                      | Implementada (0.9.0)               |
 | 0.9.2  | Instalação PWA, editor offline e atualização após fechar as janelas anteriores                                                                               | Implementada                      |
-| 1.0    | i18n (pt-BR, en, es), acessibilidade ampliada, uso no celular, testes visuais e documentação final                                                         | Publicada (1.0.0)                  |
+| 1.0    | i18n (pt-BR, en, es), acessibilidade ampliada, uso no celular, testes visuais e documentação final                                                         | Publicada (1.0.1)                  |
 | Depois | Aplicativo desktop com Tauri                                                                                                                                  | Planejada                          |
 
 O [plano da 1.0](prompts/PROMPT_1.0.md) registra os critérios da versão web. O [ponto de retomada](prompts/CONTINUAR_1.0.md) indica por onde continuar.

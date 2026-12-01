@@ -11,7 +11,7 @@ Passaram 423 testes unitários, os 129 cenários E2E no Edge e o build do Cloudf
 ## Como manter os idiomas
 
 - Textos da interface passam por `t('…')` de `src/i18n`. Componentes usam `useT()`. Módulos que mostram texto fora do React importam `t` e chamam `useIdioma()` no componente que redesenha.
-- As traduções ficam em `src/i18n/nucleo.ts`, `faixa.ts`, `acessibilidade.ts` e `paineis.ts`, no formato `'texto em português': ['English', 'Español']`.
+- As traduções ficam em `src/i18n/nucleo.ts`, `faixa.ts`, `acessibilidade.ts` e `paineis.ts`, no formato `'texto em português': ['English', 'Español']`. `src/i18n/catalogo.ts` junta tudo num chunk baixado só quando o idioma não é português (1.0.1); `main.tsx` espera `prepararIdioma()` antes de desenhar.
 - Constantes de módulo guardam a chave em português e são traduzidas onde aparecem, como em `t(MENSAGENS[estado])`. Prompts enviados aos modelos de IA não são traduzidos.
 - `tests/unit/i18n.test.ts` falha quando um `t('…')` literal não tem tradução ou quando os marcadores `{nome}` divergem entre os idiomas.
 
@@ -19,8 +19,6 @@ Passaram 423 testes unitários, os 129 cenários E2E no Edge e o build do Cloudf
 
 - Validar em aparelhos reais: instalação, desenho com dedo e caneta, pinça para zoom, dois dedos para desfazer e o celular na horizontal.
 - Medir os pedidos de IA com contas reais e ação explícita de envio da pessoa.
-- O pacote principal passou de 500 kB (169 kB compactado) com os catálogos de idioma. Um próximo passo é carregar o catálogo do idioma escolhido sob demanda.
-- Considerar a lista de camadas antes dos controles de traço na gaveta do celular.
 - Formatar com Prettier os arquivos antigos que ainda acusam diferenças (`npx prettier --check src tests`).
 
 ## Próxima etapa
